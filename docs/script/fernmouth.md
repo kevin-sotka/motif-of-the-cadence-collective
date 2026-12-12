@@ -20,7 +20,7 @@ Every spoken or displayed line sits on its own bullet in this format:
 
 `node tools/script-lines.mjs` turns this file into `docs/script/fernmouth-lines.csv` for the voicing pass. Run it after any edit.
 
-Four lines, one per member, are Kevin's own (marked *Kevin's line* below). They set the voice for each member and reappear as barks.
+Four lines, one per member, are Kevin's own (marked *Kevin's line* below). They set the voice for each member and reappear as barks. "Beezus" is Zorath's catch-all nickname for anyone; it doesn't mean much.
 
 ## Voice casting notes
 
