@@ -11,12 +11,25 @@ export class BootScene extends Phaser.Scene {
   preload(): void {
     this.load.image('logo', 'assets/images/ui/icon.png');
     // Zorath's painted design sheet, snapped to 32 x 48 on the dusk palette.
-    // Frames: 0 facing down, 1 three-quarter (stands in for side until the re-roll), 2 facing up, 3 combat stance.
+    // Frames: 0 facing down, 1 three-quarter, 2 facing up, 3 combat stance. Kept as the reference pose set.
     this.load.spritesheet('zorath', 'assets/sprites/zorath-sheet.png', { frameWidth: 32, frameHeight: 48 });
+    // Zorath's animation set. Walks are 4 frames of 32 x 48 (right is the left walk flipped).
+    this.load.image('zorath-side', 'assets/sprites/zorath-side.png');
+    for (const dir of ['down', 'up', 'left']) {
+      this.load.spritesheet(`zorath-walk-${dir}`, `assets/sprites/zorath-walk-${dir}.png`, { frameWidth: 32, frameHeight: 48 });
+    }
+    // The chord slash is 48 x 64 at the same scale, with his feet 4 px above the bottom edge (room for the impact ring).
+    this.load.spritesheet('zorath-attack-down', 'assets/sprites/zorath-attack-down.png', { frameWidth: 48, frameHeight: 64 });
   }
 
   create(): void {
     this.makeTileset();
+    for (const dir of ['down', 'up', 'left']) {
+      const key = `zorath-walk-${dir}`;
+      this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, { start: 0, end: 3 }), frameRate: 8, repeat: -1 });
+    }
+    // Four frames across the cast pose window (ZORATH_ATTACK_MS in FernmouthScene).
+    this.anims.create({ key: 'zorath-attack-down', frames: this.anims.generateFrameNumbers('zorath-attack-down', { start: 0, end: 3 }), frameRate: 14, repeat: 0 });
     const g = this.add.graphics();
 
     // Band members: standing 3/4 figures, 16 x 24 (feet at the bottom edge).
