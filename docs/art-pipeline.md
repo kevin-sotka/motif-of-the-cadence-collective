@@ -36,3 +36,7 @@ Once `art/refs/style-key.png` exists, every request carries it automatically. Ev
 `art/refs/style-key.png` is the approved style key (Dec 11). `public/assets/sprites/zorath-sheet.png` is the approved design sheet snapped to 32 x 48 (down, three-quarter, up, combat), with its normal map. It is in the game now.
 
 Zorath's animation set (Dec 12): `zorath-side` (idle left and right), `zorath-walk-down`, `zorath-walk-up`, `zorath-walk-left` (4 frames of 32 x 48 each; right is the left walk flipped) and `zorath-attack-down` (4 frames of 48 x 64, feet 4 px above the bottom edge), each with a normal map. All first attempts. The approved side view is kept as `art/refs/zorath-side.png` and is a reference for the left walk. Review sheet: `art/zorath-contact-sheet.png`.
+
+## Next batch
+
+[`docs/art-run-cast-fernmouth.md`](art-run-cast-fernmouth.md) has the prompts, commands, run order and cost estimate for Liora, Erynn, Tavian, Cantor Vell, the Fernmouth map and its props.

@@ -3,4 +3,5 @@ node_modules/
 dist/
 .env.local
 art/raw/
+art/snapped/
 art/sfx/manifest.txt
