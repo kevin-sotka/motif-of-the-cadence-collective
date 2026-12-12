@@ -1,6 +1,6 @@
 // Draw rough stick-figure pose guides for animation strips. The model paints
 // the character over these, which keeps every frame on the same baseline.
-//   node tools/poses.mjs   -> art/poses/{walk-down,walk-up,walk-left,attack-down}.png
+//   node tools/poses.mjs   -> art/poses/{walk-down,walk-up,walk-left,attack-down,cast-down,slam-down,power-down,hurt,draw-left}.png
 //   (4 frames of 256 x 384 image pixels each, one 32 x 48 game frame)
 // Optional per-pose fields: dip (body drop), hx (head and torso shift in x),
 // face ('left' draws a nose tick so the model reads a profile, 'back' draws a
@@ -38,6 +38,45 @@ const ATTACK_DOWN = [
   { lh: [7, 17], rh: [17, 17], lf: [8, 31], rf: [16, 31], g: [[6, 20], [18, 14]] },                   // recover
 ];
 
+// Instrument cast toward the camera (Liora's Note Bolt, Erynn's Chord Pulse):
+// instrument at the chest, play, arms fling out on the release, recover.
+const CAST_DOWN = [
+  { lh: [9, 16], rh: [15, 16], lf: [8, 31], rf: [16, 31] },                 // ready
+  { lh: [8, 14], rh: [17, 12], lf: [8, 31], rf: [16, 31] },                 // play
+  { lh: [3, 12], rh: [21, 12], lf: [7, 31], rf: [17, 31], dip: 1 },         // release
+  { lh: [8, 17], rh: [16, 17], lf: [8, 31], rf: [16, 31] },                 // recover
+];
+
+// Two-handed overhead slam toward the camera (Tavian's Drum Slam).
+const SLAM_DOWN = [
+  { lh: [9, 2], rh: [15, 2], lf: [8, 31], rf: [16, 31] },                   // raise
+  { lh: [7, 9], rh: [17, 9], lf: [7, 31], rf: [17, 31] },                   // fall
+  { lh: [7, 23], rh: [17, 23], lf: [4, 31], rf: [20, 31], dip: 3 },         // impact
+  { lh: [8, 18], rh: [16, 18], lf: [7, 31], rf: [17, 31], dip: 1 },         // recover
+];
+
+// Big ability cast toward the camera: gather, open, arms high, settle.
+const POWER_DOWN = [
+  { lh: [9, 20], rh: [15, 20], lf: [8, 31], rf: [16, 31], dip: 2 },         // gather
+  { lh: [4, 14], rh: [20, 14], lf: [7, 31], rf: [17, 31] },                 // open
+  { lh: [5, 3], rh: [19, 3], lf: [7, 31], rf: [17, 31] },                   // peak
+  { lh: [6, 17], rh: [18, 17], lf: [8, 31], rf: [16, 31] },                 // settle
+];
+
+// Taking a hit, facing the camera: recoil (head thrown back), then stagger.
+const HURT = [
+  { lh: [4, 10], rh: [20, 10], lf: [9, 31], rf: [16, 30], hx: 2 },          // recoil
+  { lh: [9, 22], rh: [15, 22], lf: [7, 31], rf: [17, 31], dip: 3, hx: -1 }, // stagger
+];
+
+// Hush Archer in left profile: nock, draw, full draw, loose. The orange bar is the bow.
+const DRAW_LEFT = [
+  { lh: [6, 18], rh: [10, 19], lf: [9, 31], rf: [15, 31], face: 'left', g: [[5, 11], [5, 25]] },
+  { lh: [3, 15], rh: [12, 15], lf: [8, 31], rf: [16, 31], face: 'left', g: [[3, 8], [3, 22]] },
+  { lh: [3, 15], rh: [16, 14], lf: [8, 31], rf: [16, 31], face: 'left', g: [[3, 8], [3, 22]] },
+  { lh: [3, 15], rh: [19, 17], lf: [8, 31], rf: [16, 31], face: 'left', g: [[3, 8], [3, 22]] },
+];
+
 function figure(p, ox) {
   const s = FH / 32;
   ox += (FW - 24 * s) / 2;
@@ -70,3 +109,8 @@ await strip('walk-down', WALK_DOWN);
 await strip('walk-up', WALK_UP);
 await strip('walk-left', WALK_LEFT);
 await strip('attack-down', ATTACK_DOWN);
+await strip('cast-down', CAST_DOWN);
+await strip('slam-down', SLAM_DOWN);
+await strip('power-down', POWER_DOWN);
+await strip('hurt', HURT);
+await strip('draw-left', DRAW_LEFT);

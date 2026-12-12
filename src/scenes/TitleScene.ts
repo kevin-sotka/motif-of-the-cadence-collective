@@ -21,7 +21,7 @@ export class TitleScene extends Phaser.Scene {
     const prompt = this.add.text(GAME_W / 2, 272, promptText, {
       fontFamily: 'monospace', fontSize: '10px', color: '#f4ecff',
     }).setOrigin(0.5);
-    this.add.text(GAME_W / 2, 294, 'Greybox build: Fernmouth slice', {
+    this.add.text(GAME_W / 2, 294, 'Fernmouth slice', {
       fontFamily: 'monospace', fontSize: '8px', color: '#9a86c4',
     }).setOrigin(0.5);
     this.tweens.add({ targets: prompt, alpha: 0.3, yoyo: true, repeat: -1, duration: 625 });

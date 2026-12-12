@@ -1,4 +1,4 @@
-// The locked 48-color Cadence Isles dusk palette. Every sprite, tile and
+// The locked 52-color Cadence Isles dusk palette. Every sprite, tile and
 // effect is snapped to these colors so the whole game reads as one piece.
 // Run `node tools/palette.mjs` to write art/palette.png (a swatch) and art/palette.gpl (for Aseprite).
 import sharp from 'sharp';
@@ -14,6 +14,9 @@ export const PALETTE_GROUPS = {
   leaf: ['#12211a', '#1d3524', '#2a4b33', '#36613f', '#4d7f45', '#74a64f'],
   earth: ['#2a1a14', '#3b2a22', '#5c3d2b', '#8a5a3c', '#c48a5f', '#f0c8a0'],
   glass: ['#4a4752', '#8e8a99', '#cfeefc', '#f4ecff'],
+  // Cool neutral greys for the Unison Choir's armor (Hushguard plate, archer mail). Added 2026-12-12;
+  // without them dark charcoal snapped to teal.
+  iron: ['#17161c', '#25242c', '#363540', '#5f5c69'],
 };
 
 export const PALETTE = Object.values(PALETTE_GROUPS).flat();

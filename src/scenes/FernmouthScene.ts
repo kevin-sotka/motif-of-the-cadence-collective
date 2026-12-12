@@ -12,6 +12,7 @@ import {
 import { Enemy, type CombatApi } from '../entities/Enemy';
 import { Vell, VELL_GLASS_BEATS, type VellMove } from '../entities/Vell';
 import { Feel, FEEL, SHOW_TIMING, type Weight } from '../combat/Feel';
+import { footOf } from '../data/sprites';
 
 interface MemberState {
   def: MemberDef;
@@ -60,8 +61,12 @@ interface ArenaState {
 type Stage = 'explore' | 'campfire' | 'boss' | 'victory' | 'gameover';
 
 const MOVE_SPEED = 110;
-/** How long a cast holds the attack pose: Zorath's 4-frame chord slash at 14 fps. */
-const ZORATH_ATTACK_MS = 290;
+/** How long a basic attack holds its pose: a 4-frame strip at 14 fps. */
+const ATTACK_POSE_MS = 290;
+/** How long an ability holds its pose: a 4-frame strip at 10 fps. */
+const ABILITY_POSE_MS = 400;
+/** How long a hit holds the hurt pose: a 2-frame strip at 8 fps. */
+const HURT_POSE_MS = 250;
 const px = (t: number) => t * TILE + TILE / 2;
 /** The floor is seen at an angle, so circles on it are squashed ellipses. */
 const FLOOR_SQUASH = 0.75;
@@ -111,8 +116,11 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   campfireReady = false;
   private offBeat: (() => void) | null = null;
   private castPoseUntil = 0;
-  /** The castPoseUntil whose attack animation is already playing, so each cast restarts it once. */
-  private castAnimFor = 0;
+  /** Basic attacks play the attack strip; abilities play the ability strip. */
+  private castPose: 'attack' | 'ability' = 'attack';
+  private hurtPoseUntil = 0;
+  /** The pose end time whose one-shot animation is already playing, so each cast or hit restarts it once. */
+  private oneShotFor = 0;
   private feel!: Feel;
   private voice!: Voice;
   private bell!: Phaser.GameObjects.Sprite;
@@ -368,59 +376,60 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   }
 
   /**
-   * Picks the hero's texture, frame and animation. Zorath plays his full
-   * painted set: walk cycles while moving, the first walk frame (or the side
-   * view for left and right) when idle, and the chord slash once per cast.
-   * Liora, Erynn and Tavian have a down walk, a side view and their design
-   * sheet: sheet frame 2 faces up, frame 3 is the cast stance.
+   * Picks the hero's texture, frame and animation. In order: the hurt strip
+   * while a hit lands, the attack or ability strip while casting, a walk cycle
+   * while moving (left walks flip for right), and a still pose when idle (the
+   * first walk frame, the design sheet, or the side view for left and right).
+   * Any strip that has not been painted yet falls back to the design sheet:
+   * frame 0 faces down, 2 faces up, 3 is the cast stance.
    */
   private updateHeroSprite(time: number): void {
     const id = this.current.def.id;
+    const has = (k: string) => this.textures.exists(k);
     let key: string = id;
     let frame: number | undefined;
     let anim: string | undefined;
+    let oneShot = 0;
     let flip = false;
-    let footFromBottom = 0;
     const f = this.facing;
     const vertical = Math.abs(f.y) >= Math.abs(f.x);
     const dir = vertical ? (f.y < 0 ? 'up' : 'down') : 'left';
     const body = this.hero.body as Phaser.Physics.Arcade.Body;
     const moving = body.velocity.lengthSq() > 1;
-    if (id === 'zorath') {
-      if (time < this.castPoseUntil) {
-        key = 'zorath-attack-down';
-        anim = key;
-        flip = f.x < 0;
-        footFromBottom = 4;
-      } else if (moving) {
-        key = `zorath-walk-${dir}`;
-        anim = key;
-        flip = f.x > 0 && !vertical;
-      } else if (vertical) {
-        key = `zorath-walk-${dir}`;
-        frame = 0;
-      } else {
-        key = 'zorath-side';
-        flip = f.x > 0;
-      }
+    const cast = `${id}-${this.castPose === 'attack' ? 'attack' : 'ability'}-down`;
+    const walk = `${id}-walk-${dir}`;
+
+    if (time < this.hurtPoseUntil && has(`${id}-hurt`)) {
+      key = anim = `${id}-hurt`;
+      oneShot = this.hurtPoseUntil;
+      flip = f.x < 0;
+    } else if (time < this.castPoseUntil && has(cast)) {
+      key = anim = cast;
+      oneShot = this.castPoseUntil;
+      flip = f.x < 0;
+    } else if (time < this.castPoseUntil && has(`${id}-attack-down`)) {
+      key = anim = `${id}-attack-down`;
+      oneShot = this.castPoseUntil;
+      flip = f.x < 0;
     } else if (time < this.castPoseUntil) {
       frame = 3;
       flip = f.x < 0;
-    } else if (!vertical) {
+    } else if (moving && has(walk)) {
+      key = anim = walk;
+      flip = !vertical && f.x > 0;
+    } else if (!vertical && has(`${id}-side`)) {
       key = `${id}-side`;
       flip = f.x > 0;
-    } else if (dir === 'up') {
-      frame = 2;
-    } else if (moving) {
-      key = `${id}-walk-down`;
-      anim = key;
-    } else {
+    } else if (id === 'zorath') {
+      key = `zorath-walk-${dir}`;
       frame = 0;
+    } else {
+      frame = dir === 'up' ? 2 : 0;
     }
 
     if (anim) {
-      const restart = anim === 'zorath-attack-down' && this.castAnimFor !== this.castPoseUntil;
-      if (restart) this.castAnimFor = this.castPoseUntil;
+      const restart = oneShot !== 0 && this.oneShotFor !== oneShot;
+      if (restart) this.oneShotFor = oneShot;
       this.hero.anims.play(anim, !restart);
     } else {
       if (this.hero.anims.isPlaying) this.hero.anims.stop();
@@ -428,9 +437,10 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     }
 
     // Keep the feet on the origin and the footprint at the feet whatever the frame size.
+    const footFromBottom = footOf(key);
     const w = this.hero.frame.width, h = this.hero.frame.height;
     this.hero.setOrigin(0.5, (h - footFromBottom) / h);
-    (this.hero.body as Phaser.Physics.Arcade.Body).setOffset((w - 14) / 2, h - footFromBottom - 8);
+    body.setOffset((w - 14) / 2, h - footFromBottom - 8);
     this.hero.setFlipX(flip);
   }
 
@@ -648,8 +658,10 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const len = def.beats * this.clock.interval * 1000;
     m.cd[slot] = len;
     m.ready[slot] = time + len * (resonant ? 0.5 : 1);
-    this.castPoseUntil = time + ZORATH_ATTACK_MS;
     const id: MemberId = m.def.id;
+    // Zorath's Power Slide is a lunge, so it keeps the slash; every other ability gets the cast strip.
+    this.castPose = slot === 'basic' || (id === 'zorath' && slot === 'ability1') ? 'attack' : 'ability';
+    this.castPoseUntil = time + (this.castPose === 'attack' ? ATTACK_POSE_MS : ABILITY_POSE_MS);
 
     if (slot === 'basic') {
       if (id === 'zorath') {
@@ -952,6 +964,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     if (m.hp > 0 && before >= m.def.maxHp * 0.25 && m.hp < m.def.maxHp * 0.25) this.voice.bark(this.barkFor(m.def.id, 'LO'), true);
     else if (m.hp > 0 && damage >= 10) this.voice.bark(this.barkFor(m.def.id, 'HU'), true);
     this.hurtFlashUntil = now + 120;
+    this.hurtPoseUntil = now + HURT_POSE_MS;
     this.invulnUntil = now + 300;
     const k = new Phaser.Math.Vector2(this.hero.x - from.x, this.hero.y - from.y).normalize().scale(120);
     (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(k.x, k.y);
