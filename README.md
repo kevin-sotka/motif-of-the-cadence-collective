@@ -12,18 +12,31 @@ npm run dev      # open the printed URL; --host makes it reachable from an iPad 
 npm run build    # static site in dist/
 ```
 
+Every pull request runs a type check and build in GitHub Actions. Pushes to `main` also publish `dist/` to GitHub Pages once Pages is switched on (Settings > Pages > Source: GitHub Actions).
+
 ## Controls
 
 | Action | Gamepad | Keyboard | iPad touch |
 | --- | --- | --- | --- |
-| Move | Left stick | WASD / arrows | Drag anywhere on the left half |
+| Move | Left stick | WASD / arrows | Drag anywhere on the left half (the stick follows your thumb) |
 | Attack | X | J | HIT |
 | Dash | A | K | DASH |
-| Abilities | LB, RB | U, I | 1, 2 |
+| Abilities | LB / LT, RB / RT | U, I | 1, 2 |
 | Swap member | D-pad (up Zorath, right Liora, down Erynn, left Tavian) | 1 to 4, or Q / E | Tap a portrait |
 | Encore | Y | Space | ENC (shows when full) |
 | Pause | Start | Esc | II |
-| Mute | | M | |
+| Mute | Back / Select | M | SND |
+
+PlayStation pads use the same positions: Square attacks, Cross dashes, Triangle is Encore.
+
+## Playing on iPad
+
+- Hold it sideways. Upright, the game pauses and asks you to turn it.
+- In Safari, Share > Add to Home Screen gives a full-screen app with no browser bars.
+- The touch buttons show while you play by touch and hide as soon as a controller or keyboard takes over, then come back on the next tap.
+- A controller paired to the iPad works too. Browsers do not count a controller press as permission to play sound, so if you start with the controller, tap the screen once to turn sound on (the game says so). The beat keeps running silently until then.
+- The game pauses when you leave the app or a controller disconnects.
+- Rumble works in Chrome and Edge on desktop; Safari ignores it.
 
 ## How the slice plays
 
@@ -37,7 +50,8 @@ npm run build    # static site in dist/
 ## Layout
 
 - `src/audio/BeatClock.ts`: Web Audio beat clock. Swap the click track for The Deluxxe's stems here.
-- `src/input/Controls.ts`: one input layer for gamepad, keyboard and touch.
+- `src/input/Controls.ts`: one input layer for gamepad, keyboard and touch, plus rumble.
+- `src/input/phaserPatches.ts`: fixes a Phaser crash when the only controller is in pad slot 2 or higher.
 - `src/data/fernmouth.ts`: the island as a color-coded layout plan (also the plan the art pipeline will paint over).
 - `src/data/band.ts`: band members, abilities and cooldowns.
 - `src/scenes/FernmouthScene.ts`: combat, arenas, campfire and boss.

@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { GAME_W, FERNMOUTH_BPM } from '../config';
 import { getClock } from '../audio/BeatClock';
-import { touchState } from '../input/Controls';
+import { connectedPads, inputStatus, isTouchDevice, touchState } from '../input/Controls';
 
 export class TitleScene extends Phaser.Scene {
   private started = false;
@@ -15,7 +15,10 @@ export class TitleScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(0x0b0716);
     const logo = this.add.image(GAME_W / 2, 140, 'logo');
     logo.setDisplaySize(200, 200);
-    const prompt = this.add.text(GAME_W / 2, 272, 'Press any button or tap to start', {
+    // Create the clock now so its gesture listeners are ready before the first tap.
+    const clock = getClock(FERNMOUTH_BPM);
+    const promptText = isTouchDevice ? 'Tap to start (or press any button on a controller)' : 'Press any key or controller button to start';
+    const prompt = this.add.text(GAME_W / 2, 272, promptText, {
       fontFamily: 'monospace', fontSize: '10px', color: '#f4ecff',
     }).setOrigin(0.5);
     this.add.text(GAME_W / 2, 294, 'Greybox build: Fernmouth slice', {
@@ -23,17 +26,27 @@ export class TitleScene extends Phaser.Scene {
     }).setOrigin(0.5);
     this.tweens.add({ targets: prompt, alpha: 0.3, yoyo: true, repeat: -1, duration: 625 });
 
-    const go = (touch: boolean) => {
+    const go = (source: 'touch' | 'keyboard' | 'gamepad') => {
       if (this.started) return;
       this.started = true;
-      if (touch) touchState.enabled = true;
-      // Starting audio inside the gesture is what unlocks sound on iPad Safari.
-      getClock(FERNMOUTH_BPM).start();
+      if (source === 'touch') touchState.enabled = true;
+      inputStatus.lastSource = source;
+      // Starting audio inside the gesture is what unlocks sound on iPad Safari (touchend, not touchstart).
+      clock.start();
       this.registry.set('checkpoint', 'dock');
       this.scene.start('Fernmouth');
     };
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => go(p.wasTouch));
-    this.input.keyboard?.on('keydown', () => go(false));
-    this.input.gamepad?.on('down', () => go(false));
+    this.input.on('pointerup', (p: Phaser.Input.Pointer) => go(p.wasTouch ? 'touch' : 'keyboard'));
+    this.input.keyboard?.on('keydown', () => go('keyboard'));
+    this.input.gamepad?.on('down', () => go('gamepad'));
+    this.go = go;
+  }
+
+  private go?: (source: 'touch' | 'keyboard' | 'gamepad') => void;
+
+  /** Safari only reports a pad after its first press, which can arrive without a 'down' event. Poll as a backup. */
+  update(): void {
+    if (this.started) return;
+    if (connectedPads(this).some((pad) => pad.buttons.some((b) => b.pressed))) this.go?.('gamepad');
   }
 }

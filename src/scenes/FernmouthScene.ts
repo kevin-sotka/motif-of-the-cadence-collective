@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { BEAT_WINDOW, FERNMOUTH_BPM, GAME_H, GAME_W, PALETTE, TILE } from '../config';
 import { BeatClock, getClock } from '../audio/BeatClock';
-import { Controls, type FrameInput } from '../input/Controls';
+import { Controls, rumble, type FrameInput, type InputSource } from '../input/Controls';
 import { BAND, type MemberDef, type MemberId } from '../data/band';
 import {
   buildFernmouth, inRect, MAP_H, MAP_W, SOLID_TILES, T,
@@ -55,7 +55,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   toastQueue: string[] = [];
   lastResonantAt = 0;
   muted = false;
-  inputSource: 'keyboard' | 'gamepad' | 'touch' = 'keyboard';
+  inputSource: InputSource = 'keyboard';
 
   clock!: BeatClock;
   private layout!: FernmouthLayout;
@@ -145,8 +145,27 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     cam.setBackgroundColor(PALETTE.night);
 
     this.controls = new Controls(this);
-    this.input.keyboard?.on('keydown', () => void this.clock.ctx.resume());
-    this.input.on('pointerdown', () => void this.clock.ctx.resume());
+    this.inputSource = this.controls.lastSource;
+
+    // Pause when the iPad app is backgrounded or the controller drops out.
+    const onHidden = () => { if (document.visibilityState === 'hidden') this.pauseGame(); };
+    document.addEventListener('visibilitychange', onHidden);
+    const portrait = window.matchMedia('(orientation: portrait) and (pointer: coarse)');
+    const onTurn = () => { if (portrait.matches) this.pauseGame(); };
+    portrait.addEventListener('change', onTurn);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => portrait.removeEventListener('change', onTurn));
+    const onPadLost = () => this.pauseGame('Controller disconnected.\nReconnect it and press Start, or tap to resume.');
+    this.input.gamepad?.on('disconnected', onPadLost);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      document.removeEventListener('visibilitychange', onHidden);
+      this.input.gamepad?.off('disconnected', onPadLost);
+    });
+    // A controller press is not a gesture the browser accepts for audio, so ask for one tap.
+    this.time.delayedCall(1200, () => {
+      if (!this.clock.audible) {
+        this.toast(this.inputSource === 'keyboard' ? 'Press any key to turn on sound.' : 'Tap the screen once to turn on sound.');
+      }
+    });
 
     this.offBeat = this.clock.onBeat((i) => this.onBeat(i));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.offBeat?.());
@@ -209,7 +228,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.clock.update();
     const input = this.controls.read();
     this.inputSource = this.controls.lastSource;
-    if (this.controls.mutePressed) this.muted = this.clock.toggleMute();
+    if (input.mute) this.muted = this.clock.toggleMute();
 
     if (this.stage === 'gameover' || this.stage === 'victory') {
       (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
@@ -301,10 +320,17 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     }
   }
 
+  /** Pause from any source: Start, Esc, the touch button, backgrounding, or a lost controller. */
+  pauseGame(message?: string): void {
+    if (!this.scene.isActive() || this.stage === 'gameover' || this.stage === 'victory') return;
+    (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
+    this.scene.pause();
+    this.scene.get('Hud').events.emit('paused', message);
+  }
+
   private handleActions(time: number, input: FrameInput): void {
     if (input.pause) {
-      this.scene.pause();
-      this.scene.get('Hud').events.emit('paused');
+      this.pauseGame();
       return;
     }
     if (input.swapTo !== null) this.trySwap(input.swapTo, time);
@@ -369,6 +395,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       const fill = 8 * (0.75 + this.cohesion / 100) * (this.groove >= 3 ? 1.5 : 1);
       this.encore = Math.min(100, this.encore + fill);
       this.floatText(this.hero.x, this.hero.y - 54, this.groove >= 3 ? 'GROOVE' : 'RESONANT', '#f2c14e');
+      rumble(this, 40, 0, 0.35);
     } else {
       this.groove = 0;
     }
@@ -494,6 +521,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.flashCircle(x, y, 170, 0xf4ecff);
     this.cameras.main.flash(250, 255, 240, 200);
     this.cameras.main.shake(300, 0.01);
+    rumble(this, 350, 1, 1);
     this.toast('ENCORE!');
     [294, 349, 440, 587].forEach((f, i) => this.time.delayedCall(i * 60, () => this.clock.sfx(f, 0.8, 'sawtooth', 0.09)));
   }
@@ -629,6 +657,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(k.x, k.y);
     this.dashUntil = now + 90;
     this.cameras.main.shake(80, 0.004);
+    rumble(this, 120, 0.7, 0.3);
     this.clock.sfx(160, 0.12, 'sawtooth', 0.12, 80);
     if (m.hp <= 0) {
       m.hp = 0;
