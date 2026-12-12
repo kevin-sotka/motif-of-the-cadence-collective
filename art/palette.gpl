@@ -10,18 +10,19 @@ Columns: 8
  91  58 140	night-6
 122  85 173	night-7
 157 127 204	night-8
- 61  22  48	rose-1
- 94  31  62	rose-2
-138  46  79	rose-3
-184  71  94	rose-4
-224 108 108	rose-5
-255 154 138	rose-6
+ 94  31  62	rose-1
+138  46  79	rose-2
+184  71  94	rose-3
+224 108 108	rose-4
+255 154 138	rose-5
+255  75  62	rose-6
 107  52  32	amber-1
 154  79  34	amber-2
 201 117  46	amber-3
-242 166  90	amber-4
-255 201 131	amber-5
-255 240 176	amber-6
+255 122  46	amber-4
+242 166  90	amber-5
+255 201 131	amber-6
+255 240 176	amber-7
  15  42  46	glow-1
  19  68  71	glow-2
  26  99  96	glow-3
@@ -29,11 +30,10 @@ Columns: 8
  47 179 154	glow-5
 111 242 214	glow-6
 196 255 240	glow-7
- 13  26  48	water-1
- 20  35  63	water-2
- 31  58  94	water-3
- 44  86 128	water-4
- 68 121 163	water-5
+ 20  35  63	water-1
+ 31  58  94	water-2
+ 44  86 128	water-3
+ 68 121 163	water-4
  18  33  26	leaf-1
  29  53  36	leaf-2
  42  75  51	leaf-3

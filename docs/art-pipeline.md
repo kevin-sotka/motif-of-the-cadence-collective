@@ -28,4 +28,4 @@ Once `art/refs/style-key.png` exists, every request carries it automatically. Ev
 
 ## Already done
 
-`public/assets/sprites/zorath-idle.png` is the existing Zorath art snapped to 24 x 32 on the palette, with its normal map. It is in the greybox now, standing in for Zorath until the painted set arrives.
+`art/refs/style-key.png` is the approved style key (Dec 11). `public/assets/sprites/zorath-idle.png` is the existing Zorath art snapped to 24 x 32 on the palette, with its normal map. It is in the greybox now, standing in for Zorath until the painted set arrives.

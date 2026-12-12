@@ -7,10 +7,10 @@ import { fileURLToPath } from 'node:url';
 
 export const PALETTE_GROUPS = {
   night: ['#0b0716', '#160e29', '#241640', '#33205a', '#463075', '#5b3a8c', '#7a55ad', '#9d7fcc'],
-  rose: ['#3d1630', '#5e1f3e', '#8a2e4f', '#b8475e', '#e06c6c', '#ff9a8a'],
-  amber: ['#6b3420', '#9a4f22', '#c9752e', '#f2a65a', '#ffc983', '#fff0b0'],
+  rose: ['#5e1f3e', '#8a2e4f', '#b8475e', '#e06c6c', '#ff9a8a', '#ff4b3e'],
+  amber: ['#6b3420', '#9a4f22', '#c9752e', '#ff7a2e', '#f2a65a', '#ffc983', '#fff0b0'],
   glow: ['#0f2a2e', '#134447', '#1a6360', '#23877c', '#2fb39a', '#6ff2d6', '#c4fff0'],
-  water: ['#0d1a30', '#14233f', '#1f3a5e', '#2c5680', '#4479a3'],
+  water: ['#14233f', '#1f3a5e', '#2c5680', '#4479a3'],
   leaf: ['#12211a', '#1d3524', '#2a4b33', '#36613f', '#4d7f45', '#74a64f'],
   earth: ['#2a1a14', '#3b2a22', '#5c3d2b', '#8a5a3c', '#c48a5f', '#f0c8a0'],
   glass: ['#4a4752', '#8e8a99', '#cfeefc', '#f4ecff'],
