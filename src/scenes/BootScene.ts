@@ -10,6 +10,8 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image('logo', 'assets/images/ui/icon.png');
+    // First real sprite through the art pipeline: Zorath, snapped to 24 x 32 on the dusk palette.
+    this.load.image('member-zorath', 'assets/sprites/zorath-idle.png');
   }
 
   create(): void {
@@ -19,6 +21,7 @@ export class BootScene extends Phaser.Scene {
     // Band members: standing 3/4 figures, 16 x 24 (feet at the bottom edge).
     const HAIR: Record<string, number> = { zorath: 0x1a1420, liora: 0xf4e0a0, erynn: 0x24485a, tavian: 0x3a2a1a };
     BAND.forEach((m) => {
+      if (this.textures.exists(`member-${m.id}`)) return;
       g.clear();
       g.fillStyle(0x140c22).fillRect(4, 1, 8, 9).fillRect(2, 9, 12, 11).fillRect(3, 19, 4, 5).fillRect(9, 19, 4, 5);
       g.fillStyle(0xf0c8a0).fillRect(5, 3, 6, 6);

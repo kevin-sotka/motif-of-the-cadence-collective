@@ -121,7 +121,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.hero = this.physics.add.sprite(px(start.x), px(start.y), `member-${BAND[0].id}`);
     // Feet-based origin and a footprint-only body for the 3/4 view.
     this.hero.setOrigin(0.5, 1);
-    (this.hero.body as Phaser.Physics.Arcade.Body).setSize(10, 6).setOffset(3, 18).setCollideWorldBounds(true);
+    (this.hero.body as Phaser.Physics.Arcade.Body).setSize(10, 6).setOffset((this.hero.width - 10) / 2, this.hero.height - 6).setCollideWorldBounds(true);
     this.physics.add.collider(this.hero, this.ground);
 
     // Enemies and projectiles
@@ -239,7 +239,12 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
 
     this.standingOnGlass(delta);
     this.sortByFeet();
-    this.hero.setTexture(`member-${this.current.def.id}`);
+    const tex = `member-${this.current.def.id}`;
+    if (this.hero.texture.key !== tex) {
+      this.hero.setTexture(tex);
+      // Sprites differ in size (pipeline art is 24 x 32), so keep the footprint at the feet.
+      (this.hero.body as Phaser.Physics.Arcade.Body).setOffset((this.hero.width - 10) / 2, this.hero.height - 6);
+    }
     if (time < this.hurtFlashUntil) this.hero.setTintFill(0xff4b3e);
     else this.hero.clearTint();
     this.hero.setAlpha(time < this.invulnUntil ? 0.6 : 1);
