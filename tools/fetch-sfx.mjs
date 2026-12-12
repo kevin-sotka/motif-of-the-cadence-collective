@@ -13,6 +13,7 @@
  * installed copy gets leading/trailing silence trimmed and a short fade-out.
  */
 import { mkdir, writeFile, copyFile, readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
@@ -32,6 +33,17 @@ async function install(key, take) {
   console.log(`installed ${key} (take ${take})`);
 }
 
+/** The ElevenLabs workspace ID, from the environment or .env.local (never committed). */
+function workspaceId() {
+  if (process.env.ELEVENLABS_WORKSPACE) return process.env.ELEVENLABS_WORKSPACE;
+  try {
+    const line = readFileSync('.env.local', 'utf8').split('\n').find((l) => l.startsWith('ELEVENLABS_WORKSPACE='));
+    if (line) return line.slice('ELEVENLABS_WORKSPACE='.length).trim();
+  } catch { /* no .env.local */ }
+  console.error('No ELEVENLABS_WORKSPACE. Put ELEVENLABS_WORKSPACE=... in .env.local (it is git-ignored) or export it.');
+  process.exit(1);
+}
+
 const args = process.argv.slice(2);
 await mkdir(TAKES, { recursive: true });
 await mkdir(OUT, { recursive: true });
@@ -43,7 +55,7 @@ if (args[0] === '--pick') {
   }
 } else if (args[0]) {
   const raw = await readFile(args[0], 'utf8');
-  const BASE = `https://elevenlabsusercontent.com/database/workspace/${process.env.ELEVENLABS_WORKSPACE}/content_generation/`;
+  const BASE = `https://elevenlabsusercontent.com/database/workspace/${workspaceId()}/content_generation/`;
   const expand = (t) => {
     if (t.startsWith('http')) return t;
     const [sid, gid, exp, sig] = t.split('/');

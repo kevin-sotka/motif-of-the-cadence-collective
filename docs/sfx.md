@@ -6,7 +6,7 @@ No music here: every prompt is a non-melodic sound. The two short melodic stings
 
 ## How sounds get into the game
 
-1. Takes download to `art/sfx/takes/<key>-<n>.mp3` with `node tools/fetch-sfx.mjs <manifest.json>`, which also installs take 1.
+1. Takes download to `art/sfx/takes/<key>-<n>.mp3` with `node tools/fetch-sfx.mjs <manifest.json>`, which also installs take 1. Short-form manifests need `ELEVENLABS_WORKSPACE=<your workspace id>` in `.env.local` (git-ignored, next to `FAL_KEY`); the ID is the long hex segment after `/workspace/` in any ElevenLabs download link.
 2. Listen, then swap a take in with `node tools/fetch-sfx.mjs --pick dash=3 encore=2`.
 3. The game loads `public/assets/sfx/<key>.mp3` at start (`src/audio/BeatClock.ts`, `loadSamples`). A missing file falls back to the old oscillator beep, so the build never breaks.
 4. To add a sound: add its key to `src/audio/sfxList.ts`, then call `this.clock.cue('<key>', gain, [fallback beep args])`.
