@@ -13,26 +13,71 @@ export interface FrameInput {
   swapTo: number | null;
   swapCycle: 0 | 1 | -1;
   pause: boolean;
+  mute: boolean;
   any: boolean;
 }
+
+/** True on iPads and phones. iPadOS reports a desktop user agent, so check touch points. */
+export const isTouchDevice =
+  typeof navigator !== 'undefined' &&
+  (navigator.maxTouchPoints > 0 || window.matchMedia?.('(pointer: coarse)').matches === true);
 
 /**
  * Shared state written by the touch overlay in the HUD scene and read here.
  * Button presses are queued so a tap between frames is never lost.
  */
 export const touchState = {
-  enabled: false,
+  enabled: isTouchDevice,
   move: new Phaser.Math.Vector2(0, 0),
   queued: new Set<string>(),
 };
 
-// Standard gamepad mapping (Xbox layout names).
-const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, BACK: 8, START: 9, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+/** Which device the player touched last. The HUD hides the touch overlay when a pad or keyboard takes over. */
+export const inputStatus = {
+  lastSource: (isTouchDevice ? 'touch' : 'keyboard') as InputSource,
+};
+
+// Standard gamepad mapping (Xbox layout names). PlayStation: A=Cross, B=Circle, X=Square, Y=Triangle.
+export const PAD = {
+  A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9,
+  UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15,
+};
+
+const STICK_DEADZONE = 0.2;
+const TRIGGER_THRESHOLD = 0.5;
+
+/** Every connected pad, skipping the empty slots Phaser keeps. */
+export function connectedPads(scene: Phaser.Scene): Phaser.Input.Gamepad.Gamepad[] {
+  const plugin = scene.input.gamepad;
+  if (!plugin) return [];
+  return plugin.gamepads.filter((p): p is Phaser.Input.Gamepad.Gamepad => !!p && p.connected);
+}
+
+/** Short rumble on every pad that supports it (Chrome and Edge do; Safari ignores it). */
+export function rumble(scene: Phaser.Scene, ms: number, strong = 0.5, weak = 0.5): void {
+  if (inputStatus.lastSource !== 'gamepad') return;
+  for (const pad of connectedPads(scene)) {
+    const act = (pad.vibration ?? (pad.pad as Gamepad | undefined)?.vibrationActuator) as
+      | { playEffect?: (type: string, params: object) => Promise<unknown> }
+      | undefined;
+    act?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak })
+      .catch(() => undefined);
+  }
+}
+
+/** Radial deadzone, rescaled so the stick still reaches full speed. */
+function shapeStick(x: number, y: number): Phaser.Math.Vector2 {
+  const v = new Phaser.Math.Vector2(x, y);
+  const len = v.length();
+  if (len < STICK_DEADZONE) return v.set(0, 0);
+  const scaled = Math.min(1, (len - STICK_DEADZONE) / (1 - STICK_DEADZONE));
+  return v.scale(scaled / len);
+}
 
 export class Controls {
-  lastSource: InputSource = 'keyboard';
   private keys: Record<string, Phaser.Input.Keyboard.Key>;
-  private prevPad: boolean[] = [];
+  /** Previous button state per pad index, so each press fires exactly once. */
+  private prevPad = new Map<number, boolean[]>();
   private scene: Phaser.Scene;
 
   constructor(scene: Phaser.Scene) {
@@ -41,10 +86,12 @@ export class Controls {
     this.keys = kb.addKeys(
       'W,A,S,D,UP,DOWN,LEFT,RIGHT,J,K,U,I,SPACE,ONE,TWO,THREE,FOUR,Q,E,ESC,ENTER,M',
     ) as Record<string, Phaser.Input.Keyboard.Key>;
+    // Buttons already held when the scene starts (the one that pressed Start) must not fire again.
+    for (const pad of connectedPads(scene)) this.prevPad.set(pad.index, pad.buttons.map((b) => b.pressed));
   }
 
-  get mutePressed(): boolean {
-    return Phaser.Input.Keyboard.JustDown(this.keys.M);
+  get lastSource(): InputSource {
+    return inputStatus.lastSource;
   }
 
   read(): FrameInput {
@@ -60,6 +107,7 @@ export class Controls {
       swapTo: null,
       swapCycle: 0,
       pause: false,
+      mute: false,
       any: false,
     };
 
@@ -78,31 +126,35 @@ export class Controls {
     if (jd(k.Q)) { out.swapCycle = -1; kbUsed = true; }
     if (jd(k.E)) { out.swapCycle = 1; kbUsed = true; }
     if (jd(k.ESC)) { out.pause = true; kbUsed = true; }
-    if (kbUsed) this.lastSource = 'keyboard';
+    if (jd(k.M)) { out.mute = true; kbUsed = true; }
+    if (kbUsed) inputStatus.lastSource = 'keyboard';
 
-    // Gamepad (first connected pad)
-    const pad = this.scene.input.gamepad?.total ? this.scene.input.gamepad.getPad(0) : undefined;
-    if (pad) {
-      const now = pad.buttons.map((b) => b.pressed);
-      const pressed = (i: number) => !!now[i] && !this.prevPad[i];
-      const stick = new Phaser.Math.Vector2(pad.leftStick.x, pad.leftStick.y);
-      let padUsed = false;
-      if (stick.length() > 0.25) { out.move.copy(stick); padUsed = true; }
+    // Gamepads: every connected pad drives the hero, so it never matters which slot a pad landed in.
+    let padUsed = false;
+    for (const pad of connectedPads(this.scene)) {
+      const now = pad.buttons.map((b, i) =>
+        i === PAD.LT || i === PAD.RT ? b.value > TRIGGER_THRESHOLD : b.pressed);
+      const prev = this.prevPad.get(pad.index) ?? [];
+      const pressed = (i: number) => !!now[i] && !prev[i];
+      this.prevPad.set(pad.index, now);
+
+      const stick = shapeStick(pad.leftStick.x, pad.leftStick.y);
+      if (stick.lengthSq() > 0 && stick.lengthSq() >= out.move.lengthSq()) { out.move.copy(stick); padUsed = true; }
       if (pressed(PAD.X)) { out.attack = true; padUsed = true; }
       if (pressed(PAD.A)) { out.dash = true; padUsed = true; }
-      if (pressed(PAD.LB)) { out.ability1 = true; padUsed = true; }
-      if (pressed(PAD.RB)) { out.ability2 = true; padUsed = true; }
+      if (pressed(PAD.LB) || pressed(PAD.LT)) { out.ability1 = true; padUsed = true; }
+      if (pressed(PAD.RB) || pressed(PAD.RT)) { out.ability2 = true; padUsed = true; }
       if (pressed(PAD.Y)) { out.encore = true; padUsed = true; }
       if (pressed(PAD.B)) { out.any = true; padUsed = true; }
       if (pressed(PAD.START)) { out.pause = true; padUsed = true; }
+      if (pressed(PAD.BACK)) { out.mute = true; padUsed = true; }
       // D-pad picks a member: up Zorath, right Liora, down Erynn, left Tavian.
       if (pressed(PAD.UP)) { out.swapTo = 0; padUsed = true; }
       if (pressed(PAD.RIGHT)) { out.swapTo = 1; padUsed = true; }
       if (pressed(PAD.DOWN)) { out.swapTo = 2; padUsed = true; }
       if (pressed(PAD.LEFT)) { out.swapTo = 3; padUsed = true; }
-      this.prevPad = now;
-      if (padUsed) this.lastSource = 'gamepad';
     }
+    if (padUsed) inputStatus.lastSource = 'gamepad';
 
     // Touch
     if (touchState.enabled) {
@@ -115,9 +167,10 @@ export class Controls {
       if (q.has('ability2')) out.ability2 = true;
       if (q.has('encore')) out.encore = true;
       if (q.has('pause')) out.pause = true;
+      if (q.has('mute')) out.mute = true;
       for (let i = 0; i < 4; i++) if (q.has(`swap${i}`)) out.swapTo = i;
       q.clear();
-      if (touchUsed) this.lastSource = 'touch';
+      if (touchUsed) inputStatus.lastSource = 'touch';
     }
 
     if (out.move.length() > 1) out.move.normalize();

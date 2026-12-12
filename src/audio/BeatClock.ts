@@ -24,6 +24,15 @@ export class BeatClock {
   private muted = false;
   private samples = new Map<SfxKey, AudioBuffer>();
   private samplesRequested = false;
+  /**
+   * The game runs on a virtual timeline: the audio clock when the
+   * AudioContext is running, the page clock when it is not. Gamepad presses
+   * do not count as a user gesture in Safari or Chrome, so a player who starts
+   * with a controller gets a silent but still ticking beat until they tap or
+   * press a key. virtual = source time + timeOffset, kept continuous on a switch.
+   */
+  private source: 'page' | 'audio' = 'page';
+  private timeOffset = 0;
 
   constructor(bpm: number) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -46,12 +55,44 @@ export class BeatClock {
     return this.lastBeatIndex;
   }
 
+  /** True once the browser lets us make sound. */
+  get audible(): boolean {
+    return this.ctx.state === 'running';
+  }
+
+  /** Current time on the virtual timeline, in seconds. */
+  now(): number {
+    const want = this.ctx.state === 'running' ? 'audio' : 'page';
+    if (want !== this.source) {
+      const v = this.sourceTime(this.source) + this.timeOffset;
+      this.source = want;
+      this.timeOffset = v - this.sourceTime(want);
+    }
+    return this.sourceTime(this.source) + this.timeOffset;
+  }
+
+  private sourceTime(src: 'page' | 'audio'): number {
+    return src === 'audio' ? this.ctx.currentTime : performance.now() / 1000;
+  }
+
+  /** Converts a virtual time to the AudioContext clock, or null if we cannot play yet. */
+  private audioTime(virtual: number): number | null {
+    this.now();
+    if (this.source !== 'audio') return null;
+    return Math.max(this.ctx.currentTime, virtual - this.timeOffset);
+  }
+
+  /** Try to unlock sound. Safe to call from any gesture handler, many times. */
+  unlock(): void {
+    if (this.ctx.state !== 'running') void this.ctx.resume().catch(() => undefined);
+  }
+
   /** Must be called from a user gesture (tap, key, button) for iPad Safari. */
   start(): void {
-    void this.ctx.resume();
+    this.unlock();
     this.loadSamples();
     if (this.timer !== undefined) return;
-    this.nextBeatTime = this.ctx.currentTime + 0.15;
+    this.nextBeatTime = this.now() + 0.15;
     this.lastBeatTime = this.nextBeatTime - this.interval;
     this.timer = window.setInterval(() => this.schedule(), 25);
   }
@@ -73,7 +114,8 @@ export class BeatClock {
 
   /** Call once per frame; fires beat listeners in sync with the audio. */
   update(): void {
-    const now = this.ctx.currentTime;
+    this.schedule();
+    const now = this.now();
     while (this.pending.length && this.pending[0].time <= now) {
       const beat = this.pending.shift()!;
       this.lastBeatTime = beat.time;
@@ -84,7 +126,7 @@ export class BeatClock {
 
   /** Signed seconds to the nearest beat (negative means the beat is ahead). */
   offset(): number {
-    const now = this.ctx.currentTime;
+    const now = this.now();
     const next = this.pending.length ? this.pending[0].time : this.lastBeatTime + this.interval;
     const sincePrev = now - this.lastBeatTime;
     const untilNext = next - now;
@@ -97,13 +139,24 @@ export class BeatClock {
 
   /** 0 right on the beat, rising to 1 just before the next one. */
   phase(): number {
-    const p = (this.ctx.currentTime - this.lastBeatTime) / this.interval;
+    const p = (this.now() - this.lastBeatTime) / this.interval;
     return Math.min(Math.max(p, 0), 1);
   }
 
   private schedule(): void {
-    while (this.nextBeatTime < this.ctx.currentTime + 0.12) {
-      this.playBeat(this.nextBeatTime, this.nextBeatIndex);
+    if (this.timer === undefined) return;
+    const now = this.now();
+    // After the page was hidden, skip the missed beats instead of firing them all at once.
+    if (this.nextBeatTime < now - this.interval) {
+      const missed = Math.floor((now - this.nextBeatTime) / this.interval);
+      this.nextBeatTime += missed * this.interval;
+      this.nextBeatIndex += missed;
+      this.pending = [];
+      this.lastBeatTime = this.nextBeatTime - this.interval;
+    }
+    while (this.nextBeatTime < now + 0.12) {
+      const at = this.audioTime(this.nextBeatTime);
+      if (at !== null) this.playBeat(at, this.nextBeatIndex);
       this.pending.push({ time: this.nextBeatTime, index: this.nextBeatIndex });
       this.nextBeatTime += this.interval;
       this.nextBeatIndex += 1;
@@ -150,6 +203,7 @@ export class BeatClock {
    * described by the fallback arguments (same as sfx()), or nothing if none.
    */
   cue(key: SfxKey, gain = 0.8, fallback?: Parameters<BeatClock['sfx']>, rate = 1): void {
+    if (!this.audible) return;
     const buf = this.samples.get(key);
     if (!buf) {
       if (fallback) this.sfx(...fallback);
@@ -166,6 +220,7 @@ export class BeatClock {
 
   /** One-shot sound effect on the audio timeline (greybox stand-in for ElevenLabs SFX). */
   sfx(freq: number, duration = 0.08, type: OscillatorType = 'sawtooth', gain = 0.12, slideTo?: number): void {
+    if (!this.audible) return;
     const t = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
@@ -195,6 +250,29 @@ export class BeatClock {
 let shared: BeatClock | null = null;
 
 export function getClock(bpm: number): BeatClock {
-  if (!shared) shared = new BeatClock(bpm);
+  if (!shared) {
+    shared = new BeatClock(bpm);
+    installAudioUnlock(shared);
+  }
   return shared;
+}
+
+/**
+ * iPad Safari only starts audio inside a real gesture (touchend, click, key),
+ * and suspends it again when the app is backgrounded or a call comes in.
+ * These listeners stay on for the whole session so any later tap restores sound.
+ */
+function installAudioUnlock(clock: BeatClock): void {
+  // Play through the iPad's silent switch, like a game, not like a ringtone.
+  const nav = navigator as Navigator & { audioSession?: { type: string } };
+  if (nav.audioSession) {
+    try { nav.audioSession.type = 'playback'; } catch { /* older Safari */ }
+  }
+  const unlock = () => clock.unlock();
+  for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) {
+    document.addEventListener(ev, unlock, { capture: true, passive: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') clock.unlock();
+  });
 }
