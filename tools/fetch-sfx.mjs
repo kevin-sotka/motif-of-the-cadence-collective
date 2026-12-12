@@ -5,7 +5,9 @@
  *   node tools/fetch-sfx.mjs <manifest.json>     download every take, install take 1
  *   node tools/fetch-sfx.mjs --pick dash=3 encore=2   install a different take
  *
- * manifest.json is { "<sfx key>": ["<take 1 url>", "<take 2 url>", ...], ... }.
+ * The manifest is either JSON { "<sfx key>": ["<take 1 url>", ...], ... } or a
+ * text file with one sound per line: <key> <take> <take> ..., where a take is
+ * a full URL or the short form <session>/<generation>/<expires>/<signature>.
  * Takes land in art/sfx/takes/<key>-<n>.mp3 (kept for re-picking).
  * The installed file is public/assets/sfx/<key>.mp3. If ffmpeg is on PATH the
  * installed copy gets leading/trailing silence trimmed and a short fade-out.
@@ -40,7 +42,16 @@ if (args[0] === '--pick') {
     await install(key, Number(take));
   }
 } else if (args[0]) {
-  const manifest = JSON.parse(await readFile(args[0], 'utf8'));
+  const raw = await readFile(args[0], 'utf8');
+  const BASE = `https://elevenlabsusercontent.com/database/workspace/${process.env.ELEVENLABS_WORKSPACE}/content_generation/`;
+  const expand = (t) => {
+    if (t.startsWith('http')) return t;
+    const [sid, gid, exp, sig] = t.split('/');
+    return `${BASE}${sid}/${gid}/content.mp3?Expires=${exp}&KeyName=assets-cdn-key-1&Signature=${sig}`;
+  };
+  const manifest = args[0].endsWith('.json')
+    ? JSON.parse(raw)
+    : Object.fromEntries(raw.trim().split('\n').map((l) => { const [k, ...t] = l.trim().split(/\s+/); return [k, t.map(expand)]; }));
   for (const [key, urls] of Object.entries(manifest)) {
     for (let i = 0; i < urls.length; i++) {
       const res = await fetch(urls[i]);
