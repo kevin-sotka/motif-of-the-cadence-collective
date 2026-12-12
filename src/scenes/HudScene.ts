@@ -173,17 +173,17 @@ export class HudScene extends Phaser.Scene {
     // Ability cooldowns for the active member
     const now = s.time.now;
     const m = s.current;
-    const slots: { key: 'basic' | 'ability1' | 'ability2'; cd: number; locked: boolean }[] = [
-      { key: 'basic', cd: m.def.basic.cooldown, locked: false },
-      { key: 'ability1', cd: m.def.ability1.cooldown, locked: false },
-      { key: 'ability2', cd: m.def.ability2.cooldown, locked: !m.ability2Unlocked },
+    const slots: { key: 'basic' | 'ability1' | 'ability2'; locked: boolean }[] = [
+      { key: 'basic' as const, locked: false },
+      { key: 'ability1' as const, locked: false },
+      { key: 'ability2' as const, locked: !m.ability2Unlocked },
     ];
     slots.forEach((slot, i) => {
       const x = 8 + i * 18;
       const y = GAME_H - 22;
       g.fillStyle(0x0b0716, 0.8).fillRect(x, y, 14, 14);
       g.lineStyle(1, slot.locked ? 0x3a2a5a : m.def.color).strokeRect(x, y, 14, 14);
-      const left = Math.max(0, m.ready[slot.key] - now) / slot.cd;
+      const left = Math.max(0, m.ready[slot.key] - now) / m.cd[slot.key];
       if (!slot.locked && left > 0) g.fillStyle(0x000000, 0.65).fillRect(x, y + 14 * (1 - left), 14, 14 * left);
       if (slot.locked) g.lineStyle(1, 0x5a4a7a).lineBetween(x + 2, y + 2, x + 12, y + 12);
     });
@@ -203,7 +203,9 @@ export class HudScene extends Phaser.Scene {
     const my = 14;
     for (let i = 0; i < 4; i++) {
       const lit = i === beatInBar;
-      g.fillStyle(lit ? 0xf2c14e : 0x3a2a5a, lit ? 1 - phase * 0.7 : 1).fillCircle(mx - 30 + i * 8, my, lit ? 3 : 2);
+      // A tempo change is coming: the lit dot turns red (rush) or ice blue (drag).
+      const litColor = s.tempoWarn === null ? 0xf2c14e : s.tempoWarn > 96 ? 0xff4b3e : 0x9fe8ff;
+      g.fillStyle(lit ? litColor : 0x3a2a5a, lit ? 1 - phase * 0.7 : 1).fillCircle(mx - 30 + i * 8, my, lit ? 3 : 2);
     }
     if (s.groove >= 3) g.lineStyle(1, 0xf2c14e, 1 - phase).strokeCircle(mx - 18, my, 14 + phase * 4);
 
@@ -211,8 +213,11 @@ export class HudScene extends Phaser.Scene {
     const boss = s.boss;
     this.bossLabel.setVisible(!!boss);
     if (boss) {
+      this.bossLabel.setText(`CANTOR VELL  ${'I'.repeat(boss.phase)}${boss.exposed ? '  EXPOSED' : ''}`);
       g.fillStyle(0x0b0716, 0.85).fillRect(GAME_W / 2 - 80, 40, 160, 6);
       g.fillStyle(0xd9c8f0).fillRect(GAME_W / 2 - 80, 40, 160 * Math.max(0, boss.hp / boss.maxHp), 6);
+      // Phase lines at 66% and 33%
+      g.fillStyle(0x0b0716).fillRect(GAME_W / 2 - 80 + 160 * 0.33, 40, 1, 6).fillRect(GAME_W / 2 - 80 + 160 * 0.66, 40, 1, 6);
       if (boss.shield > 0) g.fillStyle(0x9fe8ff).fillRect(GAME_W / 2 - 80, 47, 160 * (boss.shield / boss.maxShield), 2);
     }
 
@@ -253,8 +258,7 @@ export class HudScene extends Phaser.Scene {
       // Cooldown sweep on the ability buttons, and a slash when ability 2 is still locked.
       const slot = b.id === 'attack' ? 'basic' : b.id === 'ability1' || b.id === 'ability2' ? b.id : null;
       if (slot) {
-        const def = slot === 'basic' ? m.def.basic : slot === 'ability1' ? m.def.ability1 : m.def.ability2;
-        const left = Math.max(0, m.ready[slot] - now) / def.cooldown;
+        const left = Math.max(0, m.ready[slot] - now) / m.cd[slot];
         if (left > 0) {
           g.fillStyle(0x05030f, 0.55);
           g.slice(b.x, b.y, b.r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * left, false).fillPath();
