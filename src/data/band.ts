@@ -2,7 +2,8 @@ export type MemberId = 'zorath' | 'liora' | 'erynn' | 'tavian';
 
 export interface AbilityDef {
   name: string;
-  cooldown: number; // ms
+  /** Cooldown in beats, so it follows the tempo (one beat is 625 ms at 96 BPM). */
+  beats: number;
 }
 
 export interface MemberDef {
@@ -21,30 +22,30 @@ export interface MemberDef {
 export const BAND: MemberDef[] = [
   {
     id: 'zorath', name: 'Zorath', instrument: 'Emberwood guitar', color: 0xe8553a, maxHp: 100,
-    basic: { name: 'Chord Slash', cooldown: 350 },
-    ability1: { name: 'Power Slide', cooldown: 3000 },
-    ability2: { name: 'Feedback Burst', cooldown: 5000 },
+    basic: { name: 'Chord Slash', beats: 0.5 },
+    ability1: { name: 'Power Slide', beats: 4 },
+    ability2: { name: 'Feedback Burst', beats: 8 },
     ability2Unlocked: true,
   },
   {
     id: 'liora', name: 'Liora', instrument: 'Starstring lyre', color: 0xf2c14e, maxHp: 90,
-    basic: { name: 'Note Bolt', cooldown: 400 },
-    ability1: { name: 'Rain Arpeggio', cooldown: 6000 },
-    ability2: { name: 'Tempo Hymn', cooldown: 9000 },
+    basic: { name: 'Note Bolt', beats: 0.5 },
+    ability1: { name: 'Rain Arpeggio', beats: 8 },
+    ability2: { name: 'Tempo Hymn', beats: 16 },
     ability2Unlocked: false,
   },
   {
     id: 'erynn', name: 'Erynn', instrument: 'Shell organ', color: 0x3fc1c9, maxHp: 110,
-    basic: { name: 'Chord Pulse', cooldown: 380 },
-    ability1: { name: 'Shell Shield', cooldown: 5000 },
-    ability2: { name: 'Hanging Chord', cooldown: 7000 },
+    basic: { name: 'Chord Pulse', beats: 0.5 },
+    ability1: { name: 'Shell Shield', beats: 8 },
+    ability2: { name: 'Hanging Chord', beats: 12 },
     ability2Unlocked: false,
   },
   {
     id: 'tavian', name: 'Tavian', instrument: 'Tidedrums', color: 0x8b6cf0, maxHp: 130,
-    basic: { name: 'Drum Slam', cooldown: 600 },
-    ability1: { name: 'Stomp', cooldown: 4500 },
-    ability2: { name: 'Buoy Roll', cooldown: 5000 },
+    basic: { name: 'Drum Slam', beats: 1 },
+    ability1: { name: 'Stomp', beats: 8 },
+    ability2: { name: 'Buoy Roll', beats: 8 },
     ability2Unlocked: false,
   },
 ];
