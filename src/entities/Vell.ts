@@ -23,8 +23,8 @@ export class Vell extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
     const body = this.body as Phaser.Physics.Arcade.Body;
     this.setOrigin(0.5, 1);
-    body.setSize(24, 12);
-    body.setOffset(4, 36);
+    body.setSize(40, 16);
+    body.setOffset(12, 80);
     body.setImmovable(true);
     this.setDepth(y);
     this.home = new Phaser.Math.Vector2(x, y);
@@ -67,7 +67,7 @@ export class Vell extends Phaser.Physics.Arcade.Sprite {
     this.setAlpha(1);
     // Hover in a slow figure eight around home, leaning toward the player.
     const t = time / 1600;
-    const target = this.home.clone().add(new Phaser.Math.Vector2(Math.sin(t) * 60, Math.sin(t * 2) * 30));
+    const target = this.home.clone().add(new Phaser.Math.Vector2(Math.sin(t) * 80, Math.sin(t * 2) * 40));
     target.lerp(player, 0.15);
     const v = target.subtract(new Phaser.Math.Vector2(this.x, this.y)).scale(1.2);
     body.setVelocity(v.x, v.y);

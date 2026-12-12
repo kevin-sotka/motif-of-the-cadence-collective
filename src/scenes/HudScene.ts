@@ -36,7 +36,7 @@ export class HudScene extends Phaser.Scene {
   create(): void {
     this.game$ = this.scene.get('Fernmouth') as FernmouthScene;
     this.g = this.add.graphics();
-    this.toastText = this.add.text(GAME_W / 2, 56, '', { ...TEXT, align: 'center', wordWrap: { width: 320 } })
+    this.toastText = this.add.text(GAME_W / 2, 64, '', { ...TEXT, align: 'center', wordWrap: { width: 420 } })
       .setOrigin(0.5, 0).setAlpha(0);
     this.bossLabel = this.add.text(GAME_W / 2, 30, 'CANTOR VELL', TEXT).setOrigin(0.5, 0).setVisible(false);
     this.centerText = this.add.text(GAME_W / 2, GAME_H / 2, '', { ...TEXT, fontSize: '10px', align: 'center' })
@@ -73,11 +73,11 @@ export class HudScene extends Phaser.Scene {
   private setupTouch(): void {
     this.input.addPointer(3);
     this.buttons = [
-      { id: 'attack', x: GAME_W - 40, y: GAME_H - 42, r: 20, label: 'HIT' },
-      { id: 'dash', x: GAME_W - 82, y: GAME_H - 22, r: 14, label: 'DASH' },
-      { id: 'ability1', x: GAME_W - 80, y: GAME_H - 64, r: 13, label: '1' },
-      { id: 'ability2', x: GAME_W - 48, y: GAME_H - 88, r: 13, label: '2' },
-      { id: 'encore', x: GAME_W - 22, y: GAME_H - 104, r: 14, label: 'ENC' },
+      { id: 'attack', x: GAME_W - 52, y: GAME_H - 56, r: 26, label: 'HIT' },
+      { id: 'dash', x: GAME_W - 108, y: GAME_H - 28, r: 18, label: 'DASH' },
+      { id: 'ability1', x: GAME_W - 106, y: GAME_H - 86, r: 17, label: '1' },
+      { id: 'ability2', x: GAME_W - 64, y: GAME_H - 118, r: 17, label: '2' },
+      { id: 'encore', x: GAME_W - 28, y: GAME_H - 140, r: 18, label: 'ENC' },
       { id: 'pause', x: GAME_W - 14, y: 14, r: 9, label: 'II' },
     ];
     // Swap buttons sit on the member portraits along the top.
@@ -102,7 +102,7 @@ export class HudScene extends Phaser.Scene {
       if (p.id !== this.stickPointer) return;
       this.stickNow.set(p.x, p.y);
       const v = this.stickNow.clone().subtract(this.stickOrigin);
-      const max = 26;
+      const max = 34;
       if (v.length() > max) v.setLength(max);
       touchState.move.set(v.x / max, v.y / max);
     });
@@ -212,9 +212,9 @@ export class HudScene extends Phaser.Scene {
       g.lineStyle(1, 0xf4ecff, 0.5).strokeCircle(b.x, b.y, b.r);
     });
     if (this.stickPointer !== null) {
-      g.lineStyle(1, 0xf4ecff, 0.4).strokeCircle(this.stickOrigin.x, this.stickOrigin.y, 26);
+      g.lineStyle(1, 0xf4ecff, 0.4).strokeCircle(this.stickOrigin.x, this.stickOrigin.y, 34);
       const v = this.stickNow.clone().subtract(this.stickOrigin);
-      if (v.length() > 26) v.setLength(26);
+      if (v.length() > 34) v.setLength(34);
       g.fillStyle(0xf4ecff, 0.35).fillCircle(this.stickOrigin.x + v.x, this.stickOrigin.y + v.y, 9);
     }
     // Button labels drawn once and cached

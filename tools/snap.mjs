@@ -1,10 +1,11 @@
 // Snap a big painted image down to true pixel art on the locked palette.
 //
-//   node tools/snap.mjs art/raw/zorath-idle.png art/snapped/zorath-idle.png --size 24x32 [--trim] [--frames 4]
+//   node tools/snap.mjs art/raw/zorath-idle.png art/snapped/zorath-idle.png --size 32x48 [--trim] [--frames 4]
 //
-// --size   game-pixel size of ONE frame (e.g. 24x32 for a character)
+// --size   game-pixel size of ONE frame (e.g. 32x48 for a character)
 // --frames how many frames sit side by side in the source strip (default 1)
-// --trim   crop each frame to its painted content before scaling
+// --trim   crop each frame to its painted content before scaling (one shared
+//          scale for all frames, so a character stays the same size across a strip)
 // Each game pixel becomes the average of its source cell, then the nearest
 // palette color (OKLab). Transparency is kept where most of the cell is empty.
 import sharp from 'sharp';
@@ -16,7 +17,7 @@ import { nearest } from './palette.mjs';
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    size: { type: 'string', default: '24x32' },
+    size: { type: 'string', default: '32x48' },
     frames: { type: 'string', default: '1' },
     trim: { type: 'boolean', default: false },
     alpha: { type: 'string', default: '0.5' },
@@ -48,21 +49,28 @@ if (keyRgb) {
 
 const out = Buffer.alloc(fw * frames * fh * 4);
 const srcFrameW = W / frames;
+
+// Find each frame's painted bounds, then one scale that fits the largest.
+const bounds = [];
 for (let f = 0; f < frames; f++) {
-  let x0 = Math.round(f * srcFrameW), x1 = Math.round((f + 1) * srcFrameW), y0 = 0, y1 = H;
-  if (values.trim) {
-    let minX = x1, maxX = x0, minY = H, maxY = 0;
-    for (let y = 0; y < H; y++) for (let x = x0; x < x1; x++) {
-      if (data[at(x, y) + 3] > 32) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
-    }
-    if (maxX > minX) {
-      // Keep the frame's aspect ratio and stand the figure on the bottom edge.
-      const cw = maxX - minX + 1, ch = maxY - minY + 1;
-      const scale = Math.max(cw / fw, ch / fh);
-      const bw = fw * scale, bh = fh * scale;
-      x0 = Math.round((minX + maxX) / 2 - bw / 2); x1 = Math.round(x0 + bw);
-      y1 = maxY + 1; y0 = Math.round(y1 - bh);
-    }
+  const fx0 = Math.round(f * srcFrameW), fx1 = Math.round((f + 1) * srcFrameW);
+  let minX = fx1, maxX = fx0, minY = H, maxY = 0;
+  for (let y = 0; y < H; y++) for (let x = fx0; x < fx1; x++) {
+    if (data[at(x, y) + 3] > 32) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+  }
+  bounds.push({ fx0, fx1, minX, maxX, minY, maxY });
+}
+const sharedScale = Math.max(...bounds.filter((b) => b.maxX > b.minX)
+  .map((b) => Math.max((b.maxX - b.minX + 1) / fw, (b.maxY - b.minY + 1) / fh)));
+
+for (let f = 0; f < frames; f++) {
+  const bb = bounds[f];
+  let x0 = bb.fx0, x1 = bb.fx1, y0 = 0, y1 = H;
+  if (values.trim && bb.maxX > bb.minX) {
+    // Center each figure and stand it on the bottom edge.
+    const bw = fw * sharedScale, bh = fh * sharedScale;
+    x0 = Math.round((bb.minX + bb.maxX) / 2 - bw / 2); x1 = Math.round(x0 + bw);
+    y1 = bb.maxY + 1; y0 = Math.round(y1 - bh);
   }
   const cellW = (x1 - x0) / fw, cellH = (y1 - y0) / fh;
   for (let ty = 0; ty < fh; ty++) for (let tx = 0; tx < fw; tx++) {

@@ -4,8 +4,8 @@
 import sharp from 'sharp';
 import { mkdirSync } from 'node:fs';
 
-const FW = 192, FH = 256;
-// Each pose: [head, neck, hip, left hand, right hand, left foot, right foot] as [x, y] in a 24 x 32 grid.
+const FW = 256, FH = 384;
+// Each pose: [head, neck, hip, left hand, right hand, left foot, right foot] as [x, y] in a 24 x 32 pose grid, scaled up to fill each 32 x 48 frame (256 x 384 image pixels).
 const WALK_DOWN = [
   { lh: [5, 17], rh: [19, 15], lf: [8, 31], rf: [16, 29] },  // contact
   { lh: [6, 18], rh: [18, 17], lf: [9, 31], rf: [15, 30], dip: 1 }, // down
@@ -14,7 +14,8 @@ const WALK_DOWN = [
 ];
 
 function figure(p, ox) {
-  const s = FW / 24;
+  const s = FH / 32;
+  ox += (FW - 24 * s) / 2;
   const dip = p.dip ?? 0;
   const P = ([x, y]) => `${ox + x * s},${y * s}`;
   const head = [12, 6 + dip], neck = [12, 11 + dip], hip = [12, 21 + dip];

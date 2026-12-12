@@ -36,7 +36,7 @@ interface ArenaState {
 
 type Stage = 'explore' | 'campfire' | 'boss' | 'victory' | 'gameover';
 
-const MOVE_SPEED = 90;
+const MOVE_SPEED = 110;
 const px = (t: number) => t * TILE + TILE / 2;
 /** The floor is seen at an angle, so circles on it are squashed ellipses. */
 const FLOOR_SQUASH = 0.75;
@@ -83,6 +83,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   private campfireDone = false;
   private offBeat: (() => void) | null = null;
   private wobbleBeats = 0;
+  private castPoseUntil = 0;
   private ringCount = 0;
 
   constructor() {
@@ -118,10 +119,10 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     // Player
     const checkpoint = this.registry.get('checkpoint') as string;
     const start = checkpoint === 'boss' ? { x: this.layout.gate.x - 1, y: this.layout.gate.y + 1 } : this.layout.start;
-    this.hero = this.physics.add.sprite(px(start.x), px(start.y), `member-${BAND[0].id}`);
+    this.hero = this.physics.add.sprite(px(start.x), px(start.y), 'zorath', 0);
     // Feet-based origin and a footprint-only body for the 3/4 view.
     this.hero.setOrigin(0.5, 1);
-    (this.hero.body as Phaser.Physics.Arcade.Body).setSize(10, 6).setOffset((this.hero.width - 10) / 2, this.hero.height - 6).setCollideWorldBounds(true);
+    (this.hero.body as Phaser.Physics.Arcade.Body).setSize(14, 8).setOffset((this.hero.width - 14) / 2, this.hero.height - 8).setCollideWorldBounds(true);
     this.physics.add.collider(this.hero, this.ground);
 
     // Enemies and projectiles
@@ -239,16 +240,38 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
 
     this.standingOnGlass(delta);
     this.sortByFeet();
-    const tex = `member-${this.current.def.id}`;
-    if (this.hero.texture.key !== tex) {
-      this.hero.setTexture(tex);
-      // Sprites differ in size (pipeline art is 24 x 32), so keep the footprint at the feet.
-      (this.hero.body as Phaser.Physics.Arcade.Body).setOffset((this.hero.width - 10) / 2, this.hero.height - 6);
-    }
+    this.updateHeroSprite(time);
     if (time < this.hurtFlashUntil) this.hero.setTintFill(0xff4b3e);
     else this.hero.clearTint();
     this.hero.setAlpha(time < this.invulnUntil ? 0.6 : 1);
     this.drawFx(time);
+  }
+
+  /**
+   * Picks the hero's texture and frame. Zorath uses his painted sheet
+   * (down, three-quarter, up, combat); the others are greybox figures.
+   */
+  private updateHeroSprite(time: number): void {
+    const id = this.current.def.id;
+    let key = `member-${id}`;
+    let frame: number | undefined;
+    let flip = false;
+    if (id === 'zorath') {
+      key = 'zorath';
+      const f = this.facing;
+      if (time < this.castPoseUntil) frame = 3;
+      else if (Math.abs(f.y) >= Math.abs(f.x)) frame = f.y < 0 ? 2 : 0;
+      else { frame = 1; flip = f.x < 0; }
+      if (frame === 3) flip = f.x < 0;
+    }
+    if (this.hero.texture.key !== key) {
+      this.hero.setTexture(key, frame);
+      // Keep the footprint at the feet whatever the texture size.
+      (this.hero.body as Phaser.Physics.Arcade.Body).setOffset((this.hero.width - 14) / 2, this.hero.height - 8);
+    } else if (frame !== undefined) {
+      this.hero.setFrame(frame);
+    }
+    this.hero.setFlipX(flip);
   }
 
   /** 3/4 view: whatever stands lower on screen draws in front. */
@@ -289,7 +312,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
 
     if (input.dash && time > this.dashUntil + 450) {
       const dir = this.facing.clone();
-      (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(dir.x * 230, dir.y * 230);
+      (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(dir.x * 280, dir.y * 280);
       this.dashUntil = time + 150;
       this.invulnUntil = time + 220;
       this.clock.sfx(600, 0.08, 'triangle', 0.08, 300);
@@ -345,7 +368,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       this.lastResonantAt = this.time.now;
       const fill = 8 * (0.75 + this.cohesion / 100) * (this.groove >= 3 ? 1.5 : 1);
       this.encore = Math.min(100, this.encore + fill);
-      this.floatText(this.hero.x, this.hero.y - 30, this.groove >= 3 ? 'GROOVE' : 'RESONANT', '#f2c14e');
+      this.floatText(this.hero.x, this.hero.y - 54, this.groove >= 3 ? 'GROOVE' : 'RESONANT', '#f2c14e');
     } else {
       this.groove = 0;
     }
@@ -372,25 +395,26 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const f = this.facing.clone();
     const ahead = (d: number) => ({ x: x + f.x * d, y: y + f.y * d });
     m.ready[slot] = time + def.cooldown * (resonant ? 0.5 : 1);
+    this.castPoseUntil = time + 220;
     const id: MemberId = m.def.id;
 
     if (slot === 'basic') {
       if (id === 'zorath') {
-        const a = ahead(14);
-        this.damageArea(a.x, a.y, 16 * range, 10 * p, { resonant, knock: 60 });
-        this.flashCircle(a.x, a.y, 16 * range, m.def.color);
+        const a = ahead(18);
+        this.damageArea(a.x, a.y, 20 * range, 10 * p, { resonant, knock: 60 });
+        this.flashCircle(a.x, a.y, 20 * range, m.def.color);
         this.clock.sfx(330, 0.09, 'sawtooth', 0.1, 220);
       } else if (id === 'liora') {
         this.fireBolt(x, y, f, 170, 7 * p, 'player');
         this.clock.sfx(880, 0.07, 'sine', 0.1);
       } else if (id === 'erynn') {
-        this.damageArea(x, y, 22 * range, 8 * p, { resonant, knock: 40 });
-        this.flashCircle(x, y, 22 * range, m.def.color);
+        this.damageArea(x, y, 28 * range, 8 * p, { resonant, knock: 40 });
+        this.flashCircle(x, y, 28 * range, m.def.color);
         this.clock.sfx(523, 0.1, 'square', 0.07);
       } else {
-        const a = ahead(12);
-        this.damageArea(a.x, a.y, 20 * range, 13 * p, { resonant, knock: 90 });
-        this.flashCircle(a.x, a.y, 20 * range, m.def.color);
+        const a = ahead(16);
+        this.damageArea(a.x, a.y, 26 * range, 13 * p, { resonant, knock: 90 });
+        this.flashCircle(a.x, a.y, 26 * range, m.def.color);
         this.cameras.main.shake(60, 0.003);
         this.clock.sfx(90, 0.14, 'sine', 0.25, 50);
       }
@@ -402,13 +426,13 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       this.slideUntil = time + 260;
       this.slideHit.clear();
       this.invulnUntil = time + 260;
-      (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(f.x * 260, f.y * 260);
+      (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(f.x * 320, f.y * 320);
       this.hero.setData('slidePower', 20 * p);
       this.hero.setData('slideResonant', resonant);
       this.clock.sfx(220, 0.26, 'sawtooth', 0.12, 660);
     } else if (id === 'zorath') {
-      this.damageArea(x, y, 42 * range, 25 * p, { resonant, knock: 120 });
-      this.flashCircle(x, y, 42 * range, 0xff8a3d);
+      this.damageArea(x, y, 52 * range, 25 * p, { resonant, knock: 120 });
+      this.flashCircle(x, y, 52 * range, 0xff8a3d);
       this.zones.push({ kind: 'fire', x, y, r: 26, beatsLeft: 2, resonant });
       this.cameras.main.shake(100, 0.006);
       this.clock.sfx(1200, 0.3, 'sawtooth', 0.12, 150);
@@ -428,8 +452,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       this.clock.sfx(440, 0.4, 'triangle', 0.1);
     } else if (id === 'tavian' && slot === 'ability1') {
       const stun = this.clock.interval * 1000 * (resonant ? 3 : 2);
-      this.damageArea(x, y, 50 * range, 12 * p, { resonant, stun, knock: 140 });
-      this.flashCircle(x, y, 50 * range, m.def.color);
+      this.damageArea(x, y, 62 * range, 12 * p, { resonant, stun, knock: 140 });
+      this.flashCircle(x, y, 62 * range, m.def.color);
       this.cameras.main.shake(140, 0.008);
       this.clock.sfx(70, 0.3, 'sine', 0.35, 40);
     } else if (id === 'tavian') {
@@ -449,7 +473,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const resonant = this.hero.getData('slideResonant') as boolean;
     this.targets().forEach((t) => {
       if (this.slideHit.has(t)) return;
-      if (Phaser.Math.Distance.Between(t.x, t.y, this.hero.x, this.hero.y) < 16) {
+      if (Phaser.Math.Distance.Between(t.x, t.y, this.hero.x, this.hero.y) < 22) {
         this.slideHit.add(t);
         this.hitTarget(t, power, { resonant, knock: 80 });
       }
@@ -466,8 +490,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       const ghost = this.add.image(x + Math.cos(a) * 20, gy, `member-${m.def.id}`).setOrigin(0.5, 1).setDepth(gy);
       this.tweens.add({ targets: ghost, alpha: 0, scale: 2, duration: 900, onComplete: () => ghost.destroy() });
     });
-    this.damageArea(x, y, 130, 60 * (0.8 + this.cohesion / 250), { resonant: true, stun: 1500, knock: 160 });
-    this.flashCircle(x, y, 130, 0xf4ecff);
+    this.damageArea(x, y, 170, 60 * (0.8 + this.cohesion / 250), { resonant: true, stun: 1500, knock: 160 });
+    this.flashCircle(x, y, 170, 0xf4ecff);
     this.cameras.main.flash(250, 255, 240, 200);
     this.cameras.main.shake(300, 0.01);
     this.toast('ENCORE!');
@@ -501,7 +525,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       this.damageArea(x, y, 40, 6 * boost, { resonant: true, stun: 800, knock: 120 });
       this.flashCircle(x, y, 40, 0x8b6cf0);
     }
-    this.floatText(x, y - 38, 'HANDOFF', '#6ff2d6');
+    this.floatText(x, y - 62, 'HANDOFF', '#6ff2d6');
   }
 
   private nextAlive(step: 1 | -1): number {
@@ -521,7 +545,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   private healActive(amount: number): void {
     const m = this.current;
     m.hp = Math.min(m.def.maxHp, m.hp + amount);
-    this.floatText(this.hero.x, this.hero.y - 30, `+${Math.round(amount)}`, '#6ff2d6');
+    this.floatText(this.hero.x, this.hero.y - 54, `+${Math.round(amount)}`, '#6ff2d6');
   }
 
   // ---------------------------------------------------------------- damage
@@ -534,7 +558,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   private damageArea(x: number, y: number, r: number, dmg: number, opts: { resonant: boolean; stun?: number; knock?: number }): void {
     this.targets().forEach((t) => {
       const big = t instanceof Vell;
-      if (groundDist(x, y, t.x, big ? t.y - 6 : t.y) <= r + (big ? 16 : 6)) this.hitTarget(t, dmg, opts, new Phaser.Math.Vector2(x, y));
+      if (groundDist(x, y, t.x, big ? t.y - 12 : t.y) <= r + (big ? 26 : 8)) this.hitTarget(t, dmg, opts, new Phaser.Math.Vector2(x, y));
     });
   }
 
@@ -544,14 +568,14 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       if (t.shield > 0) {
         if (opts.resonant) {
           t.shield -= 1;
-          this.floatText(t.x, t.y - 54, t.shield > 0 ? 'CRACK' : 'SHIELD BROKEN', '#9fe8ff');
+          this.floatText(t.x, t.y - 104, t.shield > 0 ? 'CRACK' : 'SHIELD BROKEN', '#9fe8ff');
           this.clock.sfx(2000, 0.15, 'square', 0.08, 900);
           if (t.shield <= 0) {
             t.clearTint();
             t.stunUntil = this.time.now + this.clock.interval * 1000 * 4;
           }
         } else {
-          this.floatText(t.x, t.y - 54, 'Only Resonant hits crack it', '#9fe8ff');
+          this.floatText(t.x, t.y - 104, 'Only Resonant hits crack it', '#9fe8ff');
         }
         return;
       }
@@ -569,7 +593,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     let amount = dmg;
     if (!opts.resonant && t.isGuarding(src)) {
       amount *= 0.25;
-      this.floatText(t.x, t.y - 28, 'BLOCK', '#9a86c4');
+      this.floatText(t.x, t.y - 48, 'BLOCK', '#9a86c4');
     }
     t.hp -= amount;
     t.flash();
@@ -594,7 +618,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const now = this.time.now;
     if (now < this.invulnUntil || this.stage === 'gameover' || this.stage === 'victory') return;
     if (now < this.shieldUntil) {
-      this.floatText(this.hero.x, this.hero.y - 30, 'SHIELD', '#3fc1c9');
+      this.floatText(this.hero.x, this.hero.y - 54, 'SHIELD', '#3fc1c9');
       return;
     }
     const m = this.current;
@@ -905,15 +929,15 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const hx = this.hero.x;
     const hy = this.hero.y;
     // Shadows on the floor
-    g.fillStyle(0x000000, 0.35).fillEllipse(hx, hy, 14, 5);
+    g.fillStyle(0x000000, 0.35).fillEllipse(hx, hy, 20, 7);
     this.enemies.getChildren().forEach((c) => {
       const e = c as Enemy;
-      g.fillStyle(0x000000, e.kind === 'wisp' ? 0.2 : 0.35).fillEllipse(e.x, e.y, e.kind === 'wisp' ? 8 : 14, 4);
+      g.fillStyle(0x000000, e.kind === 'wisp' ? 0.2 : 0.35).fillEllipse(e.x, e.y, e.kind === 'wisp' ? 8 : 20, 6);
     });
-    if (this.boss) g.fillStyle(0x000000, 0.4).fillEllipse(this.boss.x, this.boss.y, 30, 9);
+    if (this.boss) g.fillStyle(0x000000, 0.4).fillEllipse(this.boss.x, this.boss.y, 48, 13);
     // Beat ring on the floor around the hero's feet: closes in on the beat
     const phase = this.clock.phase();
-    const r = 7 + (1 - phase) * 10;
+    const r = 10 + (1 - phase) * 12;
     g.lineStyle(1, 0xf2c14e, 0.25 + (1 - phase) * 0.5).strokeEllipse(hx, hy, r * 2, r * 2 * FLOOR_SQUASH);
     // Facing pip on the floor
     g.fillStyle(0xffffff, 0.8).fillRect(hx + this.facing.x * 11 - 1, hy + this.facing.y * 11 * FLOOR_SQUASH - 1, 2, 2);
@@ -923,8 +947,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       g.lineStyle(1, color, 0.6).strokeEllipse(z.x, z.y, z.r * 2, z.r * 2 * FLOOR_SQUASH);
     });
     // Shield and hymn wrap the whole standing figure
-    if (time < this.shieldUntil) top.lineStyle(2, 0x3fc1c9, 0.8).strokeEllipse(hx, hy - 11, 22, 30);
-    if (time < this.hymnUntil) top.lineStyle(1, 0xf2c14e, 0.6).strokeEllipse(hx, hy - 11, 28, 36);
+    if (time < this.shieldUntil) top.lineStyle(2, 0x3fc1c9, 0.8).strokeEllipse(hx, hy - 22, 36, 54);
+    if (time < this.hymnUntil) top.lineStyle(1, 0xf2c14e, 0.6).strokeEllipse(hx, hy - 22, 44, 62);
   }
 
 }

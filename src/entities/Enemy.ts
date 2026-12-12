@@ -11,9 +11,9 @@ export interface CombatApi {
 }
 
 const STATS: Record<EnemyKind, { hp: number; speed: number; size: number }> = {
-  hushguard: { hp: 40, speed: 38, size: 12 },
-  archer: { hp: 25, speed: 46, size: 10 },
-  wisp: { hp: 12, speed: 85, size: 6 },
+  hushguard: { hp: 40, speed: 46, size: 16 },
+  archer: { hp: 25, speed: 56, size: 14 },
+  wisp: { hp: 12, speed: 100, size: 8 },
 };
 
 export class Enemy extends Phaser.Physics.Arcade.Sprite {
@@ -87,18 +87,18 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         if (time >= this.windupUntil) {
           this.windupUntil = 0;
           this.clearTint();
-          if (dist < 22) api.hitPlayer(12, me);
+          if (dist < 30) api.hitPlayer(12, me);
           api.sfx(140, 0.12, 'square', 0.1, 70);
           this.nextAction = time + 1100;
         }
         return;
       }
       this.facing.lerp(dir, 0.1).normalize();
-      if (dist < 18 && time > this.nextAction) {
+      if (dist < 24 && time > this.nextAction) {
         this.windupUntil = time + 420;
         this.setTint(0xff4b3e);
         body.setVelocity(0, 0);
-      } else if (dist < 160) {
+      } else if (dist < 200) {
         body.setVelocity(dir.x * this.speed, dir.y * this.speed);
       } else {
         body.setVelocity(0, 0);
@@ -106,12 +106,12 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     } else if (this.kind === 'archer') {
       this.facing.copy(dir);
       let move = new Phaser.Math.Vector2(0, 0);
-      if (dist < 80) move = dir.clone().negate();
-      else if (dist > 140 && dist < 220) move = dir.clone();
+      if (dist < 100) move = dir.clone().negate();
+      else if (dist > 170 && dist < 260) move = dir.clone();
       else move.setToPolar(this.wanderAngle + time / 900, 0.5);
       body.setVelocity(move.x * this.speed, move.y * this.speed);
-      if (dist < 200 && time > this.nextAction) {
-        api.fireBolt(this.x, this.y, dir, 95, 10);
+      if (dist < 240 && time > this.nextAction) {
+        api.fireBolt(this.x, this.y, dir, 110, 10);
         this.nextAction = time + 2400 + Math.random() * 600;
       }
     } else {
@@ -120,11 +120,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         body.setVelocity(-dir.x * this.speed, -dir.y * this.speed);
         return;
       }
-      if (dist < 150) {
+      if (dist < 180) {
         const wobble = new Phaser.Math.Vector2().setToPolar(time / 120 + this.wanderAngle, 0.6);
         const v = dir.clone().add(wobble).normalize().scale(this.speed);
         body.setVelocity(v.x, v.y);
-        if (dist < 10) {
+        if (dist < 12) {
           api.hitPlayer(4, me);
           api.drainEncore(12);
           this.retreatUntil = time + 900;
