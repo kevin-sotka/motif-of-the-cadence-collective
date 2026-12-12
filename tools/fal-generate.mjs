@@ -95,6 +95,8 @@ for (const [i, img] of (json.images ?? []).entries()) {
 }
 
 const cost = Number(json.usage?.cost ?? 0.05 * outs.length);
+// Re-read the log right before writing so parallel runs don't drop each other's entries.
+if (existsSync(SPEND_LOG)) Object.assign(spend, JSON.parse(readFileSync(SPEND_LOG, 'utf8')));
 spend.total = Math.round((spend.total + cost) * 10000) / 10000;
 spend.calls.push({ at: new Date().toISOString(), out: values.out, refs: refs.length, cost });
 writeFileSync(SPEND_LOG, JSON.stringify(spend, null, 2) + '\n');

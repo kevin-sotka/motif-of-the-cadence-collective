@@ -63,8 +63,45 @@ if (values.stitch) {
   }
   mkdirSync('public/assets/maps', { recursive: true });
   const out = 'public/assets/maps/fernmouth.png';
-  await sharp({ create: { width: cols * SECTION_PX, height: rows * SECTION_PX, channels: 4, background: '#14233f' } })
-    .composite(layers).png().toFile(out);
+  const W = cols * SECTION_PX, H = rows * SECTION_PX;
+  const { data } = await sharp({ create: { width: W, height: H, channels: 4, background: '#14233f' } })
+    .composite(layers).raw().toBuffer({ resolveWithObject: true });
+  // Calm the water. Each section paints its own ripples, so open water shows a
+  // square patchwork at the seams. Every water pixel becomes one deep tone with
+  // a few short glints, which hides the seams and keeps the eye on the land.
+  const DEEP = [0x14, 0x23, 0x3f], GLINT = [0x1f, 0x3a, 0x5e];
+  // Open water: plan tiles at least two tiles from any land. Anything painted
+  // there (stray mist, sandbars) is cleared, so the coastline is the only edge.
+  const plan = await sharp('art/plan/fernmouth-plan.png').raw().toBuffer({ resolveWithObject: true });
+  const planW = Math.round(plan.info.width / 8), planH = Math.round(plan.info.height / 8);
+  const pc = plan.info.channels;
+  const px = (tx, ty) => { const i = ((ty * 8 + 4) * plan.info.width + tx * 8 + 4) * pc; return [plan.data[i], plan.data[i + 1], plan.data[i + 2]]; };
+  const w0 = px(0, 0);
+  const isWater = (tx, ty) => tx < 0 || ty < 0 || tx >= planW || ty >= planH
+    || px(tx, ty).every((v, k) => Math.abs(v - w0[k]) < 12);
+  const openWater = new Uint8Array(planW * Math.ceil(H / 16));
+  for (let ty = 0; ty < Math.ceil(H / 16); ty++) {
+    for (let tx = 0; tx < planW; tx++) {
+      let open = true;
+      for (let dy = -2; dy <= 2 && open; dy++) for (let dx = -2; dx <= 2 && open; dx++) if (!isWater(tx + dx, ty + dy)) open = false;
+      openWater[ty * planW + tx] = open ? 1 : 0;
+    }
+  }
+  const hash = (x, y) => ((x * 73856093) ^ (y * 19349663)) >>> 0;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+      const tx = Math.floor(x / 16);
+      const open = tx >= planW || openWater[Math.floor(y / 16) * planW + tx];
+      if (!open && !(b > r + 15 && b > g && r + g + b < 330)) continue;
+      // Glints: 3-pixel dashes on a sparse, row-staggered grid.
+      const gx = Math.floor((x + (y % 9) * 5) / 3);
+      const c = y % 3 === 0 && hash(gx, y) % 23 === 0 ? GLINT : DEEP;
+      data[i] = c[0]; data[i + 1] = c[1]; data[i + 2] = c[2]; data[i + 3] = 255;
+    }
+  }
+  await sharp(data, { raw: { width: W, height: H, channels: 4 } }).png().toFile(out);
   console.log(`Stitched ${layers.length} sections into ${out}. Crop to 1344 x 640 in game (84 x 40 tiles).`);
   process.exit(0);
 }

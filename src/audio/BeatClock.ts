@@ -13,6 +13,8 @@ const BASS_ROOTS = [73.42, 58.27, 87.31, 65.41];
 export class BeatClock {
   readonly ctx: AudioContext;
   private master: GainNode;
+  /** Dialogue goes on its own bus so it sits above the click track and SFX. */
+  readonly voiceBus: GainNode;
   private bpm: number;
   private nextBeatTime = 0;
   private nextBeatIndex = 0;
@@ -40,6 +42,9 @@ export class BeatClock {
     this.master = this.ctx.createGain();
     this.master.gain.value = 0.45;
     this.master.connect(this.ctx.destination);
+    this.voiceBus = this.ctx.createGain();
+    this.voiceBus.gain.value = 0.9;
+    this.voiceBus.connect(this.ctx.destination);
     this.bpm = bpm;
   }
 
@@ -104,6 +109,7 @@ export class BeatClock {
   toggleMute(): boolean {
     this.muted = !this.muted;
     this.master.gain.value = this.muted ? 0 : 0.45;
+    this.voiceBus.gain.value = this.muted ? 0 : 0.9;
     return this.muted;
   }
 

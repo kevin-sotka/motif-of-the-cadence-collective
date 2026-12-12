@@ -1,5 +1,5 @@
 {
-  "total": 0.2869,
+  "total": 5.3728,
   "calls": [
     {
       "at": "2026-12-12T03:49:15.412Z",
@@ -30,6 +30,390 @@
       "out": "art/raw/zorath-attack-down.png",
       "refs": 3,
       "cost": 0.051284615
+    },
+    {
+      "at": "2026-12-12T04:30:00.000Z",
+      "out": "art/raw/erynn-sheet.png",
+      "refs": 2,
+      "cost": 0.0546
+    },
+    {
+      "at": "2026-12-12T04:30:00.000Z",
+      "out": "art/raw/tavian-sheet.png",
+      "refs": 2,
+      "cost": 0.0514
+    },
+    {
+      "at": "2026-12-12T04:30:00.000Z",
+      "out": "art/raw/liora-sheet.png",
+      "refs": 2,
+      "cost": 0.057
+    },
+    {
+      "at": "2026-12-12T04:25:07.568Z",
+      "out": "art/raw/vell-sheet.png",
+      "refs": 2,
+      "cost": 0.086398347
+    },
+    {
+      "at": "2026-12-12T04:25:51.669Z",
+      "out": "art/raw/fernmouth-glass-floor.png",
+      "refs": 1,
+      "cost": 0.048104429
+    },
+    {
+      "at": "2026-12-12T04:25:56.910Z",
+      "out": "art/raw/vell-phases.png",
+      "refs": 2,
+      "cost": 0.069629439
+    },
+    {
+      "at": "2026-12-12T04:25:57.851Z",
+      "out": "art/raw/tavian-walk-down.png",
+      "refs": 3,
+      "cost": 0.057238442
+    },
+    {
+      "at": "2026-12-12T04:25:57.863Z",
+      "out": "art/raw/erynn-side.png",
+      "refs": 2,
+      "cost": 0.06191354
+    },
+    {
+      "at": "2026-12-12T04:25:59.896Z",
+      "out": "art/raw/erynn-walk-down.png",
+      "refs": 3,
+      "cost": 0.067656644
+    },
+    {
+      "at": "2026-12-12T04:26:00.351Z",
+      "out": "art/raw/liora-side.png",
+      "refs": 2,
+      "cost": 0.067055585
+    },
+    {
+      "at": "2026-12-12T04:26:05.764Z",
+      "out": "art/raw/liora-walk-down.png",
+      "refs": 3,
+      "cost": 0.068069561
+    },
+    {
+      "at": "2026-12-12T04:26:08.339Z",
+      "out": "art/raw/vell-side.png",
+      "refs": 2,
+      "cost": 0.084907395
+    },
+    {
+      "at": "2026-12-12T04:26:08.351Z",
+      "out": "art/raw/fernmouth-water.png",
+      "refs": 1,
+      "cost": 0.074577002
+    },
+    {
+      "at": "2026-12-12T04:26:17.493Z",
+      "out": "art/raw/tavian-side.png",
+      "refs": 2,
+      "cost": 0.069356624
+    },
+    {
+      "at": "2026-12-12T04:27:11.506Z",
+      "out": "art/raw/tavian-side.png",
+      "refs": 3,
+      "cost": 0.080428817
+    },
+    {
+      "at": "2026-12-12T04:27:29.229Z",
+      "out": "art/raw/sections/r2-c1.png",
+      "refs": 2,
+      "cost": 0.050731196
+    },
+    {
+      "at": "2026-12-12T04:28:09.461Z",
+      "out": "art/raw/sections/r1-c1.png",
+      "refs": 3,
+      "cost": 0.107091848
+    },
+    {
+      "at": "2026-12-12T04:28:34.669Z",
+      "out": "art/raw/prop-campfire.png",
+      "refs": 1,
+      "cost": 0.050502566
+    },
+    {
+      "at": "2026-12-12T04:28:53.365Z",
+      "out": "art/raw/sections/r2-c0.png",
+      "refs": 3,
+      "cost": 0.089031167
+    },
+    {
+      "at": "2026-12-12T04:28:59.436Z",
+      "out": "art/raw/prop-stilt-house.png",
+      "refs": 1,
+      "cost": 0.056196905
+    },
+    {
+      "at": "2026-12-12T04:28:59.667Z",
+      "out": "art/raw/prop-choir-gate.png",
+      "refs": 1,
+      "cost": 0.064007021
+    },
+    {
+      "at": "2026-12-12T04:28:59.968Z",
+      "out": "art/raw/prop-dock-set.png",
+      "refs": 1,
+      "cost": 0.065842163
+    },
+    {
+      "at": "2026-12-12T04:29:01.847Z",
+      "out": "art/raw/prop-frog-choir.png",
+      "refs": 1,
+      "cost": 0.064580519
+    },
+    {
+      "at": "2026-12-12T04:29:02.403Z",
+      "out": "art/raw/prop-rootbell.png",
+      "refs": 1,
+      "cost": 0.06735269
+    },
+    {
+      "at": "2026-12-12T04:29:24.011Z",
+      "out": "art/raw/sections/r2-c2.png",
+      "refs": 3,
+      "cost": 0.087557726
+    },
+    {
+      "at": "2026-12-12T04:29:51.735Z",
+      "out": "art/raw/sections/r3-c1.png",
+      "refs": 3,
+      "cost": 0.092269208
+    },
+    {
+      "at": "2026-12-12T04:30:24.391Z",
+      "out": "art/raw/sections/r1-c2.png",
+      "refs": 4,
+      "cost": 0.092850854
+    },
+    {
+      "at": "2026-12-12T04:30:58.150Z",
+      "out": "art/raw/sections/r3-c0.png",
+      "refs": 4,
+      "cost": 0.097421168
+    },
+    {
+      "at": "2026-12-12T04:31:16.719Z",
+      "out": "art/raw/sections/r2-c3.png",
+      "refs": 3,
+      "cost": 0.076617206
+    },
+    {
+      "at": "2026-12-12T04:31:48.003Z",
+      "out": "art/raw/sections/r3-c2.png",
+      "refs": 4,
+      "cost": 0.089321654
+    },
+    {
+      "at": "2026-12-12T04:32:22.683Z",
+      "out": "art/raw/sections/r1-c3.png",
+      "refs": 4,
+      "cost": 0.101409164
+    },
+    {
+      "at": "2026-12-12T04:32:40.939Z",
+      "out": "art/raw/sections/r2-c4.png",
+      "refs": 3,
+      "cost": 0.067838321
+    },
+    {
+      "at": "2026-12-12T04:33:20.483Z",
+      "out": "art/raw/sections/r3-c3.png",
+      "refs": 4,
+      "cost": 0.104673674
+    },
+    {
+      "at": "2026-12-12T04:33:52.643Z",
+      "out": "art/raw/sections/r4-c2.png",
+      "refs": 3,
+      "cost": 0.081434564
+    },
+    {
+      "at": "2026-12-12T04:34:31.143Z",
+      "out": "art/raw/sections/r0-c3.png",
+      "refs": 3,
+      "cost": 0.105424301
+    },
+    {
+      "at": "2026-12-12T04:34:54.610Z",
+      "out": "art/raw/sections/r1-c4.png",
+      "refs": 4,
+      "cost": 0.076325375
+    },
+    {
+      "at": "2026-12-12T04:35:23.014Z",
+      "out": "art/raw/sections/r2-c5.png",
+      "refs": 3,
+      "cost": 0.086313683
+    },
+    {
+      "at": "2026-12-12T04:36:01.785Z",
+      "out": "art/raw/sections/r3-c4.png",
+      "refs": 4,
+      "cost": 0.098974016
+    },
+    {
+      "at": "2026-12-12T04:36:29.639Z",
+      "out": "art/raw/sections/r4-c3.png",
+      "refs": 4,
+      "cost": 0.086842391
+    },
+    {
+      "at": "2026-12-12T04:37:03.576Z",
+      "out": "art/raw/sections/r0-c4.png",
+      "refs": 4,
+      "cost": 0.092286182
+    },
+    {
+      "at": "2026-12-12T04:37:43.787Z",
+      "out": "art/raw/sections/r1-c5.png",
+      "refs": 4,
+      "cost": 0.101523863
+    },
+    {
+      "at": "2026-12-12T04:38:16.646Z",
+      "out": "art/raw/sections/r2-c6.png",
+      "refs": 3,
+      "cost": 0.094219091
+    },
+    {
+      "at": "2026-12-12T04:38:57.393Z",
+      "out": "art/raw/sections/r3-c5.png",
+      "refs": 4,
+      "cost": 0.099803378
+    },
+    {
+      "at": "2026-12-12T04:39:20.255Z",
+      "out": "art/raw/sections/r4-c4.png",
+      "refs": 4,
+      "cost": 0.074349023
+    },
+    {
+      "at": "2026-12-12T04:39:47.779Z",
+      "out": "art/raw/sections/r0-c5.png",
+      "refs": 4,
+      "cost": 0.083666111
+    },
+    {
+      "at": "2026-12-12T04:40:30.547Z",
+      "out": "art/raw/sections/r1-c6.png",
+      "refs": 4,
+      "cost": 0.095224241
+    },
+    {
+      "at": "2026-12-12T04:41:20.060Z",
+      "out": "art/raw/sections/r2-c7.png",
+      "refs": 3,
+      "cost": 0.126034829
+    },
+    {
+      "at": "2026-12-12T04:41:35.318Z",
+      "out": "art/raw/sections/r3-c6.png",
+      "refs": 4,
+      "cost": 0.062632079
+    },
+    {
+      "at": "2026-12-12T04:42:16.834Z",
+      "out": "art/raw/sections/r4-c5.png",
+      "refs": 4,
+      "cost": 0.082642643
+    },
+    {
+      "at": "2026-12-12T04:42:52.895Z",
+      "out": "art/raw/sections/r1-c7.png",
+      "refs": 4,
+      "cost": 0.093080252
+    },
+    {
+      "at": "2026-12-12T04:43:23.210Z",
+      "out": "art/raw/sections/r2-c8.png",
+      "refs": 3,
+      "cost": 0.087001877
+    },
+    {
+      "at": "2026-12-12T04:43:35.508Z",
+      "out": "art/raw/sections/r3-c7.png",
+      "refs": 4,
+      "cost": 0.060655727
+    },
+    {
+      "at": "2026-12-12T04:44:22.087Z",
+      "out": "art/raw/sections/r1-c8.png",
+      "refs": 4,
+      "cost": 0.097518221
+    },
+    {
+      "at": "2026-12-12T04:44:43.448Z",
+      "out": "art/raw/sections/r2-c9.png",
+      "refs": 3,
+      "cost": 0.07157045
+    },
+    {
+      "at": "2026-12-12T04:44:57.814Z",
+      "out": "art/raw/sections/r3-c8.png",
+      "refs": 4,
+      "cost": 0.065923058
+    },
+    {
+      "at": "2026-12-12T04:45:27.494Z",
+      "out": "art/raw/sections/r4-c7.png",
+      "refs": 3,
+      "cost": 0.084407915
+    },
+    {
+      "at": "2026-12-12T04:45:51.398Z",
+      "out": "art/raw/sections/r1-c9.png",
+      "refs": 4,
+      "cost": 0.074013749
+    },
+    {
+      "at": "2026-12-12T04:46:20.983Z",
+      "out": "art/raw/sections/r2-c10.png",
+      "refs": 3,
+      "cost": 0.085934294
+    },
+    {
+      "at": "2026-12-12T04:46:46.348Z",
+      "out": "art/raw/sections/r3-c9.png",
+      "refs": 4,
+      "cost": 0.079845752
+    },
+    {
+      "at": "2026-12-12T04:47:17.485Z",
+      "out": "art/raw/sections/r4-c8.png",
+      "refs": 4,
+      "cost": 0.088174664
+    },
+    {
+      "at": "2026-12-12T04:47:54.368Z",
+      "out": "art/raw/sections/r1-c10.png",
+      "refs": 4,
+      "cost": 0.098285822
+    },
+    {
+      "at": "2026-12-12T04:48:14.180Z",
+      "out": "art/raw/sections/r3-c10.png",
+      "refs": 4,
+      "cost": 0.070325735
+    },
+    {
+      "at": "2026-12-12T04:48:44.696Z",
+      "out": "art/raw/sections/r4-c9.png",
+      "refs": 4,
+      "cost": 0.076978277
+    },
+    {
+      "at": "2026-12-12T04:49:12.865Z",
+      "out": "art/raw/sections/r4-c10.png",
+      "refs": 4,
+      "cost": 0.081054503
     }
   ]
 }

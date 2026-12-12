@@ -11,6 +11,9 @@ export interface CombatApi {
   drainEncore(amount: number): void;
   sfx(freq: number, duration?: number, type?: OscillatorType, gain?: number, slideTo?: number): void;
   cue(key: SfxKey, gain?: number, fallback?: [number, number?, OscillatorType?, number?, number?]): void;
+  /** Voice hooks: an enemy starts an attack, or first closes in on the band. */
+  enemyBark(kind: string): void;
+  enemyNoticed(arenaId: string | null): void;
 }
 
 const STATS: Record<EnemyKind, { hp: number; speed: number; size: number }> = {
@@ -154,8 +157,10 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.facing.lerp(dir, 0.1).normalize();
       if (dist < 26 && time > this.nextAction) {
         this.windupAt = time;
+        api.enemyBark(this.kind);
         body.setVelocity(0, 0);
       } else if (dist < 200) {
+        if (dist < 120) api.enemyNoticed(this.arenaId);
         body.setVelocity(dir.x * this.speed, dir.y * this.speed);
       } else {
         body.setVelocity(0, 0);
@@ -170,6 +175,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       body.setVelocity(move.x * this.speed, move.y * this.speed);
       if (dist < 240 && time > this.nextAction && !this.drawn) {
         this.drawn = true;
+        api.enemyBark(this.kind);
+        api.enemyNoticed(this.arenaId);
         if (!this.flashUntil) this.setTint(0xf2a65a);
       }
     } else {

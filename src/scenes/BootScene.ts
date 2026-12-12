@@ -20,16 +20,47 @@ export class BootScene extends Phaser.Scene {
     }
     // The chord slash is 48 x 64 at the same scale, with his feet 4 px above the bottom edge (room for the impact ring).
     this.load.spritesheet('zorath-attack-down', 'assets/sprites/zorath-attack-down.png', { frameWidth: 48, frameHeight: 64 });
+    // Liora, Erynn and Tavian: design sheet (same four poses as Zorath's; 56 wide so the cast stance fits),
+    // side view (48 x 48) and a down walk. All share one figure height, so poses do not jump in size.
+    for (const id of ['liora', 'erynn', 'tavian']) {
+      this.load.spritesheet(id, `assets/sprites/${id}-sheet.png`, { frameWidth: 56, frameHeight: 48 });
+      this.load.image(`${id}-side`, `assets/sprites/${id}-side.png`);
+      this.load.spritesheet(`${id}-walk-down`, `assets/sprites/${id}-walk-down.png`, { frameWidth: 32, frameHeight: 48 });
+    }
+    // Cantor Vell at boss scale (about 88 px tall): design sheet, side view, and one pose per phase.
+    // Frames are wider than 64 so her staff and shield dome fit; all three share one scale.
+    this.load.spritesheet('vell', 'assets/sprites/vell-sheet.png', { frameWidth: 72, frameHeight: 96 });
+    this.load.image('vell-side', 'assets/sprites/vell-side.png');
+    this.load.spritesheet('vell-phases', 'assets/sprites/vell-phases.png', { frameWidth: 96, frameHeight: 96 });
+    // Painted props. Two-state props are two frames: 0 glassed or shut, 1 freed or open.
+    this.load.spritesheet('rootbell-art', 'assets/props/rootbell.png', { frameWidth: 96, frameHeight: 112 });
+    this.load.spritesheet('campfire-art', 'assets/props/campfire.png', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('frog-choir', 'assets/props/frog-choir.png', { frameWidth: 48, frameHeight: 32 });
+    this.load.spritesheet('choir-gate', 'assets/props/choir-gate.png', { frameWidth: 80, frameHeight: 64 });
+    this.load.image('stilt-house', 'assets/props/stilt-house.png');
+    for (const k of ['barrel', 'crates', 'lantern-post', 'mooring-post', 'rope-coil', 'fishing-net', 'fern-large', 'fern-small', 'fern-glass', 'lily-pads']) {
+      this.load.image(k, `assets/props/${k}.png`);
+    }
+    this.load.spritesheet('glass-floor', 'assets/tiles/glass-floor.png', { frameWidth: 16, frameHeight: 16 });
+    // The painted island, if it has been stitched. Without it the tile colors show.
+    this.load.image('fernmouth-map', 'assets/maps/fernmouth.png');
+    this.load.on('loaderror', () => undefined);
   }
 
   create(): void {
     this.makeTileset();
+    this.makeOverlayTileset();
     for (const dir of ['down', 'up', 'left']) {
       const key = `zorath-walk-${dir}`;
       this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, { start: 0, end: 3 }), frameRate: 8, repeat: -1 });
     }
     // Four frames across the cast pose window (ZORATH_ATTACK_MS in FernmouthScene).
     this.anims.create({ key: 'zorath-attack-down', frames: this.anims.generateFrameNumbers('zorath-attack-down', { start: 0, end: 3 }), frameRate: 14, repeat: 0 });
+    for (const id of ['liora', 'erynn', 'tavian']) {
+      const key = `${id}-walk-down`;
+      this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, { start: 0, end: 3 }), frameRate: 8, repeat: -1 });
+    }
+    this.anims.create({ key: 'campfire-burn', frames: this.anims.generateFrameNumbers('campfire-art', { start: 0, end: 3 }), frameRate: 8, repeat: -1 });
     const g = this.add.graphics();
 
     // Band members: standing 3/4 figures, 16 x 24 (feet at the bottom edge).
@@ -137,6 +168,20 @@ export class BootScene extends Phaser.Scene {
     const ctx = tex.getContext();
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(src, 0, 0, src.width * 2, src.height * 2);
+    tex.refresh();
+  }
+
+  /**
+   * Over the painted island the tile layer only shows what changes in play:
+   * 0 to 7 are see-through (the painting is the ground), 8 to 13 are the six
+   * painted glass-floor tiles Vell's song spreads.
+   */
+  private makeOverlayTileset(): void {
+    if (!this.textures.exists('fernmouth-map') || !this.textures.exists('glass-floor')) return;
+    const tex = this.textures.createCanvas('tiles-overlay', TILE * 14, TILE)!;
+    const ctx = tex.getContext();
+    const src = this.textures.get('glass-floor').getSourceImage() as HTMLImageElement;
+    for (let i = 0; i < 6; i++) ctx.drawImage(src, i * TILE, 0, TILE, TILE, (8 + i) * TILE, 0, TILE, TILE);
     tex.refresh();
   }
 
