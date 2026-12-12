@@ -1,0 +1,5 @@
+Using the style key and Tavian's approved design sheet, paint a 4-frame walk cycle facing UP (away from the camera) in 3/4 top-down view. We see his back, exactly like the back view on the design sheet: the back of his shaved head, the broad violet coat, the thick rope belt and the two red and white buoy drums bulging out at each hip. No face visible.
+
+The attached pose guide shows four rough stick-figure poses in a row: contact, down, passing, up. The X on each head only means "back of the head"; do not draw it. Paint Tavian over each pose exactly, one frame per pose, same position and scale in every frame, feet on the same baseline. Each frame is 32 x 48 game pixels, with each game pixel an 8 x 8 block of image pixels (about 256 x 384 image pixels per frame).
+
+Transparent background, strict pixel grid, no anti-aliasing, same palette as the style key, dark 1-pixel outline. Exactly four figures in one evenly spaced row. No text, no labels, no stick lines. Keep his shaved head, short black beard, sleeveless violet fisherman's coat, rope belt, bare feet and the two red and white buoy Tidedrums on his hips with driftwood mallets identical across frames.

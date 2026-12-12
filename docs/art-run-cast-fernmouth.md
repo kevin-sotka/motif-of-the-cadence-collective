@@ -134,4 +134,4 @@ node tools/snap.mjs art/raw/vell-side.png public/assets/sprites/vell-side.png --
 - Cantor Vell: one painted pose per phase (sustained note, shield dome, cracked voice) and the sheet's combat stance while her shield is down.
 - The stitched island is the ground. The tile layer stays for collision and only draws Vell's glass, using the six painted glass-floor tiles. Root clumps stand up as fern thickets.
 - Props: Rootbell (glassed, then freed when Vell falls), animated campfire, frog choirs (glass, then singing), the Choir gate (shut, then open after the campfire), stilt houses, and the dock set on the dock, in the village and on the water.
-- Still greybox: the Hushguard, archers and wisps. They were not in this run.
+- The Hushguard, archers and wisps were not in this run; they are painted in [`art-run-anims-enemies.md`](art-run-anims-enemies.md).
