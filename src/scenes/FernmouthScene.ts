@@ -37,6 +37,8 @@ interface ArenaState {
 type Stage = 'explore' | 'campfire' | 'boss' | 'victory' | 'gameover';
 
 const MOVE_SPEED = 110;
+/** How long a cast holds the attack pose: Zorath's 4-frame chord slash at 14 fps. */
+const ZORATH_ATTACK_MS = 290;
 const px = (t: number) => t * TILE + TILE / 2;
 /** The floor is seen at an angle, so circles on it are squashed ellipses. */
 const FLOOR_SQUASH = 0.75;
@@ -84,6 +86,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   private offBeat: (() => void) | null = null;
   private wobbleBeats = 0;
   private castPoseUntil = 0;
+  /** The castPoseUntil whose attack animation is already playing, so each cast restarts it once. */
+  private castAnimFor = 0;
   private ringCount = 0;
 
   constructor() {
@@ -248,29 +252,55 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   }
 
   /**
-   * Picks the hero's texture and frame. Zorath uses his painted sheet
-   * (down, three-quarter, up, combat); the others are greybox figures.
+   * Picks the hero's texture, frame and animation. Zorath plays his painted
+   * set: walk cycles while moving, the first walk frame (or the side view for
+   * left and right) when idle, and the chord slash once per cast. The others
+   * are greybox figures.
    */
   private updateHeroSprite(time: number): void {
     const id = this.current.def.id;
     let key = `member-${id}`;
     let frame: number | undefined;
+    let anim: string | undefined;
     let flip = false;
+    let footFromBottom = 0;
     if (id === 'zorath') {
-      key = 'zorath';
       const f = this.facing;
-      if (time < this.castPoseUntil) frame = 3;
-      else if (Math.abs(f.y) >= Math.abs(f.x)) frame = f.y < 0 ? 2 : 0;
-      else { frame = 1; flip = f.x < 0; }
-      if (frame === 3) flip = f.x < 0;
+      const vertical = Math.abs(f.y) >= Math.abs(f.x);
+      const dir = vertical ? (f.y < 0 ? 'up' : 'down') : 'left';
+      const body = this.hero.body as Phaser.Physics.Arcade.Body;
+      const moving = body.velocity.lengthSq() > 1;
+      if (time < this.castPoseUntil) {
+        key = 'zorath-attack-down';
+        anim = key;
+        flip = f.x < 0;
+        footFromBottom = 4;
+      } else if (moving) {
+        key = `zorath-walk-${dir}`;
+        anim = key;
+        flip = f.x > 0 && !vertical;
+      } else if (vertical) {
+        key = `zorath-walk-${dir}`;
+        frame = 0;
+      } else {
+        key = 'zorath-side';
+        flip = f.x > 0;
+      }
     }
-    if (this.hero.texture.key !== key) {
-      this.hero.setTexture(key, frame);
-      // Keep the footprint at the feet whatever the texture size.
-      (this.hero.body as Phaser.Physics.Arcade.Body).setOffset((this.hero.width - 14) / 2, this.hero.height - 8);
-    } else if (frame !== undefined) {
-      this.hero.setFrame(frame);
+
+    if (anim) {
+      const restart = anim === 'zorath-attack-down' && this.castAnimFor !== this.castPoseUntil;
+      if (restart) this.castAnimFor = this.castPoseUntil;
+      this.hero.anims.play(anim, !restart);
+    } else {
+      if (this.hero.anims.isPlaying) this.hero.anims.stop();
+      if (this.hero.texture.key !== key || (frame !== undefined && String(this.hero.frame.name) !== String(frame))) this.hero.setTexture(key, frame);
     }
+
+    // Keep the feet on the origin and the footprint at the feet whatever the frame size.
+    const w = this.hero.frame.width, h = this.hero.frame.height;
+    this.hero.setOrigin(0.5, (h - footFromBottom) / h);
+    (this.hero.body as Phaser.Physics.Arcade.Body).setOffset((w - 14) / 2, h - footFromBottom - 8);
     this.hero.setFlipX(flip);
   }
 
@@ -395,7 +425,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const f = this.facing.clone();
     const ahead = (d: number) => ({ x: x + f.x * d, y: y + f.y * d });
     m.ready[slot] = time + def.cooldown * (resonant ? 0.5 : 1);
-    this.castPoseUntil = time + 220;
+    this.castPoseUntil = time + ZORATH_ATTACK_MS;
     const id: MemberId = m.def.id;
 
     if (slot === 'basic') {
