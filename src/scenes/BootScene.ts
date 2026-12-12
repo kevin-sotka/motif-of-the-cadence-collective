@@ -10,10 +10,26 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     this.load.image('logo', 'assets/images/ui/icon.png');
+    // Zorath's painted design sheet, snapped to 32 x 48 on the dusk palette.
+    // Frames: 0 facing down, 1 three-quarter, 2 facing up, 3 combat stance. Kept as the reference pose set.
+    this.load.spritesheet('zorath', 'assets/sprites/zorath-sheet.png', { frameWidth: 32, frameHeight: 48 });
+    // Zorath's animation set. Walks are 4 frames of 32 x 48 (right is the left walk flipped).
+    this.load.image('zorath-side', 'assets/sprites/zorath-side.png');
+    for (const dir of ['down', 'up', 'left']) {
+      this.load.spritesheet(`zorath-walk-${dir}`, `assets/sprites/zorath-walk-${dir}.png`, { frameWidth: 32, frameHeight: 48 });
+    }
+    // The chord slash is 48 x 64 at the same scale, with his feet 4 px above the bottom edge (room for the impact ring).
+    this.load.spritesheet('zorath-attack-down', 'assets/sprites/zorath-attack-down.png', { frameWidth: 48, frameHeight: 64 });
   }
 
   create(): void {
     this.makeTileset();
+    for (const dir of ['down', 'up', 'left']) {
+      const key = `zorath-walk-${dir}`;
+      this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, { start: 0, end: 3 }), frameRate: 8, repeat: -1 });
+    }
+    // Four frames across the cast pose window (ZORATH_ATTACK_MS in FernmouthScene).
+    this.anims.create({ key: 'zorath-attack-down', frames: this.anims.generateFrameNumbers('zorath-attack-down', { start: 0, end: 3 }), frameRate: 14, repeat: 0 });
     const g = this.add.graphics();
 
     // Band members: standing 3/4 figures, 16 x 24 (feet at the bottom edge).
@@ -27,7 +43,8 @@ export class BootScene extends Phaser.Scene {
       g.fillStyle(m.color).fillRect(3, 10, 10, 9);
       g.fillStyle(0xffffff, 0.35).fillRect(3, 14, 10, 2);
       g.fillStyle(0x2a1d3a).fillRect(4, 19, 3, 4).fillRect(9, 19, 3, 4);
-      g.generateTexture(`member-${m.id}`, 16, 24);
+      g.generateTexture(`member-${m.id}-s`, 16, 24);
+      this.doubled(`member-${m.id}`);
     });
 
     // Enemies (standing, feet at the bottom edge)
@@ -36,7 +53,8 @@ export class BootScene extends Phaser.Scene {
     g.fillStyle(0x4a4752).fillRect(3, 1, 10, 8).fillRect(3, 10, 10, 8);
     g.fillStyle(0xff4b3e).fillRect(4, 4, 8, 2);
     g.fillStyle(0x2e2c35).fillRect(4, 18, 3, 4).fillRect(9, 18, 3, 4);
-    g.generateTexture('enemy-hushguard', 16, 22);
+    g.generateTexture('enemy-hushguard-s', 16, 22);
+    this.doubled('enemy-hushguard');
 
     g.clear();
     g.fillStyle(0x1a1820).fillRect(2, 0, 10, 20);
@@ -44,7 +62,8 @@ export class BootScene extends Phaser.Scene {
     g.fillStyle(0xff4b3e).fillRect(6, 3, 2, 2);
     g.fillStyle(0x9fe8ff).fillRect(3, 12, 8, 1);
     g.fillStyle(0x3a3842).fillRect(4, 16, 2, 4).fillRect(8, 16, 2, 4);
-    g.generateTexture('enemy-archer', 14, 20);
+    g.generateTexture('enemy-archer-s', 14, 20);
+    this.doubled('enemy-archer');
 
     g.clear();
     g.fillStyle(0xcfeefc, 0.5).fillCircle(5, 5, 5);
@@ -59,15 +78,16 @@ export class BootScene extends Phaser.Scene {
     g.fillStyle(0xff4b3e).fillCircle(16, 12, 2);
     g.fillStyle(0x8a6cc0).fillRect(4, 18, 24, 29);
     g.fillStyle(0xd9c8f0).fillRect(14, 18, 4, 29);
-    g.generateTexture('boss-vell', 32, 48);
+    g.generateTexture('boss-vell-s', 32, 48);
+    this.doubled('boss-vell');
 
-    // Root block: 16 px top surface plus a 10 px front face.
+    // Root block: 16 px top surface plus a 24 px front face (taller than a 48 px character's waist).
     g.clear();
     g.fillStyle(0x2a4b33).fillRect(0, 0, 16, 16);
     g.fillStyle(0x36613f).fillRect(2, 2, 12, 4);
-    g.fillStyle(0x1a2e20).fillRect(0, 16, 16, 10);
-    g.fillStyle(0x12211a).fillRect(3, 16, 2, 10).fillRect(10, 16, 2, 10);
-    g.generateTexture('root-block', 16, 26);
+    g.fillStyle(0x1a2e20).fillRect(0, 16, 16, 24);
+    g.fillStyle(0x12211a).fillRect(3, 16, 2, 24).fillRect(10, 16, 2, 24);
+    g.generateTexture('root-block', 16, 40);
 
     // Projectiles and props
     g.clear();
@@ -108,6 +128,16 @@ export class BootScene extends Phaser.Scene {
 
     g.destroy();
     this.scene.start('Title');
+  }
+
+  /** Greybox figures are drawn at half size, then doubled to the locked 32 x 48 scale. */
+  private doubled(key: string): void {
+    const src = this.textures.get(`${key}-s`).getSourceImage() as HTMLCanvasElement | HTMLImageElement;
+    const tex = this.textures.createCanvas(key, src.width * 2, src.height * 2)!;
+    const ctx = tex.getContext();
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(src, 0, 0, src.width * 2, src.height * 2);
+    tex.refresh();
   }
 
   private makeTileset(): void {

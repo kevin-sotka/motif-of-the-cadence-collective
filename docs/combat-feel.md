@@ -1,0 +1,52 @@
+# Combat feel
+
+Everything that controls how a hit feels lives in `src/combat/Feel.ts` under `FEEL`. Open the game, then change values live from the browser console through `window.motifFeel` (for example `motifFeel.hitstop.light = 60`). Add `?feel` to the URL to see how many milliseconds off the beat each press was.
+
+## On every hit
+
+| Layer | Light hit | Heavy hit | Resonant adds |
+| --- | --- | --- | --- |
+| Hitstop (world freezes) | 40 ms | 75 ms | +25 ms |
+| Screen shake | 70 ms, small | 130 ms, medium | a little more on light hits |
+| Camera kick toward the hit | 1.5 px | 3.5 px | |
+| Target flash and squash | white 110 ms, 20% squash | 30% squash | |
+| Sparks | 5 white | 5 white | 9 gold, plus a gold ring at the hero's feet |
+| Knockback | about 15 px | 23 to 33 px | |
+
+Kills freeze for 85 ms and burst into glass shards. Getting hit freezes for 70 ms with a red spark burst. Hushguard blocks throw grey sparks and clank.
+
+**Resonant hits interrupt.** A Resonant hit on a Hushguard mid-windup or an archer with a drawn bow cancels the attack.
+
+**Nothing is lost to hitstop.** Presses during a freeze, and presses up to 150 ms before a cooldown ends, are buffered. Timing is judged when you press, not when the move fires, so an on-beat press stays Resonant.
+
+## Cooldowns in beats
+
+Cooldowns are counted in beats so they follow the tempo (625 ms a beat at 96 BPM). Resonant casts refund half.
+
+| Member | Basic | Ability 1 | Ability 2 |
+| --- | --- | --- | --- |
+| Zorath | Chord Slash, 1/2 beat | Power Slide, 4 | Feedback Burst, 8 |
+| Liora | Note Bolt, 1/2 beat | Rain Arpeggio, 8 | Tempo Hymn, 16 |
+| Erynn | Chord Pulse, 1/2 beat | Shell Shield, 8 | Hanging Chord, 12 |
+| Tavian | Drum Slam, 1 beat | Stomp, 8 | Buoy Roll, 8 |
+
+Half-beat basics let you hit on every beat and every off-beat; only the on-beat ones are Resonant. Liora's Resonant bolts now count as Resonant when they land, so she can crack Cantor Vell's shield.
+
+## Enemies on the beat
+
+- **Hushguard** glows red while winding up and swings on the first beat at least 330 ms later.
+- **Archer** glows amber when it draws and looses on the next beat.
+- **Glass Wisp** lunges on the beat.
+- Knocked-back enemies lose control of their feet for 220 ms, so knockback actually moves them.
+
+## Cantor Vell
+
+Each phase is a four-bar pattern (16 beats) in `src/entities/Vell.ts` (`VELL_PATTERNS`). Every move is telegraphed one beat before it lands: a cyan ring outline for glass rings, red aim lines for fans and crosses (the aim locks at the telegraph, so moving on the beat dodges), and a red ring at her mouth for spirals.
+
+| Phase | HP | Pattern |
+| --- | --- | --- |
+| I Sustain | 100 to 66% | Glass rings walk out at 3, 6, 9 tiles between 3-bolt fans; a glass cross; she glides toward you |
+| II Tone Shield | 66 to 33% | Shield of 4 cracks, only Resonant hits count. Summons a guard and an archer, 8-bolt spirals, double rings. Breaking the shield exposes her for one bar (1.5x damage); two bars later she sings it back |
+| III Cracked Voice | 33 to 0% | Moves on nearly every beat, double rings, 10-bolt spirals. The tempo lurches between 108 and 84 BPM every two bars, announced a bar ahead by a toast and the metronome turning red (rush) or ice blue (drag) |
+
+HP holds at each phase line, so one big hit or an Encore can never skip a phase. Each phase change freezes the game for 320 ms, clears her bolts and glass, and makes her untouchable for one bar while she resets. Phase III shatters any guards she summoned. Touching her costs 8 HP.

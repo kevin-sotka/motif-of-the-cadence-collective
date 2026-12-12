@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import './input/phaserPatches';
 import { GAME_H, GAME_W, PALETTE } from './config';
 import { BootScene } from './scenes/BootScene';
 import { TitleScene } from './scenes/TitleScene';

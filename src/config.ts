@@ -1,5 +1,5 @@
-export const GAME_W = 480;
-export const GAME_H = 270;
+export const GAME_W = 640;
+export const GAME_H = 360;
 export const TILE = 16;
 
 /** Fernmouth is written by The Deluxxe at 96 BPM in D minor. */

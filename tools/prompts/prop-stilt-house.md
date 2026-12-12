@@ -1,0 +1,3 @@
+Using the style key, paint ONE Fernmouth stilt house as a standalone prop in 3/4 top-down view, like the lantern-lit house in the style key: a small weathered wooden house on mangrove-wood stilts, a shingled roof with a patch, a lit window, a hanging lantern, a short ladder and a fishing net. We see the roof, the front wall and the stilts going down to the ground line.
+
+Footprint 4 x 3 tiles: the whole prop is 64 game pixels wide and 80 game pixels tall, each game pixel an 8 x 8 block of image pixels (about 512 x 640 image pixels). The bottom of the stilts is the bottom edge of the figure. Transparent background, strict pixel grid, no anti-aliasing, same palette as the style key, dark 1-pixel outline.
