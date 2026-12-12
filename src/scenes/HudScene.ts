@@ -24,6 +24,7 @@ export class HudScene extends Phaser.Scene {
   private bossLabel!: Phaser.GameObjects.Text;
   private centerText!: Phaser.GameObjects.Text;
   private hintText!: Phaser.GameObjects.Text;
+  private captionText!: Phaser.GameObjects.Text;
   private buttons: TouchButton[] = [];
   private stickPointer: number | null = null;
   private stickOrigin = new Phaser.Math.Vector2();
@@ -49,6 +50,10 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0.5).setVisible(false);
     this.hintText = this.add.text(GAME_W / 2, GAME_H - 30, '', { ...TEXT, color: '#f2c14e', align: 'center' })
       .setOrigin(0.5).setVisible(false);
+    // Subtitles for voiced lines, above the context hint.
+    this.captionText = this.add.text(GAME_W / 2, GAME_H - 44, '', {
+      ...TEXT, align: 'center', wordWrap: { width: 380 }, backgroundColor: '#0b0716cc', padding: { x: 6, y: 3 },
+    }).setOrigin(0.5, 1).setVisible(false);
     this.labels = this.game$.members.map((m, i) =>
       this.add.text(8 + i * 44, 4, `${i + 1} ${m.def.name}`, { ...TEXT, fontSize: '7px' }));
 
@@ -157,6 +162,19 @@ export class HudScene extends Phaser.Scene {
       this.tweens.add({ targets: this.toastText, alpha: 0, delay: this.toastUntil - time - 300, duration: 300 });
     }
 
+    // Subtitle for whoever is talking
+    const cap = s.voice?.caption;
+    if (cap) {
+      const name = cap.speaker.charAt(0) + cap.speaker.slice(1).toLowerCase();
+      const member = s.members.find((m) => m.def.id === cap.speaker.toLowerCase());
+      const color = member ? `#${member.def.color.toString(16).padStart(6, '0')}` : cap.speaker === 'VELL' ? '#9fe8ff' : '#d9c8f0';
+      const line = `${name}: ${cap.text}`;
+      if (this.captionText.text !== line) this.captionText.setText(line).setColor(color);
+      this.captionText.setVisible(true);
+    } else {
+      this.captionText.setVisible(false);
+    }
+
     // Band portraits with HP bars
     s.members.forEach((m, i) => {
       const x = 6 + i * 44;
@@ -223,7 +241,7 @@ export class HudScene extends Phaser.Scene {
 
     // Context hints
     let hint = '';
-    if (s.stage === 'campfire') {
+    if (s.stage === 'campfire' && !s.campfireTalking) {
       hint = s.inputSource === 'touch' ? 'Tap HIT to charge with Zorath, or DASH to sneak with Erynn'
         : s.inputSource === 'gamepad' ? 'X: charge with Zorath    A: sneak with Erynn'
           : 'J: charge with Zorath    K: sneak with Erynn';

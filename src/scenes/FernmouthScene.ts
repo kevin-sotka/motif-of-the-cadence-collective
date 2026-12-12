@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BEAT_WINDOW, FERNMOUTH_BPM, GAME_H, GAME_W, PALETTE, TILE } from '../config';
 import { BeatClock, getClock } from '../audio/BeatClock';
 import type { SfxKey } from '../audio/sfxList';
+import { Voice, getVoice } from '../audio/Voice';
 import { Controls, rumble, type FrameInput, type InputSource } from '../input/Controls';
 import { BAND, type MemberDef, type MemberId } from '../data/band';
 import {
@@ -67,6 +68,19 @@ const FLOOR_SQUASH = 0.75;
 const groundDist = (x1: number, y1: number, x2: number, y2: number) => Math.hypot(x2 - x1, (y2 - y1) / FLOOR_SQUASH);
 const DEPTH = { overlay: 5000, text: 6000 };
 
+/** Line-id prefix for each member's combat barks (docs/script/fernmouth.md). */
+const BARK_PREFIX: Record<MemberId, string> = { zorath: 'ZO', liora: 'LI', erynn: 'ER', tavian: 'TA' };
+const barks = (id: MemberId, kind: string) => Voice.group(`${BARK_PREFIX[id]}-${kind}-`);
+/** Which hollow lines go with which hollow, keyed by the member its choir unlocks. */
+const HOLLOW_LINES: Record<string, { enter: string; freed: string }> = {
+  liora: { enter: 'FM-01', freed: 'FM-10' },
+  erynn: { enter: 'FM-02', freed: 'FM-20' },
+  tavian: { enter: 'FM-03', freed: 'FM-30' },
+};
+const ids = (...list: string[]) => list;
+const range = (prefix: string, from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => `${prefix}-${String(from + i).padStart(2, '0')}`);
+
 export class FernmouthScene extends Phaser.Scene implements CombatApi {
   // Public state the HUD reads every frame
   members: MemberState[] = [];
@@ -83,6 +97,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   inputSource: InputSource = 'keyboard';
 
   clock!: BeatClock;
+  voice!: Voice;
   private layout!: FernmouthLayout;
   private map!: Phaser.Tilemaps.Tilemap;
   private ground!: Phaser.Tilemaps.TilemapLayer;
@@ -117,6 +132,12 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   private spiralTurn = 0;
   /** Phase 3: the tempo change announced for the next bar line. */
   tempoWarn: number | null = null;
+  /** Voice bookkeeping: which one-off lines have played this run. */
+  private said = new Set<string>();
+  private resonantCount = 0;
+  private nextVellBarkAt = 0;
+  /** Campfire: the choice opens once the conversation is over. */
+  campfireTalking = false;
 
   constructor() {
     super('Fernmouth');
@@ -125,6 +146,9 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   create(): void {
     this.clock = getClock(FERNMOUTH_BPM);
     this.clock.setBpm(FERNMOUTH_BPM);
+    this.voice = getVoice(this.clock);
+    this.voice.stop();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.voice.stop());
     this.feel = new Feel(this);
     this.layout = buildFernmouth();
     this.resetState();
@@ -206,11 +230,27 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     if (!this.scene.isActive('Hud')) this.scene.launch('Hud');
     else this.scene.get('Hud').scene.restart();
 
+    // Fetch the bark lines now so the first ones are not late (about 4 MB for everything).
+    this.voice.preload(Voice.group(''));
+    const retry = this.registry.get('retry') === true;
+    this.registry.set('retry', false);
+    if (retry) {
+      this.time.delayedCall(700, () => this.voice.bark(ids('SY-02', 'SY-03', 'SY-04', 'SY-05'), { force: true }));
+    }
     if (checkpoint === 'boss') {
       this.toast('The Rootbell waits beyond the gate.');
-    } else {
-      this.toast('Fernmouth. The frogs are glass, and nobody is singing.');
+    } else if (retry) {
       this.toast('Move, then strike on the beat for a Resonant hit.');
+    } else {
+      // Scene 1, cold open: the band arrives at a silent island.
+      this.time.delayedCall(600, () => {
+        void this.voice.say(range('CO', 1, 6)).then(() => {
+          this.toast('Move, then strike on the beat for a Resonant hit.');
+          this.time.delayedCall(5000, () => {
+            if (this.current.def.id === 'zorath' && this.stage === 'explore') this.voice.bark(ids('CO-09'));
+          });
+        });
+      });
     }
   }
 
@@ -237,6 +277,10 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.buffered = null;
     this.prepared = [];
     this.tempoWarn = null;
+    this.said.clear();
+    this.resonantCount = 0;
+    this.nextVellBarkAt = 0;
+    this.campfireTalking = false;
   }
 
   private buildArenas(allCleared: boolean): void {
@@ -275,8 +319,15 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
 
     if (this.stage === 'gameover' || this.stage === 'victory') {
       (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
-      if (input.any && time > this.swapReadyAt) {
+      // The ending conversation plays first; any press skips a line.
+      if (this.voice.busy) {
+        if (input.any && time > this.swapReadyAt) {
+          this.voice.skipLine();
+          this.swapReadyAt = time + 300;
+        }
+      } else if (input.any && time > this.swapReadyAt) {
         if (this.stage === 'victory') this.registry.set('checkpoint', 'dock');
+        else this.registry.set('retry', true);
         this.scene.restart();
       }
       this.drawFx(time);
@@ -285,8 +336,16 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
 
     if (this.stage === 'campfire') {
       (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(0, 0);
-      if (input.attack) this.chooseCampfire('charge');
-      else if (input.dash) this.chooseCampfire('sneak');
+      if (this.campfireTalking) {
+        // Any press skips to the next line of the campfire talk.
+        if ((input.attack || input.dash || input.ability1) && time > this.swapReadyAt) {
+          this.voice.skipLine();
+          this.swapReadyAt = time + 300;
+        }
+      } else if (time > this.swapReadyAt) {
+        if (input.attack) this.chooseCampfire('charge');
+        else if (input.dash) this.chooseCampfire('sneak');
+      }
       this.drawFx(time);
       return;
     }
@@ -526,6 +585,9 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       this.encore = Math.min(100, this.encore + fill);
       this.floatText(this.hero.x, this.hero.y - 54, this.groove >= 3 ? 'GROOVE' : 'RESONANT', '#f2c14e');
       rumble(this, 40, 0, 0.35);
+      this.resonantCount += 1;
+      if (this.groove === 3) this.voice.bark(barks(this.current.def.id, 'GR'));
+      else if (this.resonantCount % 4 === 0) this.voice.bark(barks(this.current.def.id, 'RE'));
     } else {
       this.groove = 0;
     }
@@ -555,6 +617,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     m.ready[slot] = time + len * (resonant ? 0.5 : 1);
     this.castPoseUntil = time + ZORATH_ATTACK_MS;
     const id: MemberId = m.def.id;
+    if (slot !== 'basic') this.voice.bark(barks(id, slot === 'ability1' ? 'A1' : 'A2'), { chance: 0.6 });
 
     if (slot === 'basic') {
       if (id === 'zorath') {
@@ -660,6 +723,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.feel.ring(x, y, 170, 0xf4ecff, 500);
     rumble(this, 350, 1, 1);
     this.toast('ENCORE!');
+    this.voice.bark(barks(this.current.def.id, 'EN'), { force: true });
     if (this.clock.hasSample('encore')) this.clock.cue('encore', 0.9);
     else [294, 349, 440, 587].forEach((f, i) => this.time.delayedCall(i * 60, () => this.clock.sfx(f, 0.8, 'sawtooth', 0.09)));
   }
@@ -675,6 +739,9 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.active = index;
     this.swapReadyAt = time + 400;
     this.clock.cue('swap', 0.8, [700, 0.06, 'square', 0.06, 900]);
+    // The one leaving calls the handoff; otherwise the one arriving says hello.
+    if (resonant) this.voice.bark(barks(outgoing, 'HO'));
+    else this.voice.bark(barks(this.current.def.id, 'SW'), { chance: 0.7 });
     if (!resonant) return;
     // Handoff: the outgoing member leaves something behind.
     const boost = 0.7 + this.cohesion / 100;
@@ -762,7 +829,13 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       if (opts.resonant && t.interrupt()) this.floatText(t.x, t.y - 56, 'INTERRUPT', '#f2c14e');
     }
     this.feel.number(t.x, t.y - 34, amount, opts.resonant, blocked);
-    if (opts.stun) t.stunUntil = this.time.now + opts.stun;
+    if (opts.stun) {
+      if (t.kind === 'hushguard' && !t.stunned) {
+        if (this.current.def.id === 'tavian') this.voice.bark(barks('tavian', 'ST'), { chance: 0.5 });
+        else this.voice.bark(ids('HG-ST-01'), { chance: 0.3 });
+      }
+      t.stunUntil = this.time.now + opts.stun;
+    }
     if (opts.knock) t.knock(dir.clone().scale(opts.knock * FEEL.knockScale * (blocked ? 0.4 : 1)));
     this.impact(opts, dir);
     if (t.hp <= 0) this.killEnemy(t);
@@ -781,6 +854,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
           this.feel.hitstop(FEEL.hitstop.shieldCrack);
           this.feel.shake('heavy');
           this.clock.cue('shield-crack', 0.8, [2000, 0.15, 'square', 0.08, 900]);
+          this.voice.bark(range('RB', 32, 35));
         } else {
           // Shield breaks: she is exposed for a bar, and sings it back two bars later.
           this.floatText(v.x, v.y - 104, 'SHIELD BROKEN', '#9fe8ff');
@@ -793,6 +867,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
           v.shieldBackAt = v.step + 12;
           this.prepared = [];
           this.toast('Exposed! Every hit lands harder for one bar.');
+          this.voice.bark(ids('RB-36'), { force: true });
         }
       } else {
         this.floatText(v.x, v.y - 104, 'Only Resonant hits crack it', '#9fe8ff');
@@ -820,7 +895,18 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.feel.shards(x, y, FEEL.sparks.kill);
     this.feel.hitstop(FEEL.hitstop.kill);
     this.clock.cue('enemy-shatter', 0.8, [1500, 0.12, 'square', 0.06, 3000]);
+    const group = e.arenaId;
+    const kind = e.kind;
     e.destroy();
+    const left = this.enemies.getChildren().filter((c) => (c as Enemy).arenaId === group).length;
+    if (group === null && left === 0 && !this.said.has('patrol-down')) {
+      this.said.add('patrol-down');
+      this.toast('They hear one note in those helms. Just one.');
+    }
+    // A cleared hollow plays its choir line instead, so only village groups and stragglers get a kill bark.
+    if (left === 0 && group === null) this.voice.bark(barks(this.current.def.id, 'KI'));
+    else if (kind === 'hushguard') this.voice.bark(Voice.group('HG-DN-'), { chance: 0.4 });
+    else if (kind === 'archer') this.voice.bark(ids('HA-DN-01'), { chance: 0.4 });
     this.checkArenaClears();
   }
 
@@ -845,8 +931,12 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.buffered = null;
     rumble(this, 120, 0.7, 0.3);
     this.clock.cue('player-hurt', 0.8, [160, 0.12, 'sawtooth', 0.12, 80]);
+    const before = m.hp + damage;
+    if (m.hp > 0 && m.hp < m.def.maxHp * 0.25 && before >= m.def.maxHp * 0.25) this.voice.bark(barks(m.def.id, 'LO'), { force: true });
+    else if (m.hp > 0 && damage >= 12) this.voice.bark(barks(m.def.id, 'HU'), { force: true });
     if (m.hp <= 0) {
       m.hp = 0;
+      this.voice.bark(barks(m.def.id, 'DN'), { force: true });
       this.toast(`${m.def.name} goes silent.`);
       const next = this.nextAlive(1);
       if (next === this.active) this.loseRun();
@@ -870,6 +960,11 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
 
   sfx(freq: number, duration?: number, type?: OscillatorType, gain?: number, slideTo?: number): void {
     this.clock.sfx(freq, duration, type, gain, slideTo);
+  }
+
+  /** Enemy combat bark, for Enemy via CombatApi. */
+  bark(group: string, chance = 1): void {
+    this.voice.bark(Voice.group(`${group}-`), { chance });
   }
 
   cue(key: SfxKey, gain?: number, fallback?: [number, number?, OscillatorType?, number?, number?]): void {
@@ -897,6 +992,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       b.setData('damage', 15);
       b.setTexture('bolt-player');
       this.floatText(b.x, b.y - 8, 'REFLECT', '#3fc1c9');
+      if (this.current.def.id === 'erynn') this.voice.bark(barks('erynn', 'RF'), { chance: 0.5 });
       this.clock.cue('liora-note-bolt', 0.7, [1318, 0.1, 'square', 0.07], 1.5);
       return;
     }
@@ -933,16 +1029,40 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       if (!a.triggered && inRect(a.def.rect, x, y)) {
         a.triggered = true;
         a.def.spawns.forEach((s) => this.spawnEnemy(s.kind, s.x, s.y, a.def.id));
-        this.toast(`${a.def.name}: the Hushguard hold a glassed frog choir.`);
+        const lines = HOLLOW_LINES[a.def.unlocks];
+        if (lines) void this.voice.say([lines.enter]);
+        else this.toast(`${a.def.name}: the Hushguard hold a glassed frog choir.`);
       }
     });
+
+    // Scene 2: the first village patrol (combat tutorial).
+    if (!this.said.has('patrol') && this.stage === 'explore') {
+      const near = this.enemies.getChildren().some((c) => {
+        const e = c as Enemy;
+        return e.arenaId === null && Phaser.Math.Distance.Between(e.x, e.y, this.hero.x, this.hero.y) < 150;
+      });
+      if (near) {
+        this.said.add('patrol');
+        void this.voice.say(ids('VL-20', 'VL-21')).then(() => {
+          this.toast('They block from the front. Get around them, or knock them off their feet.');
+          this.toast('Swap right on the beat and the one leaving leaves you a gift.');
+        });
+      }
+    }
 
     const allFree = this.arenas.every((a) => a.cleared);
     if (allFree && !this.campfireDone) {
       const d = Phaser.Math.Distance.Between(this.hero.x, this.hero.y, px(this.layout.campfire.x), px(this.layout.campfire.y));
       if (d < 28) {
+        // Scene 4: the campfire talk, then the choice.
         this.stage = 'campfire';
-        this.toast('Campfire. Zorath wants to charge the Rootbell. Erynn wants to sneak in.');
+        this.campfireTalking = true;
+        void this.voice.say(range('CF', 1, 12)).then(() => {
+          if (this.stage !== 'campfire') return;
+          this.campfireTalking = false;
+          this.swapReadyAt = this.time.now + 400;
+          this.toast('Zorath wants to charge the Rootbell. Erynn wants to sneak in.');
+        });
       }
     }
 
@@ -959,10 +1079,12 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       this.encore = 100;
       this.registry.set('bossIntro', 'charge');
       this.toast('You back Zorath. The band is fired up: Encore is ready. (Cohesion down)');
+      void this.voice.say(range('CF', 20, 23));
     } else {
       this.cohesion = 65;
       this.registry.set('bossIntro', 'sneak');
       this.toast('You back Erynn. The band moves as one. (Cohesion up)');
+      void this.voice.say(range('CF', 30, 33));
     }
     this.registry.set('cohesion', this.cohesion);
     this.openGate();
@@ -984,6 +1106,9 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     m.ability2Unlocked = true;
     if (silent) return;
     this.toast(`The frog choir sings again! ${m.def.name} learned ${m.def.ability2.name}.`);
+    const allFree = this.arenas.every((s) => s.cleared);
+    const lines = [HOLLOW_LINES[a.def.unlocks]?.freed, allFree ? 'FM-40' : undefined].filter((l): l is string => !!l);
+    this.time.delayedCall(900, () => void this.voice.say(lines));
     if (this.clock.hasSample('choir-freed')) this.clock.cue('choir-freed', 0.8);
     else [587, 698, 880].forEach((f, i) => this.time.delayedCall(i * 140, () => this.clock.sfx(f, 0.3, 'sine', 0.1)));
     if (this.arenas.every((s) => s.cleared)) this.toast('All three choirs are free. Rest at the village campfire.');
@@ -1021,6 +1146,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     if (this.bossShade) this.tweens.add({ targets: this.bossShade, alpha: 0.15, duration: 1200 });
     this.toast('Cantor Vell sings one endless note. The floor turns to glass.');
     this.toast('Her moves land on the beat. Watch the glint, then move.');
+    void this.voice.say(this.registry.get('bossIntro') === 'charge' ? range('RB', 1, 5) : range('RB', 10, 14));
+    this.nextVellBarkAt = this.time.now + 12000;
     if (this.registry.get('bossIntro') === 'charge') {
       this.spawnEnemy('hushguard', this.layout.bossSpawn.x - 4, this.layout.bossSpawn.y - 3, null);
       this.spawnEnemy('hushguard', this.layout.bossSpawn.x - 4, this.layout.bossSpawn.y + 3, null);
@@ -1034,6 +1161,11 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   private bossOnBeat(_index: number): void {
     const boss = this.boss!;
     if (boss.transitioning) return;
+
+    // Phase 1: Vell sings, the band calls out the glass, every 6 to 10 seconds.
+    if (boss.phase === 1 && this.time.now > this.nextVellBarkAt) {
+      if (this.voice.bark(range('RB', 20, 24))) this.nextVellBarkAt = this.time.now + 6000 + Math.random() * 4000;
+    }
 
     // Phase 2: the shield comes back two bars after it breaks.
     if (boss.phase === 2 && boss.shield === 0 && boss.shieldBackAt >= 0 && boss.step >= boss.shieldBackAt && !boss.stunned) {
@@ -1050,9 +1182,11 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       if (inCycle === 4) {
         this.tempoWarn = this.clock.tempo === 108 ? 84 : 108;
         this.toast(this.tempoWarn > FERNMOUTH_BPM ? 'Her voice is about to rush...' : 'Her voice is about to drag...');
+        this.voice.bark(ids(this.tempoWarn > FERNMOUTH_BPM ? 'RB-43' : 'RB-44'), { force: true });
       } else if (inCycle === 0 && this.tempoWarn !== null) {
         this.clock.setBpm(this.tempoWarn);
         this.floatText(boss.x, boss.y - 110, `${this.tempoWarn} BPM`, this.tempoWarn > FERNMOUTH_BPM ? '#ff4b3e' : '#9fe8ff');
+        this.voice.bark(ids('RB-42', 'RB-45', 'RB-46'), { chance: 0.6 });
         this.tempoWarn = null;
       }
     }
@@ -1175,8 +1309,11 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     });
     this.shatterAllGlass();
     [880, 659, 440].forEach((f, i) => this.time.delayedCall(i * 120, () => this.clock.sfx(f, 0.5, 'sawtooth', 0.06, f * 0.98)));
-    if (phase === 2) this.toast('Cantor Vell raises a shield of pure tone. Crack it on the beat.');
-    else {
+    if (phase === 2) {
+      this.toast('Cantor Vell raises a shield of pure tone. Crack it on the beat.');
+      void this.voice.say(ids('RB-30', 'RB-31'));
+    } else {
+      void this.voice.say(ids('RB-40', 'RB-41'));
       // Her summoned guards were glass made by her voice; it cracks, so do they.
       this.enemies.getChildren().slice().forEach((c) => { const e = c as Enemy; this.feel.shards(e.x, e.y, 8); e.destroy(); });
       this.toast('Her voice cracks. The tempo will waver: listen for it.');
@@ -1257,7 +1394,9 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.feel.hitstop(FEEL.hitstop.phase);
     this.feel.shards(b.x, b.y - 40, 30, 0xd9c8f0);
     this.stage = 'victory';
-    this.swapReadyAt = this.time.now + 3000;
+    this.swapReadyAt = this.time.now + 1500;
+    // Vell falls, then Scene 6: the aftermath and the vision of Harmonia.
+    this.time.delayedCall(1200, () => void this.voice.say([...range('RB', 50, 53), ...range('AF', 1, 5), 'AF-10', 'AF-11']));
     if (this.bossShade) this.tweens.add({ targets: this.bossShade, alpha: 0, duration: 1500 });
     this.cameras.main.flash(600, 255, 220, 150);
     this.toast('The Rootbell rings in D minor again. Fernmouth glows.');

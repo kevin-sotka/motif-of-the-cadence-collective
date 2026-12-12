@@ -51,6 +51,11 @@ export class BeatClock {
     return this.bpm;
   }
 
+  /** The master bus, so other players (voice) share the mute and volume. */
+  get output(): AudioNode {
+    return this.master;
+  }
+
   get beatIndex(): number {
     return this.lastBeatIndex;
   }

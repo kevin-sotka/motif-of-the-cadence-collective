@@ -5,3 +5,7 @@ dist/
 art/raw/
 art/snapped/
 art/sfx/manifest.txt
+art/vo/takes/
+art/vo/manifest.txt
+art/vo/fetch.sh
+art/vo/*.tar

@@ -11,6 +11,8 @@ export interface CombatApi {
   drainEncore(amount: number): void;
   sfx(freq: number, duration?: number, type?: OscillatorType, gain?: number, slideTo?: number): void;
   cue(key: SfxKey, gain?: number, fallback?: [number, number?, OscillatorType?, number?, number?]): void;
+  /** A voiced bark from a line group, such as 'HG-AT' (docs/script/fernmouth.md). */
+  bark(group: string, chance?: number): void;
 }
 
 const STATS: Record<EnemyKind, { hp: number; speed: number; size: number }> = {
@@ -36,6 +38,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   private windupAt = 0;
   /** Archer: has drawn and will loose on the next beat. */
   private drawn = false;
+  /** Has this enemy spotted the band yet (for its one spawn bark). */
+  private noticed = false;
 
   constructor(scene: Phaser.Scene, x: number, y: number, kind: EnemyKind) {
     super(scene, x, y, `enemy-${kind}`);
@@ -144,6 +148,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     const dist = toPlayer.length();
     const dir = dist > 0 ? toPlayer.clone().scale(1 / dist) : new Phaser.Math.Vector2(0, 1);
 
+    if (!this.noticed && dist < 200 && this.kind !== 'wisp') {
+      this.noticed = true;
+      api.bark(this.kind === 'hushguard' ? 'HG-SP' : 'HA-SP', 0.5);
+    }
+
     if (this.kind === 'hushguard') {
       if (this.windupAt) {
         body.setVelocity(0, 0);
@@ -154,6 +163,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.facing.lerp(dir, 0.1).normalize();
       if (dist < 26 && time > this.nextAction) {
         this.windupAt = time;
+        api.bark('HG-AT', 0.25);
         body.setVelocity(0, 0);
       } else if (dist < 200) {
         body.setVelocity(dir.x * this.speed, dir.y * this.speed);
@@ -170,6 +180,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       body.setVelocity(move.x * this.speed, move.y * this.speed);
       if (dist < 240 && time > this.nextAction && !this.drawn) {
         this.drawn = true;
+        api.bark('HA-AT', 0.25);
         if (!this.flashUntil) this.setTint(0xf2a65a);
       }
     } else {
