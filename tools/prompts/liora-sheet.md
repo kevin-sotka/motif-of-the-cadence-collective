@@ -1,0 +1,7 @@
+Using the style key and Zorath's approved design sheet (attached, for scale and finish only), paint a character design sheet for Liora Cantabile, a new member of the same band, in 3/4 top-down view.
+
+Liora is the calm band leader who carries the map and keeps everyone fed. Warm brown skin, long dark auburn hair in one thick braid over her shoulder with small gold beads, a kind, steady face. She wears an amber and gold hooded travel cape over a cream tunic, a leather satchel at her hip with a rolled map sticking out, a rope sash, and soft brown boots. Her instrument is the Starstring lyre: a small U-shaped lyre carved from pale driftwood, strung with glowworm silk, so its strings glow soft gold and cyan. Her accent color is gold (#f2c14e). Silhouette: slim, upright, cape flaring at the hem.
+
+Show four standing poses in one row, evenly spaced, same scale, feet on the same baseline, in the same order as Zorath's sheet: facing down (toward camera), three-quarter facing left, facing up (back to camera), and a combat-ready stance facing down with the instrument raised.
+
+Each figure is 32 game pixels wide and 48 game pixels tall (each game pixel is an 8 x 8 block of image pixels, so about 256 x 384 image pixels per figure), the same height as Zorath, with plenty of empty space between figures. Do not copy Zorath's face, hair or outfit. Transparent background. Strict pixel grid, no anti-aliasing, same palette as the style key, dark 1-pixel outline.

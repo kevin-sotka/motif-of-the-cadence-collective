@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Motif" />
+    <meta name="theme-color" content="#0b0716" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./assets/images/ui/icon.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+    <title>Motif of the Cadence Collective</title>
+    <meta name="claude:search" content="A pixel art action game test build in a browser. The player walks a small island village, fights glass enemies and a boss in real time, and strikes on the music beat for stronger hits. Plays with touch controls, a gamepad or a keyboard." />
+    <style>
+      html, body { margin: 0; height: 100%; background: #0b0716; overflow: hidden; overscroll-behavior: none; }
+      body {
+        touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #game {
+        width: 100vw; height: 100vh; height: 100dvh;
+        box-sizing: border-box;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+      }
+      canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+      #rotate {
+        display: none; position: fixed; inset: 0; z-index: 10;
+        background: #0b0716; color: #f4ecff; font: 16px/1.5 monospace; text-align: center;
+        align-items: center; justify-content: center; padding: 2em;
+      }
+      /* Only on touch screens held upright: the game is 16:9 and needs landscape. */
+      @media (orientation: portrait) and (pointer: coarse) {
+        #rotate { display: flex; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="game"></div>
+    <div id="rotate">Turn your iPad sideways to play.</div>
+    <script>
+      // Stop Safari's pinch zoom and double-tap zoom from fighting the touch controls.
+      for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) {
+        document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+      }
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

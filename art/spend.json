@@ -1,0 +1,35 @@
+{
+  "total": 0.2869,
+  "calls": [
+    {
+      "at": "2026-12-12T03:49:15.412Z",
+      "out": "art/raw/zorath-side.png",
+      "refs": 2,
+      "cost": 0.079019579
+    },
+    {
+      "at": "2026-12-12T03:50:35.476Z",
+      "out": "art/raw/zorath-walk-down.png",
+      "refs": 3,
+      "cost": 0.051371153
+    },
+    {
+      "at": "2026-12-12T03:50:47.164Z",
+      "out": "art/raw/zorath-walk-up.png",
+      "refs": 3,
+      "cost": 0.05182814
+    },
+    {
+      "at": "2026-12-12T03:50:59.571Z",
+      "out": "art/raw/zorath-walk-left.png",
+      "refs": 4,
+      "cost": 0.053438546
+    },
+    {
+      "at": "2026-12-12T03:51:12.706Z",
+      "out": "art/raw/zorath-attack-down.png",
+      "refs": 3,
+      "cost": 0.051284615
+    }
+  ]
+}
