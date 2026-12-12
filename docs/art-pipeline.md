@@ -14,8 +14,10 @@ Adapted from the Starglade method (Nano Banana 3 on fal): one style key on every
 | --- | --- | --- |
 | Paint the style key (once, then approve it) | `node tools/fal-generate.mjs --prompt tools/prompts/style-key.md --ref art/refs/zorath-seed.png --no-style-key --aspect 16:9 --out art/refs/style-key.png` | about $0.04 |
 | Paint a design sheet | `node tools/fal-generate.mjs --prompt tools/prompts/zorath-sheet.md --ref art/refs/zorath-seed.png --aspect 4:1 --transparent --out art/raw/zorath-sheet.png` | about $0.04 |
-| Paint an animation strip over a pose guide | `node tools/fal-generate.mjs --prompt tools/prompts/zorath-walk-down.md --ref art/refs/zorath-sheet.png --ref art/poses/walk-down.png --aspect 3:1 --transparent --out art/raw/zorath-walk-down.png` | about $0.04 |
+| Paint an animation strip over a pose guide | `node tools/fal-generate.mjs --prompt tools/prompts/zorath-walk-down.md --ref art/refs/zorath-sheet.png --ref art/poses/walk-down.png --aspect 21:9 --transparent --out art/raw/zorath-walk-down.png` | about $0.04 |
+| Redraw the pose guides (walk down, up, left, attack down) | `node tools/poses.mjs` | free |
 | Snap to the grid and palette | `node tools/snap.mjs art/raw/zorath-walk-down.png public/assets/sprites/zorath-walk-down.png --size 32x48 --frames 4 --trim` | free |
+| Snap a strip with props that reach past the body (match another strip's scale, bigger frame, room under the feet) | `node tools/snap.mjs art/raw/zorath-attack-down.png public/assets/sprites/zorath-attack-down.png --size 48x64 --frames 4 --trim --scale 8.3 --center cell --pad-bottom 4` | free |
 | Make the normal map | `node tools/normals.mjs public/assets/sprites/zorath-walk-down.png public/assets/sprites/zorath-walk-down_n.png` | free |
 
 Once `art/refs/style-key.png` exists, every request carries it automatically. Every call is logged in `art/spend.json`, and the generator stops at $20 unless you pass `--budget`.
@@ -23,9 +25,14 @@ Once `art/refs/style-key.png` exists, every request carries it automatically. Ev
 ## Specs
 
 - Characters: 32 x 48 frames, bosses 64 x 96, on a 640 x 360 screen, tiles 16 x 16, 3/4 view.
+- fal aspect ratios: auto, 21:9, 16:9, 3:2, 4:3, 5:4, 1:1, 4:5, 3:4, 2:3, 9:16, 4:1, 1:4, 8:1, 1:8. Use 21:9 for a 4-frame strip of 32 x 48 figures, 2:3 for one figure. Requests cost about $0.05 to $0.08 each.
+- `snap.mjs` prints the source pixels per game pixel it used. Check it across strips of the same character: if one strip comes back much smaller, re-snap it with `--scale` set from a standing frame.
+- `node tools/contact-sheet.mjs art/zorath-contact-sheet.png` lays out every Zorath sprite at 4x for review.
 - Palette: 48 colors in `tools/palette.mjs`. `node tools/palette.mjs` writes `art/palette.png` and `art/palette.gpl` (load the .gpl in Aseprite for touch-ups).
 - `--key-color` on `snap.mjs` removes a flat background (for example a green screen) if a painting comes back without transparency.
 
 ## Already done
 
 `art/refs/style-key.png` is the approved style key (Dec 11). `public/assets/sprites/zorath-sheet.png` is the approved design sheet snapped to 32 x 48 (down, three-quarter, up, combat), with its normal map. It is in the game now.
+
+Zorath's animation set (Dec 12): `zorath-side` (idle left and right), `zorath-walk-down`, `zorath-walk-up`, `zorath-walk-left` (4 frames of 32 x 48 each; right is the left walk flipped) and `zorath-attack-down` (4 frames of 48 x 64, feet 4 px above the bottom edge), each with a normal map. All first attempts. The approved side view is kept as `art/refs/zorath-side.png` and is a reference for the left walk. Review sheet: `art/zorath-contact-sheet.png`.

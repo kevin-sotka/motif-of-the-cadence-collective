@@ -3,6 +3,8 @@
  * from what the player hears. In the greybox it plays its own click track
  * and a D minor bass pulse; later it will follow The Deluxxe's tracks.
  */
+import { SFX_KEYS, type SfxKey } from './sfxList';
+
 type BeatListener = (index: number) => void;
 
 // One bar per chord: Dm, Bb, F, C (roots in Hz).
@@ -20,6 +22,8 @@ export class BeatClock {
   private timer: number | undefined;
   private listeners = new Set<BeatListener>();
   private muted = false;
+  private samples = new Map<SfxKey, AudioBuffer>();
+  private samplesRequested = false;
   /**
    * The game runs on a virtual timeline: the audio clock when the
    * AudioContext is running, the page clock when it is not. Gamepad presses
@@ -86,6 +90,7 @@ export class BeatClock {
   /** Must be called from a user gesture (tap, key, button) for iPad Safari. */
   start(): void {
     this.unlock();
+    this.loadSamples();
     if (this.timer !== undefined) return;
     this.nextBeatTime = this.now() + 0.15;
     this.lastBeatTime = this.nextBeatTime - this.interval;
@@ -168,6 +173,49 @@ export class BeatClock {
       const root = BASS_ROOTS[Math.floor(index / 4) % BASS_ROOTS.length];
       this.blip(time, root * 2, 0.18, this.interval * 0.6, 'triangle');
     }
+  }
+
+  /** Fetch and decode every ElevenLabs SFX file. Missing files are skipped quietly. */
+  loadSamples(): void {
+    if (this.samplesRequested) return;
+    this.samplesRequested = true;
+    SFX_KEYS.forEach(async (key) => {
+      try {
+        const res = await fetch(`assets/sfx/${key}.mp3`);
+        if (!res.ok) return;
+        const data = await res.arrayBuffer();
+        // Callback form so older iPad Safari can decode too.
+        const buf = await new Promise<AudioBuffer>((resolve, reject) => this.ctx.decodeAudioData(data, resolve, reject));
+        this.samples.set(key, buf);
+      } catch {
+        /* no file yet: the oscillator fallback plays instead */
+      }
+    });
+  }
+
+  /** True once the sample for this key has loaded. */
+  hasSample(key: SfxKey): boolean {
+    return this.samples.has(key);
+  }
+
+  /**
+   * Play an ElevenLabs sample. With no sample loaded, play the greybox beep
+   * described by the fallback arguments (same as sfx()), or nothing if none.
+   */
+  cue(key: SfxKey, gain = 0.8, fallback?: Parameters<BeatClock['sfx']>, rate = 1): void {
+    if (!this.audible) return;
+    const buf = this.samples.get(key);
+    if (!buf) {
+      if (fallback) this.sfx(...fallback);
+      return;
+    }
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.playbackRate.value = rate;
+    const g = this.ctx.createGain();
+    g.gain.value = gain;
+    src.connect(g).connect(this.master);
+    src.start();
   }
 
   /** One-shot sound effect on the audio timeline (greybox stand-in for ElevenLabs SFX). */

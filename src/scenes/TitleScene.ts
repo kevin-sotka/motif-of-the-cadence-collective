@@ -33,6 +33,8 @@ export class TitleScene extends Phaser.Scene {
       inputStatus.lastSource = source;
       // Starting audio inside the gesture is what unlocks sound on iPad Safari (touchend, not touchstart).
       clock.start();
+      // Samples are still loading on the first press, so this beeps; later presses get the chime.
+      clock.cue('ui-confirm', 0.7, [1046, 0.08, 'sine', 0.08]);
       this.registry.set('checkpoint', 'dock');
       this.scene.start('Fernmouth');
     };

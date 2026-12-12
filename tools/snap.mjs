@@ -6,6 +6,14 @@
 // --frames how many frames sit side by side in the source strip (default 1)
 // --trim   crop each frame to its painted content before scaling (one shared
 //          scale for all frames, so a character stays the same size across a strip)
+// --scale  force N source pixels per game pixel instead of fitting the largest
+//          frame (use it to match another strip, with a bigger --size for room)
+// --center cell  center each frame on its equal-width source cell instead of
+//          its painted bounds (stops props like a raised guitar shifting the body),
+//          stand every frame on one shared baseline (the median frame bottom),
+//          and ignore paint that spills over from a neighbouring cell
+// --pad-bottom N  leave N game pixels under the baseline (room for ground
+//          effects; the feet then sit N pixels above the frame's bottom edge)
 // Each game pixel becomes the average of its source cell, then the nearest
 // palette color (OKLab). Transparency is kept where most of the cell is empty.
 import sharp from 'sharp';
@@ -22,6 +30,9 @@ const { values, positionals } = parseArgs({
     trim: { type: 'boolean', default: false },
     alpha: { type: 'string', default: '0.5' },
     'key-color': { type: 'string' },
+    scale: { type: 'string' },
+    center: { type: 'string', default: 'bounds' },
+    'pad-bottom': { type: 'string', default: '0' },
   },
 });
 const [input, output] = positionals;
@@ -60,8 +71,13 @@ for (let f = 0; f < frames; f++) {
   }
   bounds.push({ fx0, fx1, minX, maxX, minY, maxY });
 }
-const sharedScale = Math.max(...bounds.filter((b) => b.maxX > b.minX)
+const fitScale = Math.max(...bounds.filter((b) => b.maxX > b.minX)
   .map((b) => Math.max((b.maxX - b.minX + 1) / fw, (b.maxY - b.minY + 1) / fh)));
+const sharedScale = values.scale ? Number(values.scale) : fitScale;
+const byCell = values.center === 'cell';
+const bottoms = bounds.filter((b) => b.maxX > b.minX).map((b) => b.maxY).sort((a, b) => a - b);
+const medianBottom = bottoms[Math.floor(bottoms.length / 2)];
+const padBottom = Number(values['pad-bottom']);
 
 for (let f = 0; f < frames; f++) {
   const bb = bounds[f];
@@ -69,8 +85,9 @@ for (let f = 0; f < frames; f++) {
   if (values.trim && bb.maxX > bb.minX) {
     // Center each figure and stand it on the bottom edge.
     const bw = fw * sharedScale, bh = fh * sharedScale;
-    x0 = Math.round((bb.minX + bb.maxX) / 2 - bw / 2); x1 = Math.round(x0 + bw);
-    y1 = bb.maxY + 1; y0 = Math.round(y1 - bh);
+    const cx = values.center === 'cell' ? (bb.fx0 + bb.fx1) / 2 : (bb.minX + bb.maxX) / 2;
+    x0 = Math.round(cx - bw / 2); x1 = Math.round(x0 + bw);
+    y1 = (byCell ? medianBottom : bb.maxY) + 1 + padBottom * sharedScale; y0 = Math.round(y1 - bh);
   }
   const cellW = (x1 - x0) / fw, cellH = (y1 - y0) / fh;
   for (let ty = 0; ty < fh; ty++) for (let tx = 0; tx < fw; tx++) {
@@ -80,6 +97,7 @@ for (let f = 0; f < frames; f++) {
     for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) {
       total++;
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      if (byCell && (x < bb.fx0 || x >= bb.fx1)) continue;
       const i = at(x, y);
       if (data[i + 3] < 128) continue;
       r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
@@ -93,4 +111,4 @@ for (let f = 0; f < frames; f++) {
 
 mkdirSync(dirname(output), { recursive: true });
 await sharp(out, { raw: { width: fw * frames, height: fh, channels: 4 } }).png().toFile(output);
-console.log(`Snapped ${input} to ${output} (${frames} frame(s) of ${fw}x${fh}).`);
+console.log(`Snapped ${input} to ${output} (${frames} frame(s) of ${fw}x${fh}, ${sharedScale.toFixed(2)} source px per game px${sharedScale < fitScale ? `, CLIPPED: needs ${fitScale.toFixed(2)}` : ''}).`);
