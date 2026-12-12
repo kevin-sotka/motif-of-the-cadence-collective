@@ -1,3 +1,4 @@
+import type { SfxKey } from '../audio/sfxList';
 import Phaser from 'phaser';
 import type { EnemyKind } from '../data/fernmouth';
 import { FEEL } from '../combat/Feel';
@@ -9,6 +10,7 @@ export interface CombatApi {
   hitPlayer(damage: number, from: Phaser.Math.Vector2): void;
   drainEncore(amount: number): void;
   sfx(freq: number, duration?: number, type?: OscillatorType, gain?: number, slideTo?: number): void;
+  cue(key: SfxKey, gain?: number, fallback?: [number, number?, OscillatorType?, number?, number?]): void;
 }
 
 const STATS: Record<EnemyKind, { hp: number; speed: number; size: number }> = {
@@ -102,7 +104,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.clearTint();
       const swingTo = me.clone().add(this.facing.clone().scale(14));
       if (Phaser.Math.Distance.BetweenPoints(swingTo, target) < 22) api.hitPlayer(12, me);
-      api.sfx(140, 0.12, 'square', 0.1, 70);
+      api.cue('hushguard-slam', 0.8, [140, 0.12, 'square', 0.1, 70]);
       this.nextAction = time + 1100;
     } else if (this.kind === 'archer' && this.drawn) {
       this.drawn = false;
