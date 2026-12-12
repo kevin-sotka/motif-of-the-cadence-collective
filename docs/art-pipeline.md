@@ -29,3 +29,7 @@ Once `art/refs/style-key.png` exists, every request carries it automatically. Ev
 ## Already done
 
 `art/refs/style-key.png` is the approved style key (Dec 11). `public/assets/sprites/zorath-sheet.png` is the approved design sheet snapped to 32 x 48 (down, three-quarter, up, combat), with its normal map. It is in the game now.
+
+## Next batch
+
+[`docs/art-run-cast-fernmouth.md`](art-run-cast-fernmouth.md) has the prompts, commands, run order and cost estimate for Liora, Erynn, Tavian, Cantor Vell, the Fernmouth map and its props.

@@ -1,0 +1,442 @@
+[
+  {
+    "name": "r0-c0",
+    "row": 0,
+    "col": 0,
+    "tileX": 0,
+    "tileY": 0,
+    "land": 0
+  },
+  {
+    "name": "r0-c1",
+    "row": 0,
+    "col": 1,
+    "tileX": 8,
+    "tileY": 0,
+    "land": 0
+  },
+  {
+    "name": "r0-c2",
+    "row": 0,
+    "col": 2,
+    "tileX": 16,
+    "tileY": 0,
+    "land": 0
+  },
+  {
+    "name": "r0-c3",
+    "row": 0,
+    "col": 3,
+    "tileX": 24,
+    "tileY": 0,
+    "land": 10
+  },
+  {
+    "name": "r0-c4",
+    "row": 0,
+    "col": 4,
+    "tileX": 32,
+    "tileY": 0,
+    "land": 40
+  },
+  {
+    "name": "r0-c5",
+    "row": 0,
+    "col": 5,
+    "tileX": 40,
+    "tileY": 0,
+    "land": 15
+  },
+  {
+    "name": "r0-c6",
+    "row": 0,
+    "col": 6,
+    "tileX": 48,
+    "tileY": 0,
+    "land": 0
+  },
+  {
+    "name": "r0-c7",
+    "row": 0,
+    "col": 7,
+    "tileX": 56,
+    "tileY": 0,
+    "land": 0
+  },
+  {
+    "name": "r0-c8",
+    "row": 0,
+    "col": 8,
+    "tileX": 64,
+    "tileY": 0,
+    "land": 0
+  },
+  {
+    "name": "r0-c9",
+    "row": 0,
+    "col": 9,
+    "tileX": 72,
+    "tileY": 0,
+    "land": 0
+  },
+  {
+    "name": "r0-c10",
+    "row": 0,
+    "col": 10,
+    "tileX": 80,
+    "tileY": 0,
+    "land": 0
+  },
+  {
+    "name": "r1-c0",
+    "row": 1,
+    "col": 0,
+    "tileX": 0,
+    "tileY": 8,
+    "land": 0
+  },
+  {
+    "name": "r1-c1",
+    "row": 1,
+    "col": 1,
+    "tileX": 8,
+    "tileY": 8,
+    "land": 12
+  },
+  {
+    "name": "r1-c2",
+    "row": 1,
+    "col": 2,
+    "tileX": 16,
+    "tileY": 8,
+    "land": 34
+  },
+  {
+    "name": "r1-c3",
+    "row": 1,
+    "col": 3,
+    "tileX": 24,
+    "tileY": 8,
+    "land": 47
+  },
+  {
+    "name": "r1-c4",
+    "row": 1,
+    "col": 4,
+    "tileX": 32,
+    "tileY": 8,
+    "land": 64
+  },
+  {
+    "name": "r1-c5",
+    "row": 1,
+    "col": 5,
+    "tileX": 40,
+    "tileY": 8,
+    "land": 28
+  },
+  {
+    "name": "r1-c6",
+    "row": 1,
+    "col": 6,
+    "tileX": 48,
+    "tileY": 8,
+    "land": 16
+  },
+  {
+    "name": "r1-c7",
+    "row": 1,
+    "col": 7,
+    "tileX": 56,
+    "tileY": 8,
+    "land": 14
+  },
+  {
+    "name": "r1-c8",
+    "row": 1,
+    "col": 8,
+    "tileX": 64,
+    "tileY": 8,
+    "land": 48
+  },
+  {
+    "name": "r1-c9",
+    "row": 1,
+    "col": 9,
+    "tileX": 72,
+    "tileY": 8,
+    "land": 48
+  },
+  {
+    "name": "r1-c10",
+    "row": 1,
+    "col": 10,
+    "tileX": 80,
+    "tileY": 8,
+    "land": 6
+  },
+  {
+    "name": "r2-c0",
+    "row": 2,
+    "col": 0,
+    "tileX": 0,
+    "tileY": 16,
+    "land": 36
+  },
+  {
+    "name": "r2-c1",
+    "row": 2,
+    "col": 1,
+    "tileX": 8,
+    "tileY": 16,
+    "land": 56
+  },
+  {
+    "name": "r2-c2",
+    "row": 2,
+    "col": 2,
+    "tileX": 16,
+    "tileY": 16,
+    "land": 64
+  },
+  {
+    "name": "r2-c3",
+    "row": 2,
+    "col": 3,
+    "tileX": 24,
+    "tileY": 16,
+    "land": 40
+  },
+  {
+    "name": "r2-c4",
+    "row": 2,
+    "col": 4,
+    "tileX": 32,
+    "tileY": 16,
+    "land": 32
+  },
+  {
+    "name": "r2-c5",
+    "row": 2,
+    "col": 5,
+    "tileX": 40,
+    "tileY": 16,
+    "land": 40
+  },
+  {
+    "name": "r2-c6",
+    "row": 2,
+    "col": 6,
+    "tileX": 48,
+    "tileY": 16,
+    "land": 64
+  },
+  {
+    "name": "r2-c7",
+    "row": 2,
+    "col": 7,
+    "tileX": 56,
+    "tileY": 16,
+    "land": 44
+  },
+  {
+    "name": "r2-c8",
+    "row": 2,
+    "col": 8,
+    "tileX": 64,
+    "tileY": 16,
+    "land": 64
+  },
+  {
+    "name": "r2-c9",
+    "row": 2,
+    "col": 9,
+    "tileX": 72,
+    "tileY": 16,
+    "land": 64
+  },
+  {
+    "name": "r2-c10",
+    "row": 2,
+    "col": 10,
+    "tileX": 80,
+    "tileY": 16,
+    "land": 8
+  },
+  {
+    "name": "r3-c0",
+    "row": 3,
+    "col": 0,
+    "tileX": 0,
+    "tileY": 24,
+    "land": 6
+  },
+  {
+    "name": "r3-c1",
+    "row": 3,
+    "col": 1,
+    "tileX": 8,
+    "tileY": 24,
+    "land": 28
+  },
+  {
+    "name": "r3-c2",
+    "row": 3,
+    "col": 2,
+    "tileX": 16,
+    "tileY": 24,
+    "land": 52
+  },
+  {
+    "name": "r3-c3",
+    "row": 3,
+    "col": 3,
+    "tileX": 24,
+    "tileY": 24,
+    "land": 36
+  },
+  {
+    "name": "r3-c4",
+    "row": 3,
+    "col": 4,
+    "tileX": 32,
+    "tileY": 24,
+    "land": 48
+  },
+  {
+    "name": "r3-c5",
+    "row": 3,
+    "col": 5,
+    "tileX": 40,
+    "tileY": 24,
+    "land": 28
+  },
+  {
+    "name": "r3-c6",
+    "row": 3,
+    "col": 6,
+    "tileX": 48,
+    "tileY": 24,
+    "land": 40
+  },
+  {
+    "name": "r3-c7",
+    "row": 3,
+    "col": 7,
+    "tileX": 56,
+    "tileY": 24,
+    "land": 21
+  },
+  {
+    "name": "r3-c8",
+    "row": 3,
+    "col": 8,
+    "tileX": 64,
+    "tileY": 24,
+    "land": 64
+  },
+  {
+    "name": "r3-c9",
+    "row": 3,
+    "col": 9,
+    "tileX": 72,
+    "tileY": 24,
+    "land": 64
+  },
+  {
+    "name": "r3-c10",
+    "row": 3,
+    "col": 10,
+    "tileX": 80,
+    "tileY": 24,
+    "land": 8
+  },
+  {
+    "name": "r4-c0",
+    "row": 4,
+    "col": 0,
+    "tileX": 0,
+    "tileY": 32,
+    "land": 0
+  },
+  {
+    "name": "r4-c1",
+    "row": 4,
+    "col": 1,
+    "tileX": 8,
+    "tileY": 32,
+    "land": 0
+  },
+  {
+    "name": "r4-c2",
+    "row": 4,
+    "col": 2,
+    "tileX": 16,
+    "tileY": 32,
+    "land": 2
+  },
+  {
+    "name": "r4-c3",
+    "row": 4,
+    "col": 3,
+    "tileX": 24,
+    "tileY": 32,
+    "land": 23
+  },
+  {
+    "name": "r4-c4",
+    "row": 4,
+    "col": 4,
+    "tileX": 32,
+    "tileY": 32,
+    "land": 48
+  },
+  {
+    "name": "r4-c5",
+    "row": 4,
+    "col": 5,
+    "tileX": 40,
+    "tileY": 32,
+    "land": 18
+  },
+  {
+    "name": "r4-c6",
+    "row": 4,
+    "col": 6,
+    "tileX": 48,
+    "tileY": 32,
+    "land": 0
+  },
+  {
+    "name": "r4-c7",
+    "row": 4,
+    "col": 7,
+    "tileX": 56,
+    "tileY": 32,
+    "land": 2
+  },
+  {
+    "name": "r4-c8",
+    "row": 4,
+    "col": 8,
+    "tileX": 64,
+    "tileY": 32,
+    "land": 8
+  },
+  {
+    "name": "r4-c9",
+    "row": 4,
+    "col": 9,
+    "tileX": 72,
+    "tileY": 32,
+    "land": 8
+  },
+  {
+    "name": "r4-c10",
+    "row": 4,
+    "col": 10,
+    "tileX": 80,
+    "tileY": 32,
+    "land": 1
+  }
+]
