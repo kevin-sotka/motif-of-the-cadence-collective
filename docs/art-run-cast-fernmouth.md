@@ -101,3 +101,37 @@ Snap sizes (`--trim` on all): stilt house `64x80`; Rootbell `96x112 --frames 2`;
 
 - 4-frame strips use `21:9` rather than `3:1`, because `21:9` and `4:1` are ratios Nano Banana is known to accept; `snap.mjs --trim` corrects the small stretch.
 - Where the bible was silent, the prompts pick looks (hair, skin, outfits) and pronouns for Liora, Erynn and Tavian. Edit the description paragraph in each `*-sheet.md` before painting if you see them differently.
+
+## How the run went (2026-12-11)
+
+64 calls, **$5.09** (log total $5.37 including the earlier Zorath work), well inside the $20 cap.
+
+- **Kept first try:** all four design sheets, every side view but one, all walks, Vell's phases, the water, the glass floor and every prop.
+- **One re-roll:** Tavian's first side view came back with a blank face. The second, with `art/refs/zorath-side.png` as an extra reference, was clean.
+- **Map:** all 43 land sections painted outward from the village. Seams line up; about 93% of tiles agree with the plan on land versus water, and the misses are coastline that paints a tile wider than the plan. The stitch now flattens every water pixel to one deep tone with sparse glints and clears anything painted in open water, because each section painted its own ripples and the open sea showed as a square patchwork.
+- **Same figure height across poses.** `--trim` fits each strip to its widest frame, so a wide cast stance shrank the whole design sheet (Tavian's idle stood a third shorter than his side view). The new cast was re-snapped with an explicit `--scale` so the tallest frame of every strip is 46 px (Liora, Erynn) or 48 px (Tavian). Sheets are now 56 x 48 frames and side views 48 x 48 so wide poses fit. Vell uses one scale for her sheet (72 x 96 frames), side (80 x 96) and phases (96 x 96, room for the shield dome).
+
+Exact commands for the re-snap:
+
+```sh
+node tools/snap.mjs art/raw/liora-sheet.png public/assets/sprites/liora-sheet.png --size 56x48 --frames 4 --trim --scale 8.87
+node tools/snap.mjs art/raw/liora-side.png public/assets/sprites/liora-side.png --size 48x48 --trim --scale 20.913
+node tools/snap.mjs art/raw/liora-walk-down.png public/assets/sprites/liora-walk-down.png --size 32x48 --frames 4 --trim --scale 11.304
+node tools/snap.mjs art/raw/erynn-sheet.png public/assets/sprites/erynn-sheet.png --size 56x48 --frames 4 --trim --scale 9.391
+node tools/snap.mjs art/raw/erynn-side.png public/assets/sprites/erynn-side.png --size 48x48 --trim --scale 23.457
+node tools/snap.mjs art/raw/erynn-walk-down.png public/assets/sprites/erynn-walk-down.png --size 32x48 --frames 4 --trim --scale 11.978
+node tools/snap.mjs art/raw/tavian-sheet.png public/assets/sprites/tavian-sheet.png --size 56x48 --frames 4 --trim --scale 8.7
+node tools/snap.mjs art/raw/tavian-side.png public/assets/sprites/tavian-side.png --size 48x48 --trim --scale 21.667
+node tools/snap.mjs art/raw/tavian-walk-down.png public/assets/sprites/tavian-walk-down.png --size 32x48 --frames 4 --trim --scale 10.47
+node tools/snap.mjs art/raw/vell-sheet.png public/assets/sprites/vell-sheet.png --size 72x96 --frames 4 --trim --scale 10.2
+node tools/snap.mjs art/raw/vell-phases.png public/assets/sprites/vell-phases.png --size 96x96 --frames 3 --trim --scale 12.3
+node tools/snap.mjs art/raw/vell-side.png public/assets/sprites/vell-side.png --size 80x96 --trim --scale 24.5
+```
+
+### What is in the game now
+
+- Liora, Erynn and Tavian: down walk while moving down, sheet frame 2 facing up, the side view (flipped) for left and right, sheet frame 3 while casting, sheet frame 0 idle. They have no up or side walk yet, so walking up or sideways slides the still pose.
+- Cantor Vell: one painted pose per phase (sustained note, shield dome, cracked voice) and the sheet's combat stance while her shield is down.
+- The stitched island is the ground. The tile layer stays for collision and only draws Vell's glass, using the six painted glass-floor tiles. Root clumps stand up as fern thickets.
+- Props: Rootbell (glassed, then freed when Vell falls), animated campfire, frog choirs (glass, then singing), the Choir gate (shut, then open after the campfire), stilt houses, and the dock set on the dock, in the village and on the water.
+- Still greybox: the Hushguard, archers and wisps. They were not in this run.

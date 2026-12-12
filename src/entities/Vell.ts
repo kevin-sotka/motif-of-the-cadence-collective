@@ -70,13 +70,13 @@ export class Vell extends Phaser.Physics.Arcade.Sprite {
   private flashUntil = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
-    super(scene, x, y, 'boss-vell');
+    super(scene, x, y, 'vell-phases', 0);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     const body = this.body as Phaser.Physics.Arcade.Body;
     this.setOrigin(0.5, 1);
     body.setSize(40, 16);
-    body.setOffset(12, 80);
+    body.setOffset((this.frame.width - 40) / 2, this.frame.height - 16);
     body.setImmovable(true);
     this.setDepth(y);
     this.home = new Phaser.Math.Vector2(x, y);
@@ -131,10 +131,14 @@ export class Vell extends Phaser.Physics.Arcade.Sprite {
 
   drift(time: number): void {
     if (this.flashUntil && time > this.flashUntil) { this.clearTint(); this.flashUntil = 0; }
-    if (!this.flashUntil) {
-      if (this.shield > 0) this.setTint(0x9fe8ff);
-      else if (this.phase === 3) this.setTint(0xffd0d8);
-      else this.clearTint();
+    if (!this.flashUntil) this.clearTint();
+    // One painted pose per phase; with her shield broken she drops into the sheet's combat stance.
+    const [key, frame] = this.phase === 1 ? ['vell-phases', 0]
+      : this.phase === 3 ? ['vell-phases', 2]
+        : this.shield > 0 ? ['vell-phases', 1] : ['vell', 3];
+    if (this.texture.key !== key || String(this.frame.name) !== String(frame)) {
+      this.setTexture(key, frame);
+      (this.body as Phaser.Physics.Arcade.Body).setOffset((this.frame.width - 40) / 2, this.frame.height - 16);
     }
     const body = this.body as Phaser.Physics.Arcade.Body;
     if (this.stunned) {

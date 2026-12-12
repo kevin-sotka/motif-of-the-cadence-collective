@@ -1,0 +1,525 @@
+[
+ {
+  "i": 0,
+  "speaker": "TAVIAN",
+  "ids": [
+   "CO-01",
+   "CO-06",
+   "FM-03",
+   "FM-30",
+   "CF-03",
+   "CF-08",
+   "CF-22",
+   "CF-32",
+   "RB-05",
+   "RB-24",
+   "RB-33",
+   "RB-42",
+   "AF-05",
+   "TA-SW-01",
+   "TA-SW-02",
+   "TA-SW-03"
+  ],
+  "lines": [
+   "[quietly] Listen. ... No frogs.",
+   "[slow, counting] One. Two. Believe in yourself. Now we move.",
+   "Rootward Hollow. Lots of them. ... Good. More to knock down.",
+   "[deep, happy] There it is. Everybody's on the one again.",
+   "[low chuckle] He's been loud since the boat.",
+   "[slow] So she believes it.",
+   "[easy] One. Two. We go anyway. Together.",
+   "[warm] Everybody gets a part. That's a band.",
+   "[calm, counting in] One. Two. Here she comes.",
+   "Where she sings, it freezes. Keep moving.",
+   "Count with me. One. Two. Hit.",
+   "The tempo's slipping. Watch the ring, not the song.",
+   "[content] One island. On the one again.",
+   "One. Two. Believe in yourself. Now we move.",
+   "I'll keep time.",
+   "[calm] Big drum's here."
+  ],
+  "prompt": "[quietly] Listen. ... No frogs.\n\n[slow, counting] One. Two. Believe in yourself. Now we move.\n\nRootward Hollow. Lots of them. ... Good. More to knock down.\n\n[deep, happy] There it is. Everybody's on the one again.\n\n[low chuckle] He's been loud since the boat.\n\n[slow] So she believes it.\n\n[easy] One. Two. We go anyway. Together.\n\n[warm] Everybody gets a part. That's a band.\n\n[calm, counting in] One. Two. Here she comes.\n\nWhere she sings, it freezes. Keep moving.\n\nCount with me. One. Two. Hit.\n\nThe tempo's slipping. Watch the ring, not the song.\n\n[content] One island. On the one again.\n\nOne. Two. Believe in yourself. Now we move.\n\nI'll keep time.\n\n[calm] Big drum's here."
+ },
+ {
+  "i": 1,
+  "speaker": "TAVIAN",
+  "ids": [
+   "TA-HO-01",
+   "TA-HO-02",
+   "TA-RE-01",
+   "TA-RE-02",
+   "TA-RE-03",
+   "TA-GR-01",
+   "TA-GR-02",
+   "TA-A1-01",
+   "TA-A1-02",
+   "TA-A2-01",
+   "TA-A2-02",
+   "TA-ST-01",
+   "TA-ST-02",
+   "TA-KI-01",
+   "TA-KI-02",
+   "TA-HU-01"
+  ],
+  "lines": [
+   "Your bar now.",
+   "Felt that one? That was for you.",
+   "On the one.",
+   "Good. Again.",
+   "[low hum of approval] Mm. In time.",
+   "Now we're a band.",
+   "Steady. Steady. Yes.",
+   "[effort] Hup!",
+   "Down beat.",
+   "Rolling.",
+   "Mind your toes.",
+   "Sit down, friend.",
+   "Rest a bar.",
+   "And done.",
+   "[gentle] Sorry. Sleep well.",
+   "[deep grunt] Oof."
+  ],
+  "prompt": "Your bar now.\n\nFelt that one? That was for you.\n\nOn the one.\n\nGood. Again.\n\n[low hum of approval] Mm. In time.\n\nNow we're a band.\n\nSteady. Steady. Yes.\n\n[effort] Hup!\n\nDown beat.\n\nRolling.\n\nMind your toes.\n\nSit down, friend.\n\nRest a bar.\n\nAnd done.\n\n[gentle] Sorry. Sleep well.\n\n[deep grunt] Oof."
+ },
+ {
+  "i": 2,
+  "speaker": "TAVIAN",
+  "ids": [
+   "TA-HU-02",
+   "TA-LO-01",
+   "TA-LO-02",
+   "TA-DN-01",
+   "TA-EN-01",
+   "SY-03"
+  ],
+  "lines": [
+   "[unbothered] That tickled.",
+   "Slowing down. Need a rest.",
+   "Swap me out, little ones.",
+   "[slowly] Lost... the count...",
+   "One, two, three, four!",
+   "Count it in. One, two."
+  ],
+  "prompt": "[unbothered] That tickled.\n\nSlowing down. Need a rest.\n\nSwap me out, little ones.\n\n[slowly] Lost... the count...\n\nOne, two, three, four!\n\nCount it in. One, two."
+ },
+ {
+  "i": 3,
+  "speaker": "LIORA",
+  "ids": [
+   "CO-02",
+   "CO-05",
+   "FM-01",
+   "FM-10",
+   "FM-40",
+   "CF-01",
+   "CF-06",
+   "CF-12",
+   "CF-23",
+   "CF-33",
+   "RB-03",
+   "RB-14",
+   "RB-23",
+   "RB-36",
+   "RB-43",
+   "RB-44"
+  ],
+  "lines": [
+   "Fernmouth's never quiet at dusk. The frog choirs start before the lamps do.",
+   "[warm, steady] Easy. Feel that? The island still has a pulse, just barely. Breathe with the beat. We play this one together.",
+   "North Fern Hollow. The frogs are right there. Clear the guards first.",
+   "[moved, soft laugh] Oh, listen to them. That's the key the island remembers.",
+   "All three choirs are singing. Back to the village fire. We plan before we play.",
+   "[warm] Eat something. All of you. Zorath, that means you.",
+   "[gently] Nobody's excusing you. We're listening.",
+   "[to the player] Two good plans. One band. Who do we follow?",
+   "Then rest up. We go at the first star.",
+   "Then rest up. We go at the first star.",
+   "Fernmouth chose its own key. Let it go.",
+   "Together, on the beat. Now.",
+   "The floor's turning! Stay off the glass!",
+   "Shield's down! Everything you've got!",
+   "It's rushing. Stay with me.",
+   "It's dragging. Breathe, wait for it."
+  ],
+  "prompt": "Fernmouth's never quiet at dusk. The frog choirs start before the lamps do.\n\n[warm, steady] Easy. Feel that? The island still has a pulse, just barely. Breathe with the beat. We play this one together.\n\nNorth Fern Hollow. The frogs are right there. Clear the guards first.\n\n[moved, soft laugh] Oh, listen to them. That's the key the island remembers.\n\nAll three choirs are singing. Back to the village fire. We plan before we play.\n\n[warm] Eat something. All of you. Zorath, that means you.\n\n[gently] Nobody's excusing you. We're listening.\n\n[to the player] Two good plans. One band. Who do we follow?\n\nThen rest up. We go at the first star.\n\nThen rest up. We go at the first star.\n\nFernmouth chose its own key. Let it go.\n\nTogether, on the beat. Now.\n\nThe floor's turning! Stay off the glass!\n\nShield's down! Everything you've got!\n\nIt's rushing. Stay with me.\n\nIt's dragging. Breathe, wait for it."
+ },
+ {
+  "i": 4,
+  "speaker": "LIORA",
+  "ids": [
+   "AF-04",
+   "LI-SW-01",
+   "LI-SW-02",
+   "LI-SW-03",
+   "LI-HO-01",
+   "LI-HO-02",
+   "LI-RE-01",
+   "LI-RE-02",
+   "LI-RE-03",
+   "LI-GR-01",
+   "LI-GR-02",
+   "LI-A1-01",
+   "LI-A1-02",
+   "LI-A2-01",
+   "LI-A2-02",
+   "LI-KI-01"
+  ],
+  "lines": [
+   "[warm] That's how all the good ones start.",
+   "Breathe with the beat.",
+   "I've got you. Everyone, with me.",
+   "Let's slow this down.",
+   "Your turn. You've got this.",
+   "Something to keep you going.",
+   "Lovely timing.",
+   "There it is.",
+   "Right in time.",
+   "We play this one together.",
+   "[smiling] Now we sound like us.",
+   "Let it rain.",
+   "Breathe in.",
+   "Everyone, keep time with me.",
+   "On my count.",
+   "Rest now."
+  ],
+  "prompt": "[warm] That's how all the good ones start.\n\nBreathe with the beat.\n\nI've got you. Everyone, with me.\n\nLet's slow this down.\n\nYour turn. You've got this.\n\nSomething to keep you going.\n\nLovely timing.\n\nThere it is.\n\nRight in time.\n\nWe play this one together.\n\n[smiling] Now we sound like us.\n\nLet it rain.\n\nBreathe in.\n\nEveryone, keep time with me.\n\nOn my count.\n\nRest now."
+ },
+ {
+  "i": 5,
+  "speaker": "LIORA",
+  "ids": [
+   "LI-KI-02",
+   "LI-HU-01",
+   "LI-HU-02",
+   "LI-LO-01",
+   "LI-LO-02",
+   "LI-DN-01",
+   "LI-EN-01",
+   "SY-02"
+  ],
+  "lines": [
+   "That's that.",
+   "[gasps] Careful!",
+   "[sharp breath] I'm alright.",
+   "I need a moment.",
+   "Someone swap me out.",
+   "[softly] Keep... playing...",
+   "All together, now!",
+   "[warm] Again. From the top."
+  ],
+  "prompt": "That's that.\n\n[gasps] Careful!\n\n[sharp breath] I'm alright.\n\nI need a moment.\n\nSomeone swap me out.\n\n[softly] Keep... playing...\n\nAll together, now!\n\n[warm] Again. From the top."
+ },
+ {
+  "i": 6,
+  "speaker": "ERYNN",
+  "ids": [
+   "CO-03",
+   "VL-20",
+   "FM-02",
+   "FM-20",
+   "CF-04",
+   "CF-07",
+   "CF-09",
+   "CF-11",
+   "CF-21",
+   "CF-30"
+  ],
+  "lines": [
+   "[flat] They're not quiet. They're glass. Look at the lily pads.",
+   "[dry] Lovely. More armor that can't hear itself blast.",
+   "South Hollow. Archers. Let me handle the arrows.",
+   "[trying not to sound pleased] Fine. That's a nice chord. I'll admit it.",
+   "[quiet, not unkind] He's been loud since Brightwater.",
+   "[after a pause] I know her. Vell. She taught first-year voice at the Choir conservatory. She had the most beautiful voice I've ever heard. Then she filed it down to one note, on purpose. She called it \"finally being kind.\"",
+   "They all believe it. That's what makes them dangerous.",
+   "[dry] Or we come in through the roots where she can't see us, crack her shield before she calls the guards, and live.",
+   "[sighs] I'll write the eulogy. It'll be short. Like his attention span.",
+   "[surprised, a little touched] Oh. Someone listened to me. Write that down."
+  ],
+  "prompt": "[flat] They're not quiet. They're glass. Look at the lily pads.\n\n[dry] Lovely. More armor that can't hear itself blast.\n\nSouth Hollow. Archers. Let me handle the arrows.\n\n[trying not to sound pleased] Fine. That's a nice chord. I'll admit it.\n\n[quiet, not unkind] He's been loud since Brightwater.\n\n[after a pause] I know her. Vell. She taught first-year voice at the Choir conservatory. She had the most beautiful voice I've ever heard. Then she filed it down to one note, on purpose. She called it \"finally being kind.\"\n\nThey all believe it. That's what makes them dangerous.\n\n[dry] Or we come in through the roots where she can't see us, crack her shield before she calls the guards, and live.\n\n[sighs] I'll write the eulogy. It'll be short. Like his attention span.\n\n[surprised, a little touched] Oh. Someone listened to me. Write that down."
+ },
+ {
+  "i": 7,
+  "speaker": "ERYNN",
+  "ids": [
+   "RB-11",
+   "RB-13",
+   "RB-31",
+   "RB-34",
+   "RB-41",
+   "RB-51",
+   "AF-10",
+   "ER-SW-01",
+   "ER-SW-02",
+   "ER-SW-03",
+   "ER-HO-01",
+   "ER-HO-02",
+   "ER-RE-01",
+   "ER-RE-02",
+   "ER-RE-03",
+   "ER-GR-01"
+  ],
+  "lines": [
+   "[cold, steady] You taught me to breathe, Cantor. Then you taught me to stop. I liked the first lesson better.",
+   "[quiet] That's what scares me.",
+   "[quick] Her shield's tuned to her. Only hits right on the beat will crack it.",
+   "It's cracking. Again, on the one!",
+   "[stunned] That's her real voice. It's still in there.",
+   "[softly] You were the best of us.",
+   "[very quiet] That's Harmonia. That's the capital.",
+   "Fine. I'll fix it.",
+   "Let the professional handle this.",
+   "[dry] Oh good. More armor.",
+   "Don't break anything.",
+   "Left you a present.",
+   "Acceptable.",
+   "Textbook.",
+   "[faintly pleased] Huh. Nice.",
+   "Don't tell Zorath I'm enjoying this."
+  ],
+  "prompt": "[cold, steady] You taught me to breathe, Cantor. Then you taught me to stop. I liked the first lesson better.\n\n[quiet] That's what scares me.\n\n[quick] Her shield's tuned to her. Only hits right on the beat will crack it.\n\nIt's cracking. Again, on the one!\n\n[stunned] That's her real voice. It's still in there.\n\n[softly] You were the best of us.\n\n[very quiet] That's Harmonia. That's the capital.\n\nFine. I'll fix it.\n\nLet the professional handle this.\n\n[dry] Oh good. More armor.\n\nDon't break anything.\n\nLeft you a present.\n\nAcceptable.\n\nTextbook.\n\n[faintly pleased] Huh. Nice.\n\nDon't tell Zorath I'm enjoying this."
+ },
+ {
+  "i": 8,
+  "speaker": "ERYNN",
+  "ids": [
+   "ER-GR-02",
+   "ER-A1-01",
+   "ER-A1-02",
+   "ER-A2-01",
+   "ER-A2-02",
+   "ER-RF-01",
+   "ER-RF-02",
+   "ER-KI-01",
+   "ER-KI-02",
+   "ER-HU-01",
+   "ER-HU-02",
+   "ER-LO-01",
+   "ER-LO-02",
+   "ER-DN-01",
+   "ER-EN-01",
+   "SY-05"
+  ],
+  "lines": [
+   "We're actually in tune. Mark the date.",
+   "Shields up.",
+   "Behind me. Now.",
+   "Hold that chord.",
+   "Let it hang.",
+   "Return to sender.",
+   "You dropped this.",
+   "Lovely. Next.",
+   "Quiet at last. Ironic.",
+   "[hiss] Ow. Noted.",
+   "That was uncalled for.",
+   "This is going badly. I'd like it on record.",
+   "Someone. Anyone.",
+   "[falling] Told you...",
+   "Fine. Everybody. Loud.",
+   "Let's pretend that didn't happen."
+  ],
+  "prompt": "We're actually in tune. Mark the date.\n\nShields up.\n\nBehind me. Now.\n\nHold that chord.\n\nLet it hang.\n\nReturn to sender.\n\nYou dropped this.\n\nLovely. Next.\n\nQuiet at last. Ironic.\n\n[hiss] Ow. Noted.\n\nThat was uncalled for.\n\nThis is going badly. I'd like it on record.\n\nSomeone. Anyone.\n\n[falling] Told you...\n\nFine. Everybody. Loud.\n\nLet's pretend that didn't happen."
+ },
+ {
+  "i": 9,
+  "speaker": "ZORATH",
+  "ids": [
+   "CO-04",
+   "CO-09",
+   "VL-21",
+   "CF-02",
+   "CF-05",
+   "CF-10",
+   "CF-20",
+   "CF-31",
+   "RB-01",
+   "RB-32",
+   "RB-46",
+   "RB-53",
+   "AF-11",
+   "ZO-SW-01",
+   "ZO-SW-02"
+  ],
+  "lines": [
+   "[shouts, cocky] Silence? Not on my watch, Beezus. Crank it to 11!",
+   "[uneasy, covering it] Okay. This much quiet is rude.",
+   "[grinning] Then let's play louder.",
+   "[mouth full] I'm eating. I'm eating loudly. That's a protest.",
+   "[beat, then quieter] ... Yeah. Well. Last time an island went quiet, it was mine. And I was too slow. So excuse me for being loud.",
+   "[fired up] So we don't sneak around a true believer. We hit the bell from the front, louder than her, and we don't stop till it rings.",
+   "[shouts] Yes! Front door! Loudest entrance in Isles history!",
+   "[grumbling, then grinning] Fine. Quiet entrance. But I'm playing the loud part.",
+   "[shouts] Hey! Cantor! Your one note's flat!",
+   "On the beat? I AM the beat!",
+   "Hear that, Cantor? That's called a melody!",
+   "[firm, no joke in it] Then we'll be louder than all of them.",
+   "[quiet, then the grin comes back] Then that's our next gig.",
+   "[shouts] Crank it to 11!",
+   "Front of the stage, baby!"
+  ],
+  "prompt": "[shouts, cocky] Silence? Not on my watch, Beezus. Crank it to 11!\n\n[uneasy, covering it] Okay. This much quiet is rude.\n\n[grinning] Then let's play louder.\n\n[mouth full] I'm eating. I'm eating loudly. That's a protest.\n\n[beat, then quieter] ... Yeah. Well. Last time an island went quiet, it was mine. And I was too slow. So excuse me for being loud.\n\n[fired up] So we don't sneak around a true believer. We hit the bell from the front, louder than her, and we don't stop till it rings.\n\n[shouts] Yes! Front door! Loudest entrance in Isles history!\n\n[grumbling, then grinning] Fine. Quiet entrance. But I'm playing the loud part.\n\n[shouts] Hey! Cantor! Your one note's flat!\n\nOn the beat? I AM the beat!\n\nHear that, Cantor? That's called a melody!\n\n[firm, no joke in it] Then we'll be louder than all of them.\n\n[quiet, then the grin comes back] Then that's our next gig.\n\n[shouts] Crank it to 11!\n\nFront of the stage, baby!"
+ },
+ {
+  "i": 10,
+  "speaker": "ZORATH",
+  "ids": [
+   "ZO-SW-03",
+   "ZO-HO-01",
+   "ZO-HO-02",
+   "ZO-RE-01",
+   "ZO-RE-02",
+   "ZO-RE-03",
+   "ZO-GR-01",
+   "ZO-GR-02",
+   "ZO-A1-01",
+   "ZO-A1-02",
+   "ZO-A2-01",
+   "ZO-A2-02",
+   "ZO-KI-01",
+   "ZO-KI-02",
+   "ZO-HU-01",
+   "ZO-HU-02"
+  ],
+  "lines": [
+   "My turn. Stand back, it gets hot.",
+   "Tagging out. Keep it loud!",
+   "Bring it home!",
+   "[laughs] Right on the one!",
+   "Ooh, that one rang!",
+   "Tight!",
+   "We're in the pocket now!",
+   "[excited] Feel that? That's the groove!",
+   "Slide!",
+   "Comin' through!",
+   "[shouts] Feedback!",
+   "Cover your ears!",
+   "And the crowd goes wild.",
+   "Encore? No? Too bad.",
+   "[grunts] Ow! Rude!",
+   "[winces] That's gonna leave a mark."
+  ],
+  "prompt": "My turn. Stand back, it gets hot.\n\nTagging out. Keep it loud!\n\nBring it home!\n\n[laughs] Right on the one!\n\nOoh, that one rang!\n\nTight!\n\nWe're in the pocket now!\n\n[excited] Feel that? That's the groove!\n\nSlide!\n\nComin' through!\n\n[shouts] Feedback!\n\nCover your ears!\n\nAnd the crowd goes wild.\n\nEncore? No? Too bad.\n\n[grunts] Ow! Rude!\n\n[winces] That's gonna leave a mark."
+ },
+ {
+  "i": 11,
+  "speaker": "ZORATH",
+  "ids": [
+   "ZO-LO-01",
+   "ZO-LO-02",
+   "ZO-DN-01",
+   "ZO-EN-01",
+   "SY-04"
+  ],
+  "lines": [
+   "[strained] I'm fine! I'm totally fine!",
+   "Little help, maybe?",
+   "[falling] Too... quiet...",
+   "[shouts] Everybody, hit it!",
+   "[gets up] Nope. Not done."
+  ],
+  "prompt": "[strained] I'm fine! I'm totally fine!\n\nLittle help, maybe?\n\n[falling] Too... quiet...\n\n[shouts] Everybody, hit it!\n\n[gets up] Nope. Not done."
+ },
+ {
+  "i": 12,
+  "speaker": "VELL",
+  "ids": [
+   "RB-02",
+   "RB-04",
+   "RB-10",
+   "RB-12",
+   "RB-20",
+   "RB-21",
+   "RB-22",
+   "RB-30",
+   "RB-35",
+   "RB-40",
+   "RB-45",
+   "RB-50",
+   "RB-52"
+  ],
+  "lines": [
+   "[sung, one held pitch, perfectly even] It. Is. Exact. That is why it hurts you.",
+   "[sung, one held pitch] Every key. Is. A border. I am. Taking. The borders. Down.",
+   "[sung, one held pitch] Erynn. Your breathing. Was always. Uneven.",
+   "[sung, one held pitch] Come back. To pitch. It. Does not. Hurt. After.",
+   "[sung, one held pitch] Hold. Still. Be. Even.",
+   "[sung, one held pitch] Every. Voice. One. Voice.",
+   "[sung, one held pitch] Rest. Now.",
+   "[sung, one held pitch, louder] Guard. The. Note.",
+   "[sung, one held pitch, strained] Do. Not. Break. It.",
+   "[sung, the pitch cracks upward into a real voice for one word] Hold. Still. Be... [voice breaks] ...beautiful. No. Even. EVEN.",
+   "[sung, wavering, pitch drifting] One. Note. One... note...",
+   "[no longer singing; a real, cracked, rich voice, tired] I'd forgotten. How loud I was.",
+   "[quiet] Maevor will. Just send another. And another. Until there's no one left. To sing back."
+  ],
+  "prompt": "[sung, one held pitch, perfectly even] It. Is. Exact. That is why it hurts you.\n\n[sung, one held pitch] Every key. Is. A border. I am. Taking. The borders. Down.\n\n[sung, one held pitch] Erynn. Your breathing. Was always. Uneven.\n\n[sung, one held pitch] Come back. To pitch. It. Does not. Hurt. After.\n\n[sung, one held pitch] Hold. Still. Be. Even.\n\n[sung, one held pitch] Every. Voice. One. Voice.\n\n[sung, one held pitch] Rest. Now.\n\n[sung, one held pitch, louder] Guard. The. Note.\n\n[sung, one held pitch, strained] Do. Not. Break. It.\n\n[sung, the pitch cracks upward into a real voice for one word] Hold. Still. Be... [voice breaks] ...beautiful. No. Even. EVEN.\n\n[sung, wavering, pitch drifting] One. Note. One... note...\n\n[no longer singing; a real, cracked, rich voice, tired] I'd forgotten. How loud I was.\n\n[quiet] Maevor will. Just send another. And another. Until there's no one left. To sing back."
+ },
+ {
+  "i": 13,
+  "speaker": "ODALIE",
+  "ids": [
+   "AF-01",
+   "AF-03"
+  ],
+  "lines": [
+   "[laughs, steps forward] Oh. My knees. I'd forgotten I had knees.",
+   "Fernmouth owes you a song. We'll write you one. Badly, at first."
+  ],
+  "prompt": "[laughs, steps forward] Oh. My knees. I'd forgotten I had knees.\n\nFernmouth owes you a song. We'll write you one. Badly, at first."
+ },
+ {
+  "i": 14,
+  "speaker": "PIP",
+  "ids": [
+   "AF-02"
+  ],
+  "lines": [
+   "[breathless] You did it! The bell! I can stop whistling! [whistles anyway]"
+  ],
+  "prompt": "[breathless] You did it! The bell! I can stop whistling! [whistles anyway]"
+ },
+ {
+  "i": 15,
+  "speaker": "HUSHGUARD",
+  "ids": [
+   "HG-SP-01",
+   "HG-SP-02",
+   "HG-SP-03",
+   "HG-AT-01",
+   "HG-AT-02",
+   "HG-AT-03",
+   "HG-ST-01",
+   "HG-DN-01",
+   "HG-DN-02"
+  ],
+  "lines": [
+   "[monotone] Unsanctioned sound.",
+   "[monotone] Musicians. Contain them.",
+   "[monotone] Return to pitch.",
+   "[monotone] Hold still.",
+   "[monotone] Quiet.",
+   "[monotone] This is kindness.",
+   "[monotone, slightly off] Too. Loud.",
+   "[monotone, fading] The note... is... gone...",
+   "[monotone, confused] I can... hear..."
+  ],
+  "prompt": "[monotone] Unsanctioned sound.\n\n[monotone] Musicians. Contain them.\n\n[monotone] Return to pitch.\n\n[monotone] Hold still.\n\n[monotone] Quiet.\n\n[monotone] This is kindness.\n\n[monotone, slightly off] Too. Loud.\n\n[monotone, fading] The note... is... gone...\n\n[monotone, confused] I can... hear..."
+ },
+ {
+  "i": 16,
+  "speaker": "ARCHER",
+  "ids": [
+   "HA-SP-01",
+   "HA-AT-01",
+   "HA-AT-02",
+   "HA-DN-01"
+  ],
+  "lines": [
+   "[monotone] Mark the loud one.",
+   "[monotone] Loose.",
+   "[monotone] Silence them.",
+   "[monotone, fading] Unison..."
+  ],
+  "prompt": "[monotone] Mark the loud one.\n\n[monotone] Loose.\n\n[monotone] Silence them.\n\n[monotone, fading] Unison..."
+ }
+]

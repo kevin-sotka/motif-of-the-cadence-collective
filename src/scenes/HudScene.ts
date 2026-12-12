@@ -2,6 +2,13 @@ import Phaser from 'phaser';
 import { GAME_H, GAME_W } from '../config';
 import { inputStatus, touchState } from '../input/Controls';
 import type { FernmouthScene } from './FernmouthScene';
+import { getVoice, type Voice } from '../audio/Voice';
+
+/** Subtitle name colors, matched to each speaker's palette. */
+const SPEAKER_COLOR: Record<string, string> = {
+  ZORATH: '#e8553a', LIORA: '#f2c14e', ERYNN: '#3fc1c9', TAVIAN: '#8b6cf0',
+  VELL: '#cfeefc', ODALIE: '#f2a65a', PIP: '#6ff2d6', HUSHGUARD: '#9a86c4', ARCHER: '#9a86c4',
+};
 
 interface TouchButton {
   id: string;
@@ -24,6 +31,9 @@ export class HudScene extends Phaser.Scene {
   private bossLabel!: Phaser.GameObjects.Text;
   private centerText!: Phaser.GameObjects.Text;
   private hintText!: Phaser.GameObjects.Text;
+  private subName!: Phaser.GameObjects.Text;
+  private subText!: Phaser.GameObjects.Text;
+  private voice!: Voice;
   private buttons: TouchButton[] = [];
   private stickPointer: number | null = null;
   private stickOrigin = new Phaser.Math.Vector2();
@@ -47,6 +57,10 @@ export class HudScene extends Phaser.Scene {
     this.bossLabel = this.add.text(GAME_W / 2, 30, 'CANTOR VELL', TEXT).setOrigin(0.5, 0).setVisible(false);
     this.centerText = this.add.text(GAME_W / 2, GAME_H / 2, '', { ...TEXT, fontSize: '10px', align: 'center' })
       .setOrigin(0.5).setVisible(false);
+    this.voice = getVoice(this.game$.clock);
+    this.subText = this.add.text(GAME_W / 2, GAME_H - 44, '', { ...TEXT, fontSize: '9px', align: 'center', wordWrap: { width: 440 } })
+      .setOrigin(0.5, 1).setVisible(false);
+    this.subName = this.add.text(GAME_W / 2, 0, '', { ...TEXT, fontSize: '8px' }).setOrigin(0.5, 1).setVisible(false);
     this.hintText = this.add.text(GAME_W / 2, GAME_H - 30, '', { ...TEXT, color: '#f2c14e', align: 'center' })
       .setOrigin(0.5).setVisible(false);
     this.labels = this.game$.members.map((m, i) =>
@@ -228,7 +242,22 @@ export class HudScene extends Phaser.Scene {
         : s.inputSource === 'gamepad' ? 'X: charge with Zorath    A: sneak with Erynn'
           : 'J: charge with Zorath    K: sneak with Erynn';
     }
-    this.hintText.setText(hint).setVisible(!!hint);
+    this.hintText.setText(hint).setVisible(!!hint && (s.stage !== 'campfire' || s.campfireReady));
+
+    // Subtitles for whoever is speaking.
+    const sub = this.voice.subtitle;
+    const showSub = !!sub && performance.now() < sub.until;
+    this.subText.setVisible(showSub);
+    this.subName.setVisible(showSub && sub!.speaker !== 'CARD');
+    if (showSub) {
+      const card = sub!.speaker === 'CARD';
+      if (this.subText.text !== sub!.text) this.subText.setText(sub!.text);
+      this.subText.setColor(card ? '#f2c14e' : '#f4ecff').setY(card ? GAME_H / 2 + 20 : GAME_H - 44);
+      const name = sub!.speaker.charAt(0) + sub!.speaker.slice(1).toLowerCase();
+      this.subName.setText(name).setColor(SPEAKER_COLOR[sub!.speaker] ?? '#f4ecff').setY(this.subText.y - this.subText.height - 1);
+      const w = this.subText.width + 12, h = this.subText.height + (card ? 6 : 16);
+      g.fillStyle(0x05030f, 0.72).fillRect(GAME_W / 2 - w / 2, this.subText.y - h + 3, w, h);
+    }
     if (s.stage === 'gameover' || s.stage === 'victory') {
       g.fillStyle(0x05030f, 0.5).fillRect(0, 0, GAME_W, GAME_H);
     }
