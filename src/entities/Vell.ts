@@ -22,9 +22,11 @@ export class Vell extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setSize(28, 34);
+    this.setOrigin(0.5, 1);
+    body.setSize(24, 12);
+    body.setOffset(4, 36);
     body.setImmovable(true);
-    this.setDepth(11);
+    this.setDepth(y);
     this.home = new Phaser.Math.Vector2(x, y);
   }
 

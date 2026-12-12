@@ -1,8 +1,8 @@
 import type { MemberId } from './band';
 
 /** Tile indices in the generated greybox tileset. */
-export const T = { WATER: 0, MUD: 1, WALK: 2, ROOT: 3, GLASS: 4, GATE: 5, FERN: 6 } as const;
-export const SOLID_TILES = [T.WATER, T.ROOT, T.GATE];
+export const T = { WATER: 0, MUD: 1, WALK: 2, ROOT: 3, GLASS: 4, GATE: 5, FERN: 6, BANK: 7 } as const;
+export const SOLID_TILES = [T.WATER, T.ROOT, T.GATE, T.BANK];
 
 export const MAP_W = 84;
 export const MAP_H = 40;
@@ -81,6 +81,14 @@ export function buildFernmouth(): FernmouthLayout {
     { x: 66, y: 14, w: 2, h: 2 }, { x: 76, y: 14, w: 2, h: 2 }, { x: 66, y: 26, w: 2, h: 2 }, { x: 76, y: 26, w: 2, h: 2 },
   ];
   roots.forEach((r) => paint(r, T.ROOT));
+
+  // 3/4 view: water directly south of land shows the island's front face.
+  for (let y = 1; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const above = grid[y - 1][x];
+      if (grid[y][x] === T.WATER && above !== T.WATER && above !== T.BANK) grid[y][x] = T.BANK;
+    }
+  }
 
   const arenas: ArenaDef[] = [
     {

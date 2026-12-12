@@ -1,6 +1,6 @@
 # Motif of the Cadence Collective
 
-A top-down pixel art action RPG set in the Cadence Isles, where music is magic. A band of four (Zorath, Liora, Erynn and Tavian) fights the Unison Choir in real time, and every attack hits harder on the beat.
+A 3/4-view pixel art action RPG set in the Cadence Isles, where music is magic. A band of four (Zorath, Liora, Erynn and Tavian) fights the Unison Choir in real time, and every attack hits harder on the beat.
 
 This branch is the **greybox** of the first slice: the island of Fernmouth and its boss, Cantor Vell. Every sprite is a colored block made in code, and the music is a 96 BPM click track in D minor standing in for The Deluxxe's score.
 

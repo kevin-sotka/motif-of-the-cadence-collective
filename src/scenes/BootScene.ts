@@ -16,43 +16,58 @@ export class BootScene extends Phaser.Scene {
     this.makeTileset();
     const g = this.add.graphics();
 
-    // Band members: colored blocks with a lighter "instrument" stripe.
+    // Band members: standing 3/4 figures, 16 x 24 (feet at the bottom edge).
+    const HAIR: Record<string, number> = { zorath: 0x1a1420, liora: 0xf4e0a0, erynn: 0x24485a, tavian: 0x3a2a1a };
     BAND.forEach((m) => {
       g.clear();
-      g.fillStyle(0x140c22).fillRect(0, 0, 14, 14);
-      g.fillStyle(m.color).fillRect(1, 1, 12, 12);
-      g.fillStyle(0xffffff, 0.35).fillRect(2, 8, 10, 2);
-      g.fillStyle(0x140c22).fillRect(4, 3, 2, 2).fillRect(8, 3, 2, 2);
-      g.generateTexture(`member-${m.id}`, 14, 14);
+      g.fillStyle(0x140c22).fillRect(4, 1, 8, 9).fillRect(2, 9, 12, 11).fillRect(3, 19, 4, 5).fillRect(9, 19, 4, 5);
+      g.fillStyle(0xf0c8a0).fillRect(5, 3, 6, 6);
+      g.fillStyle(HAIR[m.id]).fillRect(4, 1, 8, 3);
+      g.fillStyle(0x140c22).fillRect(6, 5, 1, 2).fillRect(9, 5, 1, 2);
+      g.fillStyle(m.color).fillRect(3, 10, 10, 9);
+      g.fillStyle(0xffffff, 0.35).fillRect(3, 14, 10, 2);
+      g.fillStyle(0x2a1d3a).fillRect(4, 19, 3, 4).fillRect(9, 19, 3, 4);
+      g.generateTexture(`member-${m.id}`, 16, 24);
     });
 
-    // Enemies
+    // Enemies (standing, feet at the bottom edge)
     g.clear();
-    g.fillStyle(0x1a1820).fillRect(0, 0, 14, 14);
-    g.fillStyle(0x4a4752).fillRect(1, 1, 12, 12);
-    g.fillStyle(0xff4b3e).fillRect(3, 4, 8, 2);
-    g.generateTexture('enemy-hushguard', 14, 14);
+    g.fillStyle(0x1a1820).fillRect(2, 0, 12, 22);
+    g.fillStyle(0x4a4752).fillRect(3, 1, 10, 8).fillRect(3, 10, 10, 8);
+    g.fillStyle(0xff4b3e).fillRect(4, 4, 8, 2);
+    g.fillStyle(0x2e2c35).fillRect(4, 18, 3, 4).fillRect(9, 18, 3, 4);
+    g.generateTexture('enemy-hushguard', 16, 22);
 
     g.clear();
-    g.fillStyle(0x1a1820).fillRect(0, 0, 12, 12);
-    g.fillStyle(0x6b6775).fillRect(1, 1, 10, 10);
-    g.fillStyle(0xff4b3e).fillRect(5, 3, 2, 2);
-    g.fillStyle(0x9fe8ff).fillRect(1, 8, 10, 1);
-    g.generateTexture('enemy-archer', 12, 12);
+    g.fillStyle(0x1a1820).fillRect(2, 0, 10, 20);
+    g.fillStyle(0x6b6775).fillRect(3, 1, 8, 7).fillRect(3, 9, 8, 7);
+    g.fillStyle(0xff4b3e).fillRect(6, 3, 2, 2);
+    g.fillStyle(0x9fe8ff).fillRect(3, 12, 8, 1);
+    g.fillStyle(0x3a3842).fillRect(4, 16, 2, 4).fillRect(8, 16, 2, 4);
+    g.generateTexture('enemy-archer', 14, 20);
 
     g.clear();
     g.fillStyle(0xcfeefc, 0.5).fillCircle(5, 5, 5);
     g.fillStyle(0xffffff).fillCircle(5, 5, 2);
     g.generateTexture('enemy-wisp', 10, 10);
 
-    // Cantor Vell
+    // Cantor Vell, 32 x 48
     g.clear();
-    g.fillStyle(0x1b1030).fillRect(0, 0, 32, 40);
-    g.fillStyle(0xd9c8f0).fillRect(2, 2, 28, 36);
-    g.fillStyle(0x8a6cc0).fillRect(2, 22, 28, 16);
-    g.fillStyle(0x1b1030).fillRect(9, 9, 4, 3).fillRect(19, 9, 4, 3);
-    g.fillStyle(0xff4b3e).fillCircle(16, 17, 3);
-    g.generateTexture('boss-vell', 32, 40);
+    g.fillStyle(0x1b1030).fillRect(6, 0, 20, 18).fillRect(2, 16, 28, 32);
+    g.fillStyle(0xd9c8f0).fillRect(8, 2, 16, 14);
+    g.fillStyle(0x1b1030).fillRect(11, 7, 3, 2).fillRect(18, 7, 3, 2);
+    g.fillStyle(0xff4b3e).fillCircle(16, 12, 2);
+    g.fillStyle(0x8a6cc0).fillRect(4, 18, 24, 29);
+    g.fillStyle(0xd9c8f0).fillRect(14, 18, 4, 29);
+    g.generateTexture('boss-vell', 32, 48);
+
+    // Root block: 16 px top surface plus a 10 px front face.
+    g.clear();
+    g.fillStyle(0x2a4b33).fillRect(0, 0, 16, 16);
+    g.fillStyle(0x36613f).fillRect(2, 2, 12, 4);
+    g.fillStyle(0x1a2e20).fillRect(0, 16, 16, 10);
+    g.fillStyle(0x12211a).fillRect(3, 16, 2, 10).fillRect(10, 16, 2, 10);
+    g.generateTexture('root-block', 16, 26);
 
     // Projectiles and props
     g.clear();
@@ -72,12 +87,12 @@ export class BootScene extends Phaser.Scene {
     g.clear();
     g.fillStyle(0xcfeefc, 0.8).fillRect(0, 0, 12, 12);
     g.fillStyle(0xffffff).fillRect(3, 3, 6, 4);
-    g.generateTexture('choir-glass', 12, 12);
+    g.generateTexture('choir-glass', 12, 14);
 
     g.clear();
     g.fillStyle(0x2fa36b).fillRect(0, 0, 12, 12);
     g.fillStyle(0x6ff2d6).fillRect(3, 3, 6, 4);
-    g.generateTexture('choir-free', 12, 12);
+    g.generateTexture('choir-free', 12, 14);
 
     g.clear();
     g.fillStyle(0x7a4a1c).fillRect(0, 0, 24, 24);
@@ -96,7 +111,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private makeTileset(): void {
-    const tex = this.textures.createCanvas('tiles', TILE * 7, TILE)!;
+    const tex = this.textures.createCanvas('tiles', TILE * 8, TILE)!;
     const ctx = tex.getContext();
     const fill = (i: number, color: string) => { ctx.fillStyle = color; ctx.fillRect(i * TILE, 0, TILE, TILE); };
     const dot = (i: number, x: number, y: number, w: number, h: number, color: string) => {
@@ -116,6 +131,8 @@ export class BootScene extends Phaser.Scene {
     fill(5, '#5a5566'); for (let x = 1; x < TILE; x += 4) dot(5, x, 0, 2, TILE, '#ff4b3e');
     // 6 glowing fern
     fill(6, '#2e2a33'); dot(6, 7, 3, 2, 10, '#2fa36b'); dot(6, 4, 6, 8, 2, '#6ff2d6');
+    // 7 bank: the front face of the island edge, dropping into water
+    fill(7, '#14233f'); dot(7, 0, 0, TILE, 6, '#3b2a22'); dot(7, 0, 6, TILE, 1, '#1d1418');
     tex.refresh();
   }
 }

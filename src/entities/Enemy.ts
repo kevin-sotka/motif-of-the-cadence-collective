@@ -38,10 +38,15 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.speed = s.speed;
     scene.add.existing(this);
     scene.physics.add.existing(this);
+    // 3/4 view: x, y is where the feet touch the ground; the body is the footprint.
+    this.setOrigin(0.5, kind === 'wisp' ? 2.2 : 1);
     const body = this.body as Phaser.Physics.Arcade.Body;
-    body.setSize(s.size, s.size);
+    const footH = Math.max(4, Math.round(s.size * 0.6));
+    body.setSize(s.size, footH);
+    if (kind === 'wisp') body.setOffset((this.width - s.size) / 2, this.height * 2.2 - footH);
+    else body.setOffset((this.width - s.size) / 2, this.height - footH);
     body.setCollideWorldBounds(true);
-    this.setDepth(10);
+    this.setDepth(y);
     this.nextAction = scene.time.now + 800 + Math.random() * 800;
   }
 
