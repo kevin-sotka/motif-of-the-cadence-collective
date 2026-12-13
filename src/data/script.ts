@@ -10,14 +10,14 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "CO-02": {
   "speaker": "LIORA",
   "voiced": true,
-  "text": "Fernmouth's never quiet at dusk. The frog choirs start before the lamps do.",
-  "dur": 4.76
+  "text": "The frogs should be singing by now.",
+  "dur": 2.14
  },
  "CO-03": {
   "speaker": "ERYNN",
   "voiced": true,
-  "text": "They're not quiet. They're glass. Look at the lily pads.",
-  "dur": 3.77
+  "text": "They're glass. Look at the lily pads.",
+  "dur": 2.91
  },
  "CO-04": {
   "speaker": "ZORATH",
@@ -40,14 +40,14 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "CO-07": {
   "speaker": "TAVIAN",
   "voiced": false,
-  "text": "Feel the floor? That's Fernmouth's heartbeat. Ninety-six. Step with it.",
-  "dur": 5.07
+  "text": "Feel that in the floor? Ninety-six. Step with it.",
+  "dur": 3.5
  },
  "CO-08": {
   "speaker": "LIORA",
   "voiced": false,
-  "text": "When the ring lands, that's the beat. Anything you play right on it hits harder.",
-  "dur": 5.71
+  "text": "When the ring lands, that's the beat. Hit on it and you hit harder.",
+  "dur": 4.79
  },
  "CO-09": {
   "speaker": "ZORATH",
@@ -58,14 +58,14 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "VL-01": {
   "speaker": "PIP",
   "voiced": false,
-  "text": "Don't stop moving! If you stop whistling, it gets you.",
-  "dur": 3.86
+  "text": "Keep whistling! If you stop, it gets you.",
+  "dur": 2.93
  },
  "VL-02": {
   "speaker": "LIORA",
   "voiced": false,
-  "text": "Hey. We're the Cadence Collective. We're here to help. What's your name?",
-  "dur": 5.14
+  "text": "Hey. We're the Cadence Collective. What's your name?",
+  "dur": 3.71
  },
  "VL-03": {
   "speaker": "PIP",
@@ -112,8 +112,8 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "VL-12": {
   "speaker": "ODALIE",
   "voiced": false,
-  "text": "The Choir sent a cantor. Vell. She's at the Rootbell now, retuning it. When she's done, Fernmouth will hold one note forever. So will I.",
-  "dur": 9.71
+  "text": "The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too.",
+  "dur": 10
  },
  "VL-13": {
   "speaker": "LIORA",
@@ -130,8 +130,8 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "VL-15": {
   "speaker": "ODALIE",
   "voiced": false,
-  "text": "The gate to the Rootbell answers to the frog choirs. The Hushguard glassed all three hollows. Wake the frogs and the gate will open for you.",
-  "dur": 10
+  "text": "The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in.",
+  "dur": 8.29
  },
  "VL-16": {
   "speaker": "TAVIAN",
@@ -148,8 +148,8 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "VL-18": {
   "speaker": "ODALIE",
   "voiced": false,
-  "text": "Still here. Still half a woman, half a window. Go on.",
-  "dur": 3.79
+  "text": "Still here. Where would I go?",
+  "dur": 2.07
  },
  "VL-20": {
   "speaker": "ERYNN",
@@ -166,20 +166,20 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "VL-22": {
   "speaker": "TAVIAN",
   "voiced": false,
-  "text": "They block from the front. Get around them, or let me knock them off their feet.",
-  "dur": 5.71
+  "text": "They block from the front. Go around, or let me knock them down.",
+  "dur": 4.57
  },
  "VL-23": {
   "speaker": "LIORA",
   "voiced": false,
-  "text": "Swap to whoever the moment needs. Swap right on the beat and the one leaving leaves you a gift.",
-  "dur": 6.79
+  "text": "Swap any time. Swap on the beat and you get a parting gift.",
+  "dur": 4.21
  },
  "VL-24": {
   "speaker": "ERYNN",
   "voiced": false,
-  "text": "They hear one note in those helms. Just one. It's supposed to be peaceful.",
-  "dur": 5.29
+  "text": "Those helms play one note into their heads, all day. They call it peace.",
+  "dur": 5.14
  },
  "VL-25": {
   "speaker": "ZORATH",
@@ -208,8 +208,8 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "FM-10": {
   "speaker": "LIORA",
   "voiced": true,
-  "text": "Oh, listen to them. That's the key the island remembers.",
-  "dur": 4.13
+  "text": "Oh, listen to them. That's Fernmouth.",
+  "dur": 3.26
  },
  "FM-11": {
   "speaker": "LIORA",
@@ -220,8 +220,8 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "FM-20": {
   "speaker": "ERYNN",
   "voiced": true,
-  "text": "Fine. That's a nice chord. I'll admit it.",
-  "dur": 3.48
+  "text": "Fine. That's a nice chord.",
+  "dur": 2.64
  },
  "FM-21": {
   "speaker": "ERYNN",
@@ -244,8 +244,8 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "FM-40": {
   "speaker": "LIORA",
   "voiced": true,
-  "text": "All three choirs are singing. Back to the village fire. We plan before we play.",
-  "dur": 5.41
+  "text": "That's all three. Back to the fire. We need a plan.",
+  "dur": 4.08
  },
  "CF-01": {
   "speaker": "LIORA",
@@ -274,50 +274,56 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "CF-05": {
   "speaker": "ZORATH",
   "voiced": true,
-  "text": "... Yeah. Well. Last time an island went quiet, it was mine. And I was too slow. So excuse me for being loud.",
-  "dur": 8.64
+  "text": "...Yeah. Last time an island went quiet, it was mine. I was too slow. So I'm loud now.",
+  "dur": 7.55
  },
  "CF-06": {
   "speaker": "LIORA",
   "voiced": true,
-  "text": "Nobody's excusing you. We're listening.",
-  "dur": 2.74
+  "text": "Be loud. We're right here.",
+  "dur": 2.36
  },
  "CF-07": {
-  "speaker": "ERYNN",
-  "voiced": true,
-  "text": "I know her. Vell. She taught first-year voice at the Choir conservatory. She had the most beautiful voice I've ever heard. Then she filed it down to one note, on purpose. She called it \"finally being kind.\"",
-  "dur": 13.3
- },
- "CF-08": {
-  "speaker": "TAVIAN",
-  "voiced": true,
-  "text": "So she believes it.",
-  "dur": 1.92
- },
- "CF-09": {
-  "speaker": "ERYNN",
-  "voiced": true,
-  "text": "They all believe it. That's what makes them dangerous.",
-  "dur": 3.16
- },
- "CF-10": {
   "speaker": "ZORATH",
   "voiced": true,
-  "text": "So we don't sneak around a true believer. We hit the bell from the front, louder than her, and we don't stop till it rings.",
-  "dur": 7.03
+  "text": "Who even wants this? A whole island stuck on one note?",
+  "dur": 4.33
  },
- "CF-11": {
+ "CF-08": {
   "speaker": "ERYNN",
   "voiced": true,
-  "text": "Or we come in through the roots where she can't see us, crack her shield before she calls the guards, and live.",
-  "dur": 5.92
+  "text": "Vell does. She was my voice teacher at the Choir. Best voice I ever heard. Then she filed it down to one note.",
+  "dur": 7.48
+ },
+ "CF-09": {
+  "speaker": "TAVIAN",
+  "voiced": true,
+  "text": "Why?",
+  "dur": 1.04
+ },
+ "CF-10": {
+  "speaker": "ERYNN",
+  "voiced": true,
+  "text": "She thinks if everyone sings the same note, nobody fights. She calls it kindness.",
+  "dur": 5.61
+ },
+ "CF-11": {
+  "speaker": "ZORATH",
+  "voiced": true,
+  "text": "Great. Then we hit that bell from the front, louder than her, and we don't stop till it rings.",
+  "dur": 6.09
  },
  "CF-12": {
+  "speaker": "ERYNN",
+  "voiced": true,
+  "text": "Or we sneak in through the roots, crack her shield before the guards show up, and live.",
+  "dur": 4.73
+ },
+ "CF-13": {
   "speaker": "LIORA",
   "voiced": true,
-  "text": "Two good plans. One band. Who do we follow?",
-  "dur": 3.24
+  "text": "Two plans. Who do we follow?",
+  "dur": 2.05
  },
  "CF-20": {
   "speaker": "ZORATH",
@@ -376,20 +382,20 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "RB-02": {
   "speaker": "VELL",
   "voiced": true,
-  "text": "It. Is. Exact. That is why it hurts you.",
-  "dur": 5.19
+  "text": "It. Is. Exact.",
+  "dur": 3.04
  },
  "RB-03": {
   "speaker": "LIORA",
   "voiced": true,
-  "text": "Fernmouth chose its own key. Let it go.",
-  "dur": 2.8
+  "text": "Fernmouth picks its own key. Leave it alone.",
+  "dur": 3.25
  },
  "RB-04": {
   "speaker": "VELL",
   "voiced": true,
-  "text": "Every key. Is. A border. I am. Taking. The borders. Down.",
-  "dur": 7
+  "text": "One. Note. No one. Fights.",
+  "dur": 5.12
  },
  "RB-05": {
   "speaker": "TAVIAN",
@@ -406,8 +412,8 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "RB-11": {
   "speaker": "ERYNN",
   "voiced": true,
-  "text": "You taught me to breathe, Cantor. Then you taught me to stop. I liked the first lesson better.",
-  "dur": 5.84
+  "text": "Still breathing, Cantor. No thanks to you.",
+  "dur": 3.1
  },
  "RB-12": {
   "speaker": "VELL",
@@ -466,8 +472,8 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "RB-31": {
   "speaker": "ERYNN",
   "voiced": true,
-  "text": "Her shield's tuned to her. Only hits right on the beat will crack it.",
-  "dur": 3.41
+  "text": "Only hits on the beat will crack that shield.",
+  "dur": 2.1
  },
  "RB-32": {
   "speaker": "ZORATH",
@@ -508,8 +514,8 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "RB-41": {
   "speaker": "ERYNN",
   "voiced": true,
-  "text": "That's her real voice. It's still in there.",
-  "dur": 3.08
+  "text": "That's her real voice.",
+  "dur": 1.95
  },
  "RB-42": {
   "speaker": "TAVIAN",
@@ -556,8 +562,8 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "RB-52": {
   "speaker": "VELL",
   "voiced": true,
-  "text": "Maevor will. Just send another. And another. Until there's no one left. To sing back.",
-  "dur": 5.45
+  "text": "Maevor will. Just send. Another.",
+  "dur": 3.07
  },
  "RB-53": {
   "speaker": "ZORATH",
@@ -592,14 +598,14 @@ export const SCRIPT: Record<string, ScriptLine> = {
  "AF-05": {
   "speaker": "TAVIAN",
   "voiced": true,
-  "text": "One island. On the one again.",
-  "dur": 2.43
+  "text": "That's one island.",
+  "dur": 1.84
  },
  "AF-10": {
   "speaker": "ERYNN",
   "voiced": true,
-  "text": "That's Harmonia. That's the capital.",
-  "dur": 2.7
+  "text": "That's Harmonia. The capital.",
+  "dur": 2.23
  },
  "AF-11": {
   "speaker": "ZORATH",

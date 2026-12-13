@@ -1,15 +1,15 @@
 id,scene,speaker,kind,voiced,kevin,voiceText,screenText
 CO-01,Scene 1: Cold open,TAVIAN,VO,yes,,[quietly] Listen. ... No frogs.,Listen. ... No frogs.
-CO-02,Scene 1: Cold open,LIORA,VO,yes,,Fernmouth's never quiet at dusk. The frog choirs start before the lamps do.,Fernmouth's never quiet at dusk. The frog choirs start before the lamps do.
-CO-03,Scene 1: Cold open,ERYNN,VO,yes,,[flat] They're not quiet. They're glass. Look at the lily pads.,They're not quiet. They're glass. Look at the lily pads.
+CO-02,Scene 1: Cold open,LIORA,VO,yes,,The frogs should be singing by now.,The frogs should be singing by now.
+CO-03,Scene 1: Cold open,ERYNN,VO,yes,,[flat] They're glass. Look at the lily pads.,They're glass. Look at the lily pads.
 CO-04,Scene 1: Cold open,ZORATH,VO,yes,yes,"[shouts, cocky] Silence? Not on my watch, Beezus. Crank it to 11!","Silence? Not on my watch, Beezus. Crank it to 11!"
 CO-05,Scene 1: Cold open,LIORA,VO,yes,yes,"[warm, steady] Easy. Feel that? The island still has a pulse, just barely. Breathe with the beat. We play this one together.","Easy. Feel that? The island still has a pulse, just barely. Breathe with the beat. We play this one together."
 CO-06,Scene 1: Cold open,TAVIAN,VO,yes,yes,"[slow, counting] One. Two. Believe in yourself. Now we move.",One. Two. Believe in yourself. Now we move.
-CO-07,Scene 1: Cold open,TAVIAN,TEXT,no,,Feel the floor? That's Fernmouth's heartbeat. Ninety-six. Step with it.,Feel the floor? That's Fernmouth's heartbeat. Ninety-six. Step with it.
-CO-08,Scene 1: Cold open,LIORA,TEXT,no,,"When the ring lands, that's the beat. Anything you play right on it hits harder.","When the ring lands, that's the beat. Anything you play right on it hits harder."
+CO-07,Scene 1: Cold open,TAVIAN,TEXT,no,,Feel that in the floor? Ninety-six. Step with it.,Feel that in the floor? Ninety-six. Step with it.
+CO-08,Scene 1: Cold open,LIORA,TEXT,no,,"When the ring lands, that's the beat. Hit on it and you hit harder.","When the ring lands, that's the beat. Hit on it and you hit harder."
 CO-09,Scene 1: Cold open,ZORATH,BARK,yes,,"[uneasy, covering it] Okay. This much quiet is rude.",Okay. This much quiet is rude.
-VL-01,"Pip, the whistling kid",PIP,TEXT,no,,"[whistles] Don't stop moving! If you stop whistling, it gets you. [whistles]","Don't stop moving! If you stop whistling, it gets you."
-VL-02,"Pip, the whistling kid",LIORA,TEXT,no,,Hey. We're the Cadence Collective. We're here to help. What's your name?,Hey. We're the Cadence Collective. We're here to help. What's your name?
+VL-01,"Pip, the whistling kid",PIP,TEXT,no,,"[whistles] Keep whistling! If you stop, it gets you. [whistles]","Keep whistling! If you stop, it gets you."
+VL-02,"Pip, the whistling kid",LIORA,TEXT,no,,Hey. We're the Cadence Collective. What's your name?,Hey. We're the Cadence Collective. What's your name?
 VL-03,"Pip, the whistling kid",PIP,TEXT,no,,Pip. [whistles] The singing lady came at sundown. She sang one note and everything got... still.,Pip. The singing lady came at sundown. She sang one note and everything got... still.
 VL-04,"Pip, the whistling kid",ERYNN,TEXT,no,,"One note. Long, even, no vibrato?","One note. Long, even, no vibrato?"
 VL-05,"Pip, the whistling kid",PIP,TEXT,no,,How'd you know?,How'd you know?
@@ -17,41 +17,42 @@ VL-06,"Pip, the whistling kid",ERYNN,TEXT,no,,[quietly] Lucky guess.,Lucky guess
 VL-07,"Pip, the whistling kid",PIP,TEXT,no,,"Gran's up by the well. She's stuck halfway. [whistles] Talk to her, she knows about the bell.","Gran's up by the well. She's stuck halfway. Talk to her, she knows about the bell."
 VL-10,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,Musicians. [chuckles] You're either very brave or very lost.,Musicians. You're either very brave or very lost.
 VL-11,"Odalie, the Rootbell keeper",ZORATH,TEXT,no,,Little of both. What happened here?,Little of both. What happened here?
-VL-12,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,"The Choir sent a cantor. Vell. She's at the Rootbell now, retuning it. When she's done, Fernmouth will hold one note forever. So will I.","The Choir sent a cantor. Vell. She's at the Rootbell now, retuning it. When she's done, Fernmouth will hold one note forever. So will I."
+VL-12,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,"The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too.","The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too."
 VL-13,"Odalie, the Rootbell keeper",LIORA,TEXT,no,,How long do we have?,How long do we have?
 VL-14,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,"Till moonrise, if the bell fights her. It's an old bell. Stubborn. Like me.","Till moonrise, if the bell fights her. It's an old bell. Stubborn. Like me."
-VL-15,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,The gate to the Rootbell answers to the frog choirs. The Hushguard glassed all three hollows. Wake the frogs and the gate will open for you.,The gate to the Rootbell answers to the frog choirs. The Hushguard glassed all three hollows. Wake the frogs and the gate will open for you.
+VL-15,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,"The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in.","The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in."
 VL-16,"Odalie, the Rootbell keeper",TAVIAN,TEXT,no,,Three choirs. Three hollows. Then the bell.,Three choirs. Three hollows. Then the bell.
 VL-17,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,Bells are patient. I'm learning.,Bells are patient. I'm learning.
-VL-18,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,"Still here. Still half a woman, half a window. Go on.","Still here. Still half a woman, half a window. Go on."
+VL-18,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,Still here. Where would I go?,Still here. Where would I go?
 VL-20,First Hushguard patrol (combat tutorial),ERYNN,VO,yes,yes,[dry] Lovely. More armor that can't hear itself blast.,Lovely. More armor that can't hear itself blast.
 VL-21,First Hushguard patrol (combat tutorial),ZORATH,VO,yes,,[grinning] Then let's play louder.,Then let's play louder.
-VL-22,First Hushguard patrol (combat tutorial),TAVIAN,TEXT,no,,"They block from the front. Get around them, or let me knock them off their feet.","They block from the front. Get around them, or let me knock them off their feet."
-VL-23,First Hushguard patrol (combat tutorial),LIORA,TEXT,no,,Swap to whoever the moment needs. Swap right on the beat and the one leaving leaves you a gift.,Swap to whoever the moment needs. Swap right on the beat and the one leaving leaves you a gift.
-VL-24,First Hushguard patrol (combat tutorial),ERYNN,TEXT,no,,They hear one note in those helms. Just one. It's supposed to be peaceful.,They hear one note in those helms. Just one. It's supposed to be peaceful.
+VL-22,First Hushguard patrol (combat tutorial),TAVIAN,TEXT,no,,"They block from the front. Go around, or let me knock them down.","They block from the front. Go around, or let me knock them down."
+VL-23,First Hushguard patrol (combat tutorial),LIORA,TEXT,no,,Swap any time. Swap on the beat and you get a parting gift.,Swap any time. Swap on the beat and you get a parting gift.
+VL-24,First Hushguard patrol (combat tutorial),ERYNN,TEXT,no,,"Those helms play one note into their heads, all day. They call it peace.","Those helms play one note into their heads, all day. They call it peace."
 VL-25,First Hushguard patrol (combat tutorial),ZORATH,TEXT,no,,Sounds like a jail with good acoustics.,Sounds like a jail with good acoustics.
 FM-01,Entering a hollow (one line per hollow),LIORA,BARK,yes,,North Fern Hollow. The frogs are right there. Clear the guards first.,North Fern Hollow. The frogs are right there. Clear the guards first.
 FM-02,Entering a hollow (one line per hollow),ERYNN,BARK,yes,,South Hollow. Archers. Let me handle the arrows.,South Hollow. Archers. Let me handle the arrows.
 FM-03,Entering a hollow (one line per hollow),TAVIAN,BARK,yes,,Rootward Hollow. Lots of them. ... Good. More to knock down.,Rootward Hollow. Lots of them. ... Good. More to knock down.
-FM-10,A choir wakes,LIORA,VO,yes,,"[moved, soft laugh] Oh, listen to them. That's the key the island remembers.","Oh, listen to them. That's the key the island remembers."
+FM-10,A choir wakes,LIORA,VO,yes,,"[moved, soft laugh] Oh, listen to them. That's Fernmouth.","Oh, listen to them. That's Fernmouth."
 FM-11,A choir wakes,LIORA,TEXT,no,,Liora learned Tempo Hymn. Play it and the whole band keeps time with you.,Liora learned Tempo Hymn. Play it and the whole band keeps time with you.
-FM-20,A choir wakes,ERYNN,VO,yes,,[trying not to sound pleased] Fine. That's a nice chord. I'll admit it.,Fine. That's a nice chord. I'll admit it.
+FM-20,A choir wakes,ERYNN,VO,yes,,[trying not to sound pleased] Fine. That's a nice chord.,Fine. That's a nice chord.
 FM-21,A choir wakes,ERYNN,TEXT,no,,Erynn learned Hanging Chord. It stays in the air and catches whatever flies through it.,Erynn learned Hanging Chord. It stays in the air and catches whatever flies through it.
 FM-30,A choir wakes,TAVIAN,VO,yes,,"[deep, happy] There it is. Everybody's on the one again.",There it is. Everybody's on the one again.
 FM-31,A choir wakes,TAVIAN,TEXT,no,,"Tavian learned Buoy Roll. Big drum, rolling. Stay out of its way.","Tavian learned Buoy Roll. Big drum, rolling. Stay out of its way."
-FM-40,A choir wakes,LIORA,VO,yes,,All three choirs are singing. Back to the village fire. We plan before we play.,All three choirs are singing. Back to the village fire. We plan before we play.
+FM-40,A choir wakes,LIORA,VO,yes,,That's all three. Back to the fire. We need a plan.,That's all three. Back to the fire. We need a plan.
 CF-01,Scene 4: Campfire,LIORA,VO,yes,,"[warm] Eat something. All of you. Zorath, that means you.","Eat something. All of you. Zorath, that means you."
 CF-02,Scene 4: Campfire,ZORATH,VO,yes,,[mouth full] I'm eating. I'm eating loudly. That's a protest.,I'm eating. I'm eating loudly. That's a protest.
 CF-03,Scene 4: Campfire,TAVIAN,VO,yes,,[low chuckle] He's been loud since the boat.,He's been loud since the boat.
 CF-04,Scene 4: Campfire,ERYNN,VO,yes,,"[quiet, not unkind] He's been loud since Brightwater.",He's been loud since Brightwater.
-CF-05,Scene 4: Campfire,ZORATH,VO,yes,,"[beat, then quieter] ... Yeah. Well. Last time an island went quiet, it was mine. And I was too slow. So excuse me for being loud.","... Yeah. Well. Last time an island went quiet, it was mine. And I was too slow. So excuse me for being loud."
-CF-06,Scene 4: Campfire,LIORA,VO,yes,,[gently] Nobody's excusing you. We're listening.,Nobody's excusing you. We're listening.
-CF-07,Scene 4: Campfire,ERYNN,VO,yes,,"[after a pause] I know her. Vell. She taught first-year voice at the Choir conservatory. She had the most beautiful voice I've ever heard. Then she filed it down to one note, on purpose. She called it ""finally being kind.""","I know her. Vell. She taught first-year voice at the Choir conservatory. She had the most beautiful voice I've ever heard. Then she filed it down to one note, on purpose. She called it ""finally being kind."""
-CF-08,Scene 4: Campfire,TAVIAN,VO,yes,,[slow] So she believes it.,So she believes it.
-CF-09,Scene 4: Campfire,ERYNN,VO,yes,,They all believe it. That's what makes them dangerous.,They all believe it. That's what makes them dangerous.
-CF-10,Scene 4: Campfire,ZORATH,VO,yes,,"[fired up] So we don't sneak around a true believer. We hit the bell from the front, louder than her, and we don't stop till it rings.","So we don't sneak around a true believer. We hit the bell from the front, louder than her, and we don't stop till it rings."
-CF-11,Scene 4: Campfire,ERYNN,VO,yes,,"[dry] Or we come in through the roots where she can't see us, crack her shield before she calls the guards, and live.","Or we come in through the roots where she can't see us, crack her shield before she calls the guards, and live."
-CF-12,Scene 4: Campfire,LIORA,VO,yes,,[to the player] Two good plans. One band. Who do we follow?,Two good plans. One band. Who do we follow?
+CF-05,Scene 4: Campfire,ZORATH,VO,yes,,"[beat, then quieter] ...Yeah. Last time an island went quiet, it was mine. I was too slow. So I'm loud now.","...Yeah. Last time an island went quiet, it was mine. I was too slow. So I'm loud now."
+CF-06,Scene 4: Campfire,LIORA,VO,yes,,[gently] Be loud. We're right here.,Be loud. We're right here.
+CF-07,Scene 4: Campfire,ZORATH,VO,yes,,[bitter] Who even wants this? A whole island stuck on one note?,Who even wants this? A whole island stuck on one note?
+CF-08,Scene 4: Campfire,ERYNN,VO,yes,,[after a pause] Vell does. She was my voice teacher at the Choir. Best voice I ever heard. Then she filed it down to one note.,Vell does. She was my voice teacher at the Choir. Best voice I ever heard. Then she filed it down to one note.
+CF-09,Scene 4: Campfire,TAVIAN,VO,yes,,[slow] Why?,Why?
+CF-10,Scene 4: Campfire,ERYNN,VO,yes,,"She thinks if everyone sings the same note, nobody fights. She calls it kindness.","She thinks if everyone sings the same note, nobody fights. She calls it kindness."
+CF-11,Scene 4: Campfire,ZORATH,VO,yes,,"[fired up] Great. Then we hit that bell from the front, louder than her, and we don't stop till it rings.","Great. Then we hit that bell from the front, louder than her, and we don't stop till it rings."
+CF-12,Scene 4: Campfire,ERYNN,VO,yes,,"[dry] Or we sneak in through the roots, crack her shield before the guards show up, and live.","Or we sneak in through the roots, crack her shield before the guards show up, and live."
+CF-13,Scene 4: Campfire,LIORA,VO,yes,,[to the player] Two plans. Who do we follow?,Two plans. Who do we follow?
 CF-20,Choice A: Back Zorath,ZORATH,VO,yes,,[shouts] Yes! Front door! Loudest entrance in Isles history!,Yes! Front door! Loudest entrance in Isles history!
 CF-21,Choice A: Back Zorath,ERYNN,VO,yes,,[sighs] I'll write the eulogy. It'll be short. Like his attention span.,I'll write the eulogy. It'll be short. Like his attention span.
 CF-22,Choice A: Back Zorath,TAVIAN,VO,yes,,[easy] One. Two. We go anyway. Together.,One. Two. We go anyway. Together.
@@ -61,12 +62,12 @@ CF-31,Choice B: Back Erynn,ZORATH,VO,yes,,"[grumbling, then grinning] Fine. Quie
 CF-32,Choice B: Back Erynn,TAVIAN,VO,yes,,[warm] Everybody gets a part. That's a band.,Everybody gets a part. That's a band.
 CF-33,Choice B: Back Erynn,LIORA,VO,yes,,Then rest up. We go at the first star.,Then rest up. We go at the first star.
 RB-01,Intro A (after backing Zorath),ZORATH,VO,yes,,[shouts] Hey! Cantor! Your one note's flat!,Hey! Cantor! Your one note's flat!
-RB-02,Intro A (after backing Zorath),VELL,VO,yes,,"[sung, one held pitch, perfectly even] It. Is. Exact. That is why it hurts you.",It. Is. Exact. That is why it hurts you.
-RB-03,Intro A (after backing Zorath),LIORA,VO,yes,,Fernmouth chose its own key. Let it go.,Fernmouth chose its own key. Let it go.
-RB-04,Intro A (after backing Zorath),VELL,VO,yes,,"[sung, one held pitch] Every key. Is. A border. I am. Taking. The borders. Down.",Every key. Is. A border. I am. Taking. The borders. Down.
+RB-02,Intro A (after backing Zorath),VELL,VO,yes,,"[sung, one held pitch, perfectly even] It. Is. Exact.",It. Is. Exact.
+RB-03,Intro A (after backing Zorath),LIORA,VO,yes,,Fernmouth picks its own key. Leave it alone.,Fernmouth picks its own key. Leave it alone.
+RB-04,Intro A (after backing Zorath),VELL,VO,yes,,"[sung, one held pitch] One. Note. No one. Fights.",One. Note. No one. Fights.
 RB-05,Intro A (after backing Zorath),TAVIAN,VO,yes,,"[calm, counting in] One. Two. Here she comes.",One. Two. Here she comes.
 RB-10,Intro B (after backing Erynn),VELL,VO,yes,,"[sung, one held pitch] Erynn. Your breathing. Was always. Uneven.",Erynn. Your breathing. Was always. Uneven.
-RB-11,Intro B (after backing Erynn),ERYNN,VO,yes,,"[cold, steady] You taught me to breathe, Cantor. Then you taught me to stop. I liked the first lesson better.","You taught me to breathe, Cantor. Then you taught me to stop. I liked the first lesson better."
+RB-11,Intro B (after backing Erynn),ERYNN,VO,yes,,"[cold, steady] Still breathing, Cantor. No thanks to you.","Still breathing, Cantor. No thanks to you."
 RB-12,Intro B (after backing Erynn),VELL,VO,yes,,"[sung, one held pitch] Come back. To pitch. It. Does not. Hurt. After.",Come back. To pitch. It. Does not. Hurt. After.
 RB-13,Intro B (after backing Erynn),ERYNN,VO,yes,,[quiet] That's what scares me.,That's what scares me.
 RB-14,Intro B (after backing Erynn),LIORA,VO,yes,,"Together, on the beat. Now.","Together, on the beat. Now."
@@ -76,14 +77,14 @@ RB-22,Phase 1: The endless note,VELL,BARK,yes,,"[sung, one held pitch] Rest. Now
 RB-23,Phase 1: The endless note,LIORA,BARK,yes,,The floor's turning! Stay off the glass!,The floor's turning! Stay off the glass!
 RB-24,Phase 1: The endless note,TAVIAN,BARK,yes,,"Where she sings, it freezes. Keep moving.","Where she sings, it freezes. Keep moving."
 RB-30,Phase 2: The tone shield,VELL,VO,yes,,"[sung, one held pitch, louder] Guard. The. Note.",Guard. The. Note.
-RB-31,Phase 2: The tone shield,ERYNN,VO,yes,,[quick] Her shield's tuned to her. Only hits right on the beat will crack it.,Her shield's tuned to her. Only hits right on the beat will crack it.
+RB-31,Phase 2: The tone shield,ERYNN,VO,yes,,[quick] Only hits on the beat will crack that shield.,Only hits on the beat will crack that shield.
 RB-32,Phase 2: The tone shield,ZORATH,BARK,yes,,On the beat? I AM the beat!,On the beat? I AM the beat!
 RB-33,Phase 2: The tone shield,TAVIAN,BARK,yes,,Count with me. One. Two. Hit.,Count with me. One. Two. Hit.
 RB-34,Phase 2: The tone shield,ERYNN,BARK,yes,,"It's cracking. Again, on the one!","It's cracking. Again, on the one!"
 RB-35,Phase 2: The tone shield,VELL,BARK,yes,,"[sung, one held pitch, strained] Do. Not. Break. It.",Do. Not. Break. It.
 RB-36,Phase 2: The tone shield,LIORA,VO,yes,,Shield's down! Everything you've got!,Shield's down! Everything you've got!
 RB-40,Phase 3: The crack,VELL,VO,yes,,"[sung, the pitch cracks upward into a real voice for one word] Hold. Still. Be... [voice breaks] ...beautiful. No. Even. EVEN.",Hold. Still. Be... ...beautiful. No. Even. EVEN.
-RB-41,Phase 3: The crack,ERYNN,VO,yes,,[stunned] That's her real voice. It's still in there.,That's her real voice. It's still in there.
+RB-41,Phase 3: The crack,ERYNN,VO,yes,,[stunned] That's her real voice.,That's her real voice.
 RB-42,Phase 3: The crack,TAVIAN,BARK,yes,,"The tempo's slipping. Watch the ring, not the song.","The tempo's slipping. Watch the ring, not the song."
 RB-43,Phase 3: The crack,LIORA,BARK,yes,,It's rushing. Stay with me.,It's rushing. Stay with me.
 RB-44,Phase 3: The crack,LIORA,BARK,yes,,"It's dragging. Breathe, wait for it.","It's dragging. Breathe, wait for it."
@@ -91,14 +92,14 @@ RB-45,Phase 3: The crack,VELL,BARK,yes,,"[sung, wavering, pitch drifting] One. N
 RB-46,Phase 3: The crack,ZORATH,BARK,yes,,"Hear that, Cantor? That's called a melody!","Hear that, Cantor? That's called a melody!"
 RB-50,Vell falls,VELL,VO,yes,,"[no longer singing; a real, cracked, rich voice, tired] I'd forgotten. How loud I was.",I'd forgotten. How loud I was.
 RB-51,Vell falls,ERYNN,VO,yes,,[softly] You were the best of us.,You were the best of us.
-RB-52,Vell falls,VELL,VO,yes,,[quiet] Maevor will. Just send another. And another. Until there's no one left. To sing back.,Maevor will. Just send another. And another. Until there's no one left. To sing back.
+RB-52,Vell falls,VELL,VO,yes,,[quiet] Maevor will. Just send. Another.,Maevor will. Just send. Another.
 RB-53,Vell falls,ZORATH,VO,yes,,"[firm, no joke in it] Then we'll be louder than all of them.",Then we'll be louder than all of them.
 AF-01,Scene 6: Aftermath,ODALIE,VO,yes,,"[laughs, steps forward] Oh. My knees. I'd forgotten I had knees.",Oh. My knees. I'd forgotten I had knees.
 AF-02,Scene 6: Aftermath,PIP,VO,yes,,[breathless] You did it! The bell! I can stop whistling! [whistles anyway],You did it! The bell! I can stop whistling!
 AF-03,Scene 6: Aftermath,ODALIE,VO,yes,,"Fernmouth owes you a song. We'll write you one. Badly, at first.","Fernmouth owes you a song. We'll write you one. Badly, at first."
 AF-04,Scene 6: Aftermath,LIORA,VO,yes,,[warm] That's how all the good ones start.,That's how all the good ones start.
-AF-05,Scene 6: Aftermath,TAVIAN,VO,yes,,[content] One island. On the one again.,One island. On the one again.
-AF-10,Scene 6: Aftermath,ERYNN,VO,yes,,[very quiet] That's Harmonia. That's the capital.,That's Harmonia. That's the capital.
+AF-05,Scene 6: Aftermath,TAVIAN,VO,yes,,[content] That's one island.,That's one island.
+AF-10,Scene 6: Aftermath,ERYNN,VO,yes,,[very quiet] That's Harmonia. The capital.,That's Harmonia. The capital.
 AF-11,Scene 6: Aftermath,ZORATH,VO,yes,,"[quiet, then the grin comes back] Then that's our next gig.",Then that's our next gig.
 AF-20,Scene 6: Aftermath,CARD,TEXT,no,,"Somewhere across the Cadence Isles, a baton rises.","Somewhere across the Cadence Isles, a baton rises."
 AF-21,Scene 6: Aftermath,CARD,TEXT,no,,End of the Fernmouth slice. Thanks for listening.,End of the Fernmouth slice. Thanks for listening.

@@ -1,6 +1,6 @@
 # Voice
 
-Every voiced line in `docs/script/fernmouth.md` (185 of them: VO and BARK) is in the game, one file per line at `public/assets/vo/<LINE-ID>.mp3`. TEXT lines show as subtitles with no audio.
+Every voiced line in `docs/script/fernmouth.md` (186 of them: VO and BARK) is in the game, one file per line at `public/assets/vo/<LINE-ID>.mp3`. TEXT lines show as subtitles with no audio.
 
 ## The cast
 
@@ -18,6 +18,8 @@ Made with ElevenLabs (`eleven_v4`, audio tags inline) from Kevin's account, on t
 | Hushguard, Hush Archer | The Curator | Calm monotone, then a helm filter (below) |
 
 Lines were generated a speaker at a time in batches (`art/vo/batches.json`, 17 batches), then cut into single lines by aligning each take to the script words with faster-whisper (`art/vo/align.json`). Every cut file was transcribed back and compared to the script; all matched except two one-word clips whisper misheard ("Hup!", "Rest a bar."), which play correctly. Files are mono 64 kbps MP3, loudness-normalized to -16 LUFS, 4 MB in all. Hushguard and archer lines go through a helm filter: high-pass 180 Hz, low-pass 2.6 kHz and a short metallic echo.
+
+23 lines were rewritten and re-voiced on 2026-12-13 (cold open, choir wakes, the campfire talk about Vell, boss intros and ending). Those were generated one line per call on the same voices, then trimmed and two-pass loudness-normalized to -16 LUFS with ffmpeg; ElevenLabs' own word timings confirmed each take matched the script.
 
 The raw takes and download links stay out of git (`.gitignore`). Measured line lengths are in `art/vo/durations.json`.
 
@@ -38,7 +40,7 @@ The raw takes and download links stay out of git (`.gitignore`). Measured line l
 | FM-01, 02, 03 | Entering North, South, Rootward Hollow |
 | FM-10/11, 20/21, 30/31 | That hollow's choir wakes |
 | FM-40 | All three choirs free |
-| CF-01 to CF-12 | Reaching the campfire; the choice opens when Liora asks |
+| CF-01 to CF-13 | Reaching the campfire; the choice opens when Liora asks |
 | CF-20 to 23 / CF-30 to 33 | Backing Zorath / backing Erynn |
 | RB-01 to 05 / RB-10 to 14 | Boss start, by the campfire choice |
 | RB-20 to 24 | Phase 1, every 6 to 10 seconds |
