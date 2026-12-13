@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BEAT_WINDOW, FERNMOUTH_BPM, GAME_H, GAME_W, PALETTE, TILE } from '../config';
 import { BeatClock, getClock } from '../audio/BeatClock';
+import type { Mix, TrackId } from '../audio/Music';
 import { getVoice, type Voice } from '../audio/Voice';
 import type { SfxKey } from '../audio/sfxList';
 import { Controls, rumble, type FrameInput, type InputSource } from '../input/Controls';
@@ -131,6 +132,11 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   private spiralTurn = 0;
   /** Phase 3: the tempo change announced for the next bar line. */
   tempoWarn: number | null = null;
+  /** The opening dialogue on the dock is still running (Glass Silence plays under it). */
+  private coldOpen = false;
+  /** Last music cue sent, so the mix only changes when the game state does. */
+  private musicKey = '';
+  private grooveKey = '';
 
   constructor() {
     super('Fernmouth');
@@ -139,6 +145,13 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   create(): void {
     this.clock = getClock(FERNMOUTH_BPM);
     this.clock.setBpm(FERNMOUTH_BPM);
+    const music = this.clock.music;
+    (['glass-silence', 'fernmouth-explore', 'hollow-fight', 'campfire', 'vell-sustain', 'vell-tone-shield', 'rootbell-rings'] as TrackId[])
+      .forEach((id) => music.preload(id));
+    // The title theme hands over on a bar line; after that its 30 MB of decoded audio can go.
+    this.time.delayedCall(8000, () => music.unload('motif-title-theme'));
+    this.musicKey = '';
+    this.grooveKey = '';
     this.feel = new Feel(this);
     this.voice = getVoice(this.clock);
     this.voice.clear();
@@ -259,7 +272,9 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     if (checkpoint === 'boss') {
       this.toast('The Rootbell waits beyond the gate.');
     } else if (!retry) {
-      this.time.delayedCall(400, () => this.voice.say(['CO-01', 'CO-02', 'CO-03', 'CO-04', 'CO-05', 'CO-06', 'CO-07', 'CO-08', 'CO-09']));
+      this.coldOpen = true;
+      this.time.delayedCall(400, () => this.voice.say(['CO-01', 'CO-02', 'CO-03', 'CO-04', 'CO-05', 'CO-06', 'CO-07', 'CO-08', 'CO-09'],
+        () => { this.coldOpen = false; }));
     }
   }
 
@@ -290,6 +305,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.enemyAware.clear();
     this.villagePatrolSeen = false;
     this.nextBossBarkAt = 0;
+    this.coldOpen = false;
   }
 
   private buildArenas(allCleared: boolean): void {
@@ -315,6 +331,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
 
   update(time: number, delta: number): void {
     this.clock.update();
+    this.updateMusic(time);
     const input = this.controls.read();
     this.inputSource = this.controls.lastSource;
     if (input.mute) this.muted = this.clock.toggleMute();
@@ -1410,6 +1427,64 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       this.swapReadyAt = this.time.now + 500;
     });
     [294, 349, 440, 587, 698].forEach((f, i) => this.time.delayedCall(i * 180, () => this.clock.sfx(f, 1.2, 'triangle', 0.1)));
+  }
+
+  // ---------------------------------------------------------------- music
+
+  /**
+   * Pick the track and stem mix for where the player is. The Deluxxe's stems
+   * come back as the island wakes: drums and bass at first, harmony after the
+   * first freed choir, lead after the second, the whole band after the third.
+   * The on-screen member's instrument always sits forward, and the Groove stem
+   * rides on a Resonant streak. Tracks the lab has not recorded yet fall back
+   * to the closest one that exists, or to the greybox click (the boss).
+   */
+  private updateMusic(time: number): void {
+    const music = this.clock.music;
+    music.duck(this.voice.speaking);
+    const freed = this.arenas.filter((a) => a.cleared).length;
+    const inHollow = this.arenas.some((a) => a.triggered && !a.cleared);
+    const active = this.current.def.id;
+    const band = (others: number): Mix => Object.fromEntries(BAND.map((b) => [b.id, b.id === active ? 0.9 : others]));
+    const full: Mix = { drums: 1, bass: 1, harmony: 1, lead: 1, ...band(0.4) };
+
+    let track: TrackId | null = 'fernmouth-explore';
+    let mix: Mix = { drums: 1, bass: 1, harmony: freed >= 1 ? 1 : 0, lead: freed >= 2 ? 1 : 0, ...band(freed >= 3 ? 0.4 : 0) };
+    if (this.stage === 'gameover') {
+      track = 'glass-silence';
+    } else if (this.stage === 'victory') {
+      track = music.has('rootbell-rings') ? 'rootbell-rings' : 'fernmouth-explore';
+      mix = { ...full, ...band(0.8) };
+    } else if (this.stage === 'boss') {
+      // Vell III changes tempo every two bars; until 9a and 9b exist the click carries it.
+      const phase = this.boss?.phase ?? 1;
+      const id: TrackId | null = phase === 1 ? 'vell-sustain' : phase === 2 ? 'vell-tone-shield' : null;
+      track = id && music.has(id) ? id : null;
+      mix = full;
+    } else if (this.stage === 'campfire') {
+      // No Campfire track yet: thin the island's song down to something quiet to talk over.
+      if (music.has('campfire')) track = 'campfire';
+      else mix = { drums: 0, bass: 0.6, harmony: 0.7, lead: 0, ...band(0), liora: 0.6 };
+    } else if (this.coldOpen) {
+      track = 'glass-silence';
+    } else if (inHollow && music.has('hollow-fight')) {
+      track = 'hollow-fight';
+    }
+    if (track === 'glass-silence' || track === 'campfire') mix = { mix: 1 };
+
+    const key = `${track}|${JSON.stringify(mix)}`;
+    if (key !== this.musicKey) {
+      this.musicKey = key;
+      music.setMix(mix, 0.5);
+      music.play(track);
+    }
+    // Groove: three Resonant actions in a row, and it lets go if the streak goes quiet for a bar.
+    const grooving = this.groove >= 3 && time - this.lastResonantAt < this.clock.interval * 4000 && this.stage !== 'gameover';
+    const gKey = `${track}|${grooving}`;
+    if (gKey !== this.grooveKey) {
+      this.grooveKey = gKey;
+      music.setMix({ groove: grooving ? 1 : 0 }, grooving ? 0.15 : 1.5);
+    }
   }
 
   // ---------------------------------------------------------------- feedback

@@ -1,8 +1,10 @@
 /**
  * Beat clock driven by the Web Audio timeline, so the beat never drifts
- * from what the player hears. In the greybox it plays its own click track
- * and a D minor bass pulse; later it will follow The Deluxxe's tracks.
+ * from what the player hears. The Deluxxe's tracks (see Music.ts) start on
+ * beats this clock schedules; wherever no recorded track covers the tempo,
+ * it plays its own greybox click and a D minor bass pulse instead.
  */
+import { Music } from './Music';
 import { SFX_KEYS, type SfxKey } from './sfxList';
 
 type BeatListener = (index: number) => void;
@@ -15,6 +17,9 @@ export class BeatClock {
   private master: GainNode;
   /** Dialogue goes on its own bus so it sits above the click track and SFX. */
   readonly voiceBus: GainNode;
+  /** Music has its own bus so muting and levels stay separate from SFX. */
+  private musicBus: GainNode;
+  readonly music: Music;
   private bpm: number;
   private nextBeatTime = 0;
   private nextBeatIndex = 0;
@@ -35,6 +40,8 @@ export class BeatClock {
    */
   private source: 'page' | 'audio' = 'page';
   private timeOffset = 0;
+  /** Bumped every time the timeline is re-anchored; music playing from before is off the grid. */
+  private epoch = 0;
 
   constructor(bpm: number) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -45,6 +52,9 @@ export class BeatClock {
     this.voiceBus = this.ctx.createGain();
     this.voiceBus.gain.value = 0.9;
     this.voiceBus.connect(this.ctx.destination);
+    this.musicBus = this.ctx.createGain();
+    this.musicBus.connect(this.ctx.destination);
+    this.music = new Music(this.ctx, this.musicBus);
     this.bpm = bpm;
   }
 
@@ -72,6 +82,7 @@ export class BeatClock {
       const v = this.sourceTime(this.source) + this.timeOffset;
       this.source = want;
       this.timeOffset = v - this.sourceTime(want);
+      this.epoch += 1;
     }
     return this.sourceTime(this.source) + this.timeOffset;
   }
@@ -110,6 +121,7 @@ export class BeatClock {
     this.muted = !this.muted;
     this.master.gain.value = this.muted ? 0 : 0.45;
     this.voiceBus.gain.value = this.muted ? 0 : 0.9;
+    this.musicBus.gain.value = this.muted ? 0 : 1;
     return this.muted;
   }
 
@@ -162,7 +174,12 @@ export class BeatClock {
     }
     while (this.nextBeatTime < now + 0.12) {
       const at = this.audioTime(this.nextBeatTime);
-      if (at !== null) this.playBeat(at, this.nextBeatIndex);
+      if (at !== null) {
+        // Music only starts on a beat it can hit exactly, never on one that is already late.
+        const exact = this.nextBeatTime - this.timeOffset;
+        if (exact >= this.ctx.currentTime) this.music.beat(exact, this.nextBeatIndex, this.bpm, this.epoch);
+        if (!this.music.covers(this.bpm)) this.playBeat(at, this.nextBeatIndex);
+      }
       this.pending.push({ time: this.nextBeatTime, index: this.nextBeatIndex });
       this.nextBeatTime += this.interval;
       this.nextBeatIndex += 1;
@@ -259,6 +276,8 @@ export function getClock(bpm: number): BeatClock {
   if (!shared) {
     shared = new BeatClock(bpm);
     installAudioUnlock(shared);
+    // Like window.motif: `motifClock.music` in the console is handy for checking and tuning the mix.
+    (window as unknown as { motifClock: BeatClock }).motifClock = shared;
   }
   return shared;
 }

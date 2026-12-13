@@ -1,0 +1,41 @@
+{
+  "generated": "2026-12-12",
+  "gainDb": -6,
+  "tracks": {
+    "fernmouth-explore": {
+      "bpm": 96,
+      "bars": 16,
+      "loop": true,
+      "seconds": 40,
+      "stems": [
+        "bass",
+        "drums",
+        "erynn",
+        "groove",
+        "harmony",
+        "lead",
+        "liora",
+        "tavian",
+        "zorath"
+      ]
+    },
+    "glass-silence": {
+      "bpm": 96,
+      "bars": 8,
+      "loop": true,
+      "seconds": 20,
+      "stems": [
+        "mix"
+      ]
+    },
+    "motif-title-theme": {
+      "bpm": 96,
+      "bars": 16,
+      "loop": true,
+      "seconds": 40,
+      "stems": [
+        "mix"
+      ]
+    }
+  }
+}

@@ -33,6 +33,11 @@ export class Voice {
     return this.storyActive;
   }
 
+  /** True while a voiced line is actually sounding (used to duck the music). */
+  get speaking(): boolean {
+    return this.playing !== null;
+  }
+
   /** Queue story lines. `done` runs after the last one finishes. */
   say(ids: string[], done?: () => void): void {
     const real = ids.filter((id) => SCRIPT[id]);

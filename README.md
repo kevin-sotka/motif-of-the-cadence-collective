@@ -10,7 +10,10 @@ This branch is the **greybox** of the first slice: the island of Fernmouth and i
 npm install
 npm run dev      # open the printed URL; --host makes it reachable from an iPad on the same Wi-Fi
 npm run build    # static site in dist/
+npm run music    # bake the WAV masters in art/music/masters/ into the game's MP3s
 ```
+
+What The Deluxxe has recorded so far, and where each track plays, is in [`docs/music-tracker.md`](docs/music-tracker.md).
 
 Every pull request runs a type check and build in GitHub Actions. Pushes to `main` also publish `dist/` to GitHub Pages once Pages is switched on (Settings > Pages > Source: GitHub Actions).
 
@@ -49,7 +52,9 @@ PlayStation pads use the same positions: Square attacks, Cross dashes, Triangle 
 
 ## Layout
 
-- `src/audio/BeatClock.ts`: Web Audio beat clock. Swap the click track for The Deluxxe's stems here.
+- `src/audio/BeatClock.ts`: Web Audio beat clock. Plays the greybox click wherever no recorded music covers the tempo.
+- `src/audio/Music.ts`: The Deluxxe's tracks and stems, started and crossfaded on bar lines the clock schedules.
+- `tools/bake-music.mjs`: cuts, loops and encodes the WAV masters (`npm run music`).
 - `src/input/Controls.ts`: one input layer for gamepad, keyboard and touch, plus rumble.
 - `src/input/phaserPatches.ts`: fixes a Phaser crash when the only controller is in pad slot 2 or higher.
 - `src/data/fernmouth.ts`: the island as a color-coded layout plan (also the plan the art pipeline will paint over).
