@@ -42,16 +42,16 @@ For designing one ElevenLabs voice per speaker. Accent and age are suggestions.
 *The band's boat drifts out of the dusk toward Fernmouth's dock. The explore track is absent: only the glass silence drone. Frogs on the lily pads are frozen mid-croak, clear as ice. The camera holds on the boat, then the player gets control on the dock.*
 
 - **CO-01** · TAVIAN · VO · [quietly] Listen. ... No frogs.
-- **CO-02** · LIORA · VO · Fernmouth's never quiet at dusk. The frog choirs start before the lamps do.
-- **CO-03** · ERYNN · VO · [flat] They're not quiet. They're glass. Look at the lily pads.
+- **CO-02** · LIORA · VO · The frogs should be singing by now.
+- **CO-03** · ERYNN · VO · [flat] They're glass. Look at the lily pads.
 - **CO-04** · ZORATH · VO · [shouts, cocky] Silence? Not on my watch, Beezus. Crank it to 11! *Kevin's line*
 - **CO-05** · LIORA · VO · [warm, steady] Easy. Feel that? The island still has a pulse, just barely. Breathe with the beat. We play this one together. *Kevin's line*
 - **CO-06** · TAVIAN · VO · [slow, counting] One. Two. Believe in yourself. Now we move. *Kevin's line*
 
 *Tutorial prompt on screen: move. A faint pulse ring starts on the dock at 96 BPM.*
 
-- **CO-07** · TAVIAN · TEXT · Feel the floor? That's Fernmouth's heartbeat. Ninety-six. Step with it.
-- **CO-08** · LIORA · TEXT · When the ring lands, that's the beat. Anything you play right on it hits harder.
+- **CO-07** · TAVIAN · TEXT · Feel that in the floor? Ninety-six. Step with it.
+- **CO-08** · LIORA · TEXT · When the ring lands, that's the beat. Hit on it and you hit harder.
 
 *Walking onto the shore with Zorath selected:*
 
@@ -65,8 +65,8 @@ For designing one ElevenLabs voice per speaker. Accent and age are suggestions.
 
 *Pip hides under a stilt house, whistling a little four-note tune over and over. Talking to Pip:*
 
-- **VL-01** · PIP · TEXT · [whistles] Don't stop moving! If you stop whistling, it gets you. [whistles]
-- **VL-02** · LIORA · TEXT · Hey. We're the Cadence Collective. We're here to help. What's your name?
+- **VL-01** · PIP · TEXT · [whistles] Keep whistling! If you stop, it gets you. [whistles]
+- **VL-02** · LIORA · TEXT · Hey. We're the Cadence Collective. What's your name?
 - **VL-03** · PIP · TEXT · Pip. [whistles] The singing lady came at sundown. She sang one note and everything got... still.
 - **VL-04** · ERYNN · TEXT · One note. Long, even, no vibrato?
 - **VL-05** · PIP · TEXT · How'd you know?
@@ -79,16 +79,16 @@ For designing one ElevenLabs voice per speaker. Accent and age are suggestions.
 
 - **VL-10** · ODALIE · TEXT · Musicians. [chuckles] You're either very brave or very lost.
 - **VL-11** · ZORATH · TEXT · Little of both. What happened here?
-- **VL-12** · ODALIE · TEXT · The Choir sent a cantor. Vell. She's at the Rootbell now, retuning it. When she's done, Fernmouth will hold one note forever. So will I.
+- **VL-12** · ODALIE · TEXT · The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too.
 - **VL-13** · LIORA · TEXT · How long do we have?
 - **VL-14** · ODALIE · TEXT · Till moonrise, if the bell fights her. It's an old bell. Stubborn. Like me.
-- **VL-15** · ODALIE · TEXT · The gate to the Rootbell answers to the frog choirs. The Hushguard glassed all three hollows. Wake the frogs and the gate will open for you.
+- **VL-15** · ODALIE · TEXT · The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in.
 - **VL-16** · TAVIAN · TEXT · Three choirs. Three hollows. Then the bell.
 - **VL-17** · ODALIE · TEXT · Bells are patient. I'm learning.
 
 *Talking to Odalie again later:*
 
-- **VL-18** · ODALIE · TEXT · Still here. Still half a woman, half a window. Go on.
+- **VL-18** · ODALIE · TEXT · Still here. Where would I go?
 
 ### First Hushguard patrol (combat tutorial)
 
@@ -96,12 +96,12 @@ For designing one ElevenLabs voice per speaker. Accent and age are suggestions.
 
 - **VL-20** · ERYNN · VO · [dry] Lovely. More armor that can't hear itself blast. *Kevin's line*
 - **VL-21** · ZORATH · VO · [grinning] Then let's play louder.
-- **VL-22** · TAVIAN · TEXT · They block from the front. Get around them, or let me knock them off their feet.
-- **VL-23** · LIORA · TEXT · Swap to whoever the moment needs. Swap right on the beat and the one leaving leaves you a gift.
+- **VL-22** · TAVIAN · TEXT · They block from the front. Go around, or let me knock them down.
+- **VL-23** · LIORA · TEXT · Swap any time. Swap on the beat and you get a parting gift.
 
 *After the patrol falls:*
 
-- **VL-24** · ERYNN · TEXT · They hear one note in those helms. Just one. It's supposed to be peaceful.
+- **VL-24** · ERYNN · TEXT · Those helms play one note into their heads, all day. They call it peace.
 - **VL-25** · ZORATH · TEXT · Sounds like a jail with good acoustics.
 
 ## Scene 3: The fern maze
@@ -120,12 +120,12 @@ For designing one ElevenLabs voice per speaker. Accent and age are suggestions.
 
 North (unlocks Liora's Tempo Hymn):
 
-- **FM-10** · LIORA · VO · [moved, soft laugh] Oh, listen to them. That's the key the island remembers.
+- **FM-10** · LIORA · VO · [moved, soft laugh] Oh, listen to them. That's Fernmouth.
 - **FM-11** · LIORA · TEXT · Liora learned Tempo Hymn. Play it and the whole band keeps time with you.
 
 South (unlocks Erynn's Hanging Chord):
 
-- **FM-20** · ERYNN · VO · [trying not to sound pleased] Fine. That's a nice chord. I'll admit it.
+- **FM-20** · ERYNN · VO · [trying not to sound pleased] Fine. That's a nice chord.
 - **FM-21** · ERYNN · TEXT · Erynn learned Hanging Chord. It stays in the air and catches whatever flies through it.
 
 East (unlocks Tavian's Buoy Roll):
@@ -135,7 +135,7 @@ East (unlocks Tavian's Buoy Roll):
 
 After the last choir:
 
-- **FM-40** · LIORA · VO · All three choirs are singing. Back to the village fire. We plan before we play.
+- **FM-40** · LIORA · VO · That's all three. Back to the fire. We need a plan.
 
 ## Scene 4: Campfire
 
@@ -145,14 +145,15 @@ After the last choir:
 - **CF-02** · ZORATH · VO · [mouth full] I'm eating. I'm eating loudly. That's a protest.
 - **CF-03** · TAVIAN · VO · [low chuckle] He's been loud since the boat.
 - **CF-04** · ERYNN · VO · [quiet, not unkind] He's been loud since Brightwater.
-- **CF-05** · ZORATH · VO · [beat, then quieter] ... Yeah. Well. Last time an island went quiet, it was mine. And I was too slow. So excuse me for being loud.
-- **CF-06** · LIORA · VO · [gently] Nobody's excusing you. We're listening.
-- **CF-07** · ERYNN · VO · [after a pause] I know her. Vell. She taught first-year voice at the Choir conservatory. She had the most beautiful voice I've ever heard. Then she filed it down to one note, on purpose. She called it "finally being kind."
-- **CF-08** · TAVIAN · VO · [slow] So she believes it.
-- **CF-09** · ERYNN · VO · They all believe it. That's what makes them dangerous.
-- **CF-10** · ZORATH · VO · [fired up] So we don't sneak around a true believer. We hit the bell from the front, louder than her, and we don't stop till it rings.
-- **CF-11** · ERYNN · VO · [dry] Or we come in through the roots where she can't see us, crack her shield before she calls the guards, and live.
-- **CF-12** · LIORA · VO · [to the player] Two good plans. One band. Who do we follow?
+- **CF-05** · ZORATH · VO · [beat, then quieter] ...Yeah. Last time an island went quiet, it was mine. I was too slow. So I'm loud now.
+- **CF-06** · LIORA · VO · [gently] Be loud. We're right here.
+- **CF-07** · ZORATH · VO · [bitter] Who even wants this? A whole island stuck on one note?
+- **CF-08** · ERYNN · VO · [after a pause] Vell does. She was my voice teacher at the Choir. Best voice I ever heard. Then she filed it down to one note.
+- **CF-09** · TAVIAN · VO · [slow] Why?
+- **CF-10** · ERYNN · VO · She thinks if everyone sings the same note, nobody fights. She calls it kindness.
+- **CF-11** · ZORATH · VO · [fired up] Great. Then we hit that bell from the front, louder than her, and we don't stop till it rings.
+- **CF-12** · ERYNN · VO · [dry] Or we sneak in through the roots, crack her shield before the guards show up, and live.
+- **CF-13** · LIORA · VO · [to the player] Two plans. Who do we follow?
 
 *Choice: Back Zorath (charge) or Back Erynn (sneak).*
 
@@ -181,9 +182,9 @@ After the last choir:
 ### Intro A (after backing Zorath)
 
 - **RB-01** · ZORATH · VO · [shouts] Hey! Cantor! Your one note's flat!
-- **RB-02** · VELL · VO · [sung, one held pitch, perfectly even] It. Is. Exact. That is why it hurts you.
-- **RB-03** · LIORA · VO · Fernmouth chose its own key. Let it go.
-- **RB-04** · VELL · VO · [sung, one held pitch] Every key. Is. A border. I am. Taking. The borders. Down.
+- **RB-02** · VELL · VO · [sung, one held pitch, perfectly even] It. Is. Exact.
+- **RB-03** · LIORA · VO · Fernmouth picks its own key. Leave it alone.
+- **RB-04** · VELL · VO · [sung, one held pitch] One. Note. No one. Fights.
 - **RB-05** · TAVIAN · VO · [calm, counting in] One. Two. Here she comes.
 
 ### Intro B (after backing Erynn)
@@ -191,7 +192,7 @@ After the last choir:
 *The band comes up through the roots behind Vell. She does not turn.*
 
 - **RB-10** · VELL · VO · [sung, one held pitch] Erynn. Your breathing. Was always. Uneven.
-- **RB-11** · ERYNN · VO · [cold, steady] You taught me to breathe, Cantor. Then you taught me to stop. I liked the first lesson better.
+- **RB-11** · ERYNN · VO · [cold, steady] Still breathing, Cantor. No thanks to you.
 - **RB-12** · VELL · VO · [sung, one held pitch] Come back. To pitch. It. Does not. Hurt. After.
 - **RB-13** · ERYNN · VO · [quiet] That's what scares me.
 - **RB-14** · LIORA · VO · Together, on the beat. Now.
@@ -211,7 +212,7 @@ After the last choir:
 *At two thirds health, Vell wraps herself in a pale blue shield and calls Hushguard. Only Resonant hits crack the shield.*
 
 - **RB-30** · VELL · VO · [sung, one held pitch, louder] Guard. The. Note.
-- **RB-31** · ERYNN · VO · [quick] Her shield's tuned to her. Only hits right on the beat will crack it.
+- **RB-31** · ERYNN · VO · [quick] Only hits on the beat will crack that shield.
 - **RB-32** · ZORATH · BARK · On the beat? I AM the beat!
 - **RB-33** · TAVIAN · BARK · Count with me. One. Two. Hit.
 - **RB-34** · ERYNN · BARK · It's cracking. Again, on the one!
@@ -226,7 +227,7 @@ After the last choir:
 *At one third health, Vell's voice cracks. The note wavers and the beat drifts between 84 and 108 BPM.*
 
 - **RB-40** · VELL · VO · [sung, the pitch cracks upward into a real voice for one word] Hold. Still. Be... [voice breaks] ...beautiful. No. Even. EVEN.
-- **RB-41** · ERYNN · VO · [stunned] That's her real voice. It's still in there.
+- **RB-41** · ERYNN · VO · [stunned] That's her real voice.
 - **RB-42** · TAVIAN · BARK · The tempo's slipping. Watch the ring, not the song.
 - **RB-43** · LIORA · BARK · It's rushing. Stay with me.
 - **RB-44** · LIORA · BARK · It's dragging. Breathe, wait for it.
@@ -239,7 +240,7 @@ After the last choir:
 
 - **RB-50** · VELL · VO · [no longer singing; a real, cracked, rich voice, tired] I'd forgotten. How loud I was.
 - **RB-51** · ERYNN · VO · [softly] You were the best of us.
-- **RB-52** · VELL · VO · [quiet] Maevor will. Just send another. And another. Until there's no one left. To sing back.
+- **RB-52** · VELL · VO · [quiet] Maevor will. Just send. Another.
 - **RB-53** · ZORATH · VO · [firm, no joke in it] Then we'll be louder than all of them.
 
 *Vell turns to glass on her own and goes still. Not dead: stopped. Whether she can be woken later is a story hook.*
@@ -252,11 +253,11 @@ After the last choir:
 - **AF-02** · PIP · VO · [breathless] You did it! The bell! I can stop whistling! [whistles anyway]
 - **AF-03** · ODALIE · VO · Fernmouth owes you a song. We'll write you one. Badly, at first.
 - **AF-04** · LIORA · VO · [warm] That's how all the good ones start.
-- **AF-05** · TAVIAN · VO · [content] One island. On the one again.
+- **AF-05** · TAVIAN · VO · [content] That's one island.
 
 *Vision: the sound drops out. A much bigger island under a bruised sky. A tall figure, Maevor Unison, raises a baton. The whole island goes still. No dialogue: the Silent Conductor never speaks.*
 
-- **AF-10** · ERYNN · VO · [very quiet] That's Harmonia. That's the capital.
+- **AF-10** · ERYNN · VO · [very quiet] That's Harmonia. The capital.
 - **AF-11** · ZORATH · VO · [quiet, then the grin comes back] Then that's our next gig.
 
 *Credits over the Rootbell ringing. Then a cliffhanger card:*

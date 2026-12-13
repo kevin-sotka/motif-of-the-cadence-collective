@@ -1083,7 +1083,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       if (d < 28) {
         this.stage = 'campfire';
         this.campfireReady = false;
-        this.voice.say(['CF-01', 'CF-02', 'CF-03', 'CF-04', 'CF-05', 'CF-06', 'CF-07', 'CF-08', 'CF-09', 'CF-10', 'CF-11', 'CF-12'],
+        this.voice.say(['CF-01', 'CF-02', 'CF-03', 'CF-04', 'CF-05', 'CF-06', 'CF-07', 'CF-08', 'CF-09', 'CF-10', 'CF-11', 'CF-12', 'CF-13'],
           () => { this.campfireReady = true; });
       }
     }
