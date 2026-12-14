@@ -18,16 +18,24 @@
  *
  * Masters are kept out of git (see .gitignore); the MP3s and manifest are committed.
  */
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 
-const MASTERS = 'art/music/masters';
+/** Override with MUSIC_MASTERS=<dir> to bake from another folder. */
+const MASTERS = process.env.MUSIC_MASTERS ?? 'art/music/masters';
+/**
+ * Sample-exact pad/trim copies of masters that did not start on beat 1 (see
+ * docs/music-tracker.md). A file here is baked in place of the master of the same name.
+ */
+const ALIGNED = 'art/music/aligned';
 const OUT = 'public/assets/music';
 const GAIN_DB = -6;
 /** Tracks that play once and keep their natural tail. Stingers are matched by name. */
 const ONE_SHOTS = new Set(['rootbell-rings', 'harmonia-vision', 'credits']);
+/** Stem names that are reference bounces, skipped by the bake. */
+const REFERENCE_STEMS = new Set(['fullband']);
 const NAME = /^(.+?)_(\d+(?:\.\d+)?)bpm_(\d+)bars(?:_([a-z0-9-]+))?\.wav$/i;
 
 function readWav(file) {
@@ -99,9 +107,13 @@ for (const file of files) {
   const bpm = Number(bpmText);
   const bars = Number(barsText);
   const stem = stemName?.toLowerCase() ?? 'mix';
+  // The lab's full band bounce is a reference for checking stems against, not a stem to play.
+  if (REFERENCE_STEMS.has(stem)) { console.log(`${file}  reference mix, not baked`); continue; }
   const oneShot = ONE_SHOTS.has(track) || track.includes('stinger');
 
-  const wav = readWav(path.join(MASTERS, file));
+  const alignedPath = path.join(ALIGNED, file);
+  const fromAligned = MASTERS !== ALIGNED && existsSync(alignedPath);
+  const wav = readWav(fromAligned ? alignedPath : path.join(MASTERS, file));
   const loopSec = (bars * 4 * 60) / bpm;
   const L = Math.round(loopSec * wav.rate);
   const frames = wav.ch[0].length;
@@ -138,10 +150,10 @@ for (const file of files) {
   const tailSec = Math.max(0, frames - L) / wav.rate;
   const shortSec = Math.max(0, L - frames) / wav.rate;
   if (wav.rate !== 48000 || wav.bits !== 24) offSpec.push(`${wav.rate} Hz / ${wav.bits}-bit`);
-  console.log(`${track}/${stem}.mp3  ${bars} bars @ ${bpm}  ${mono ? 'mono  ' : 'stereo'}  ${tailSec ? `tail ${tailSec.toFixed(2)}s ${oneShot ? 'kept' : 'folded'}` : shortSec ? `padded ${shortSec.toFixed(2)}s` : 'exact'}  peak ${db(peak)} dBFS`);
+  console.log(`${track}/${stem}.mp3  ${bars} bars @ ${bpm}  ${mono ? 'mono  ' : 'stereo'}  ${tailSec ? `tail ${tailSec.toFixed(2)}s ${oneShot ? 'kept' : 'folded'}` : shortSec ? `padded ${shortSec.toFixed(2)}s` : 'exact'}  peak ${db(peak)} dBFS${fromAligned ? '  (aligned copy)' : ''}`);
 }
 rmSync(tmp, { force: true });
 writeFileSync(path.join(OUT, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`\nWrote ${OUT}/manifest.json (${Object.keys(manifest.tracks).length} tracks).`);
-if (offSpec.length) warnings.push(`${offSpec.length} of ${files.length} masters are ${[...new Set(offSpec)].join(', ')} (the brief asks for 48000 Hz / 24-bit); baked anyway`);
+if (offSpec.length) warnings.push(`${offSpec.length} of ${Object.values(manifest.tracks).reduce((n, t) => n + t.stems.length, 0)} baked masters are ${[...new Set(offSpec)].join(', ')} (the brief asks for 48000 Hz / 24-bit); baked anyway`);
 if (warnings.length) console.log(`\nNotes:\n- ${[...new Set(warnings)].join('\n- ')}`);

@@ -18,8 +18,8 @@ export type TrackId =
   | 'fernmouth-explore' //  3  walking the island
   | 'hollow-fight' //       4  combat in the hollows
   | 'campfire' //           6  the campfire talk
-  | 'vell-sustain' //       7  boss phase 1
-  | 'vell-tone-shield' //   8  boss phase 2
+  | 'cantor-vell-sustain' // 7  boss phase 1
+  | 'cantor-vell-tone-shield' // 8  boss phase 2
   | 'rootbell-rings'; //   10  Vell falls
 
 /** Target level per stem, 0 to 1. A full-mix track has one stem called 'mix'. */
