@@ -23,7 +23,8 @@ import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 
-const MASTERS = 'art/music/masters';
+/** Override with MUSIC_MASTERS=<dir>, e.g. to bake from a folder of aligned copies. */
+const MASTERS = process.env.MUSIC_MASTERS ?? 'art/music/masters';
 const OUT = 'public/assets/music';
 const GAIN_DB = -6;
 /** Tracks that play once and keep their natural tail. Stingers are matched by name. */

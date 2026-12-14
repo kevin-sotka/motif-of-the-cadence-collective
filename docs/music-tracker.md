@@ -51,7 +51,29 @@ Levels are set by ear in two places: `TRACK_GAIN` in `src/audio/Music.ts` (per t
 
 ## Notes for the lab, from the 2026-12-12 session
 
-- **Tempo: spot on.** Every stem fits 96.00 BPM with beat 1 at sample 0 and no drift across 16 bars (onset fits within 5 ms). This is the part that matters most, and it is right.
+- **Tempo: spot on, start points not.** Every stem holds 96.00 BPM with no drift across 16 bars. But checked against the full band mix (2026-12-13, below), four stems do not start on beat 1. Onset fitting alone could not catch this, because a stem that starts a whole bar late still lands on the beat grid.
 - **Format:** everything came as 44.1 kHz, 16-bit. Fine for the game; 48 kHz, 24-bit is still the ask if the session makes it easy.
 - **Levels:** most stems peak within half a dB of full scale, which looks like each one was normalized on its own. That loses the balance between them, and summed they would hit about +4 dB. Please bounce stems at their mix levels with the faders where they were, about -6 dB peak, no normalizing.
 - **Lengths:** the stems are not all the same length. Some carry 1.5 to 7.4 seconds of tail past bar 16, some stop at 38.5 seconds, and Glass Silence runs 9.7 seconds past bar 8. The bake tool fixes all of this, so nothing needs redoing, but bouncing every stem to the same length with the tail folded in is the ask going forward.
+
+## Stem alignment, from the 2026-12-13 full band mix
+
+The lab sent a full band mix of Fernmouth Explore (`fernmouth-explore_96bpm_16bars_fullband.wav`) and a new groove stem. Using the full band as the timing reference, each stem was cross-correlated against it, then checked bar by bar (every bar must agree, to the sample) and against an onset-envelope match. Beat 1 of the full band itself sits at sample 6835 (0.155 s in), with a quiet pickup about 12 ms before it.
+
+| Stem | Where beat 1 was in the file | Fix in the aligned copy |
+|---|---|---|
+| Groove (new, 2026-12-13) | sample 0 | none |
+| Drums, lead, Tavian | sample 0 | none |
+| Harmony | sample 3 (0.07 ms late) | trimmed 3 samples |
+| Zorath, Erynn | 110,250 samples (one bar, 2.5 s) before the file starts | padded one bar of silence |
+| Liora | 110,251 samples before the file starts | padded 110,251 samples |
+| Groove (old, 2026-12-12) | one bar before the file starts | superseded by the new groove |
+| Bass | could not be pinned | none, left as recorded |
+
+- **Bass:** the bass in the full band is not the same waveform as the bass stem (different render or processing), so no single offset matches. Its loudness envelope puts it within about 6 ms of the others, so it is not a bar or a beat out. Ask the lab whether it is the same take.
+- **Tavian** repeats almost identically every bar, so its bar placement cannot be heard either way; the beat phase is exact.
+- Aligned copies are in `art/music/aligned/` (kept out of git like the masters). They are sample-exact pad and trim of the originals: same rate, bit depth and gain. The originals are untouched: the 2026-12-12 masters in `art/music/masters/`, and everything the lab sent on 2026-12-13 (the Explore full band and new groove, plus Hollow Fight and Cantor Vell I: Sustain, stems and full band) in `art/music/masters/2026-12-13/`. The bake ignores subfolders, so nothing there is baked until it is aligned and pointed at.
+- **In the game:** groove, Zorath, Erynn, Liora and harmony are baked from the aligned copies (2026-12-13), so every Explore stem now starts on beat 1. Before this, Zorath, Erynn, Liora and the old groove played one bar early against the arrangement.
+- **Bar 1 of Zorath, Erynn and Liora** only has what their tails fold back onto it (about 1 s for Zorath and Erynn, 2.5 s for Liora), because the lab bounced them starting at bar 2. If those parts play in bar 1 of the full band, ask for re-bounces from bar 1.
+
+To bake from aligned copies, point the bake at a folder holding them: `MUSIC_MASTERS=<dir> npm run music`. That folder needs every master, not just the aligned ones, because the bake rewrites `manifest.json` from what it finds. A plain `npm run music` bakes the unaligned 2026-12-12 Explore stems and puts Zorath, Erynn and Liora a bar early again.
