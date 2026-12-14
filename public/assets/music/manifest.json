@@ -17,6 +17,32 @@
         "zorath"
       ]
     },
+    "cantor-vell-tone-shield": {
+      "bpm": 96,
+      "bars": 16,
+      "loop": true,
+      "seconds": 40,
+      "stems": [
+        "bass",
+        "choirpad",
+        "drone",
+        "drums",
+        "groove",
+        "liora",
+        "stomps",
+        "tavian",
+        "zorath"
+      ],
+      "files": {
+        "bass": "cantor-vell-sustain/bass",
+        "drone": "cantor-vell-sustain/drone",
+        "drums": "cantor-vell-sustain/drums",
+        "groove": "cantor-vell-sustain/groove",
+        "liora": "cantor-vell-sustain/liora",
+        "tavian": "cantor-vell-sustain/tavian",
+        "zorath": "cantor-vell-sustain/zorath"
+      }
+    },
     "fernmouth-explore": {
       "bpm": 96,
       "bars": 16,
@@ -67,6 +93,42 @@
       "stems": [
         "mix"
       ]
+    },
+    "cantor-vell-rush": {
+      "bpm": 108,
+      "bars": 16,
+      "loop": true,
+      "seconds": 35.5556,
+      "stems": [
+        "bass",
+        "choirpad",
+        "drone",
+        "drums",
+        "groove",
+        "liora",
+        "stomps",
+        "tavian",
+        "zorath"
+      ],
+      "from": "cantor-vell-tone-shield"
+    },
+    "cantor-vell-drag": {
+      "bpm": 84,
+      "bars": 16,
+      "loop": true,
+      "seconds": 45.7143,
+      "stems": [
+        "bass",
+        "choirpad",
+        "drone",
+        "drums",
+        "groove",
+        "liora",
+        "stomps",
+        "tavian",
+        "zorath"
+      ],
+      "from": "cantor-vell-tone-shield"
     }
   }
 }

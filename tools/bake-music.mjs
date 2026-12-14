@@ -16,9 +16,20 @@
  *   4. encodes MP3 (mono when the master is mono) to public/assets/music/<track>/<stem or mix>.mp3,
  * then writes public/assets/music/manifest.json, which the game reads at run time.
  *
+ * Two kinds of track are built rather than recorded (see DERIVED):
+ *   - a track that borrows another's stems: Cantor Vell II (Tone Shield) is
+ *     Vell I's stems plus its own (stomps, choir pads). The borrowed stems are
+ *     not copied; the manifest points at the other track's MP3s.
+ *   - a tempo version: Vell III's Rush (108) and Drag (84) are the whole Tone
+ *     Shield set, time-stretched with the pitch kept. The game hands between
+ *     them on the beat the tempo changes, at the same place in the song.
+ *
+ * Stretching uses Rubber Band (`brew install rubberband`) and falls back to
+ * ffmpeg's atempo, which smears drum hits, with a note when it does.
+ *
  * Masters are kept out of git (see .gitignore); the MP3s and manifest are committed.
  */
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -36,6 +47,19 @@ const GAIN_DB = -6;
 const ONE_SHOTS = new Set(['rootbell-rings', 'harmonia-vision', 'credits']);
 /** Stem names that are reference bounces, skipped by the bake. */
 const REFERENCE_STEMS = new Set(['fullband']);
+/**
+ * Tracks built from other tracks. `borrow`: this track's own masters plus
+ * every stem of the named track it does not have itself (only when it has
+ * masters of its own). `stretch`: every stem of the first of these tracks that
+ * exists, time-stretched to `bpm`.
+ */
+const DERIVED = [
+  { id: 'cantor-vell-tone-shield', borrow: 'cantor-vell-sustain' },
+  { id: 'cantor-vell-rush', stretch: ['cantor-vell-tone-shield', 'cantor-vell-sustain'], bpm: 108 },
+  { id: 'cantor-vell-drag', stretch: ['cantor-vell-tone-shield', 'cantor-vell-sustain'], bpm: 84 },
+];
+/** Other spellings of a track name the lab has used, mapped to the game's track id. */
+const TRACK_ALIASES = { 'cantor-vell-toneshield': 'cantor-vell-tone-shield' };
 const NAME = /^(.+?)_(\d+(?:\.\d+)?)bpm_(\d+)bars(?:_([a-z0-9-]+))?\.wav$/i;
 
 function readWav(file) {
@@ -88,22 +112,46 @@ function writeFloatWav(file, rate, ch) {
 }
 
 const db = (v) => (v > 0 ? (20 * Math.log10(v)).toFixed(1) : '-inf');
+const peakOf = (ch) => ch.reduce((m, y) => y.reduce((a, v) => Math.max(a, Math.abs(v)), m), 0);
 
 const files = readdirSync(MASTERS).filter((f) => f.toLowerCase().endsWith('.wav')).sort();
 if (!files.length) {
   console.log(`No masters in ${MASTERS}.`);
   process.exit(0);
 }
-const tmp = path.join(os.tmpdir(), `bake-music-${process.pid}.wav`);
+const work = mkdtempSync(path.join(os.tmpdir(), 'bake-music-'));
+const tmp = path.join(work, 'in.wav');
 const today = new Date();
 const manifest = { generated: `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`, gainDb: GAIN_DB, tracks: {} };
 const offSpec = [];
 const warnings = [];
+/** The baked loop of every stem, kept for derived tracks: track -> stem -> { rate, ch }. */
+const loops = new Map();
+
+function encode(rate, ch, track, stem) {
+  writeFloatWav(tmp, rate, ch);
+  mkdirSync(path.join(OUT, track), { recursive: true });
+  const dst = path.join(OUT, track, `${stem}.mp3`);
+  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-c:a', 'libmp3lame', '-q:a', '3', dst]);
+  if (r.status !== 0) throw new Error(`ffmpeg failed on ${track}/${stem}: ${r.stderr}`);
+}
+
+/** Scale down anything that would clip, with a note. */
+function guard(ch, what) {
+  const peak = peakOf(ch);
+  if (peak > 0.98) {
+    const s = 0.98 / peak;
+    ch.forEach((y) => y.forEach((v, i) => { y[i] = v * s; }));
+    warnings.push(`${what}: peaked ${db(peak)} dBFS, scaled down ${db(s)} dB`);
+  }
+  return peakOf(ch);
+}
 
 for (const file of files) {
   const m = NAME.exec(file);
   if (!m) { warnings.push(`${file}: name does not match <track>_<bpm>bpm_<bars>bars[_<stem>].wav, skipped`); continue; }
-  const [, track, bpmText, barsText, stemName] = m;
+  const [, trackName, bpmText, barsText, stemName] = m;
+  const track = TRACK_ALIASES[trackName.toLowerCase()] ?? trackName;
   const bpm = Number(bpmText);
   const bars = Number(barsText);
   const stem = stemName?.toLowerCase() ?? 'mix';
@@ -121,27 +169,20 @@ for (const file of files) {
   const gain = 10 ** (GAIN_DB / 20);
   const mono = wav.ch.length === 1 || wav.ch[0].every((v, i) => v === wav.ch[1][i]);
   const src = mono ? [wav.ch[0]] : wav.ch.slice(0, 2);
-  let peak = 0;
   const out = src.map((x) => {
     const y = new Float32Array(len);
     for (let i = 0; i < frames; i++) {
       const j = i < len ? i : (i - L) % L; // fold the tail back onto the top of the loop
       y[j] += x[i] * gain;
     }
-    for (const v of y) peak = Math.max(peak, Math.abs(v));
     return y;
   });
-  if (peak > 0.98) {
-    const s = 0.98 / peak;
-    out.forEach((y) => y.forEach((v, i) => { y[i] = v * s; }));
-    warnings.push(`${file}: peaked ${db(peak)} dBFS after the fold, scaled down ${db(s)} dB`);
+  const peak = guard(out, `${file} after the fold`);
+  encode(wav.rate, out, track, stem);
+  if (!oneShot) {
+    if (!loops.has(track)) loops.set(track, new Map());
+    loops.get(track).set(stem, { rate: wav.rate, ch: out });
   }
-
-  writeFloatWav(tmp, wav.rate, out);
-  mkdirSync(path.join(OUT, track), { recursive: true });
-  const dst = path.join(OUT, track, `${stem}.mp3`);
-  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-c:a', 'libmp3lame', '-q:a', '3', dst]);
-  if (r.status !== 0) throw new Error(`ffmpeg failed on ${file}: ${r.stderr}`);
 
   const t = (manifest.tracks[track] ??= { bpm, bars, loop: !oneShot, seconds: Number(loopSec.toFixed(4)), stems: [] });
   if (t.bpm !== bpm || t.bars !== bars) warnings.push(`${file}: ${bpm} BPM / ${bars} bars does not match the rest of ${track} (${t.bpm} / ${t.bars})`);
@@ -152,8 +193,107 @@ for (const file of files) {
   if (wav.rate !== 48000 || wav.bits !== 24) offSpec.push(`${wav.rate} Hz / ${wav.bits}-bit`);
   console.log(`${track}/${stem}.mp3  ${bars} bars @ ${bpm}  ${mono ? 'mono  ' : 'stereo'}  ${tailSec ? `tail ${tailSec.toFixed(2)}s ${oneShot ? 'kept' : 'folded'}` : shortSec ? `padded ${shortSec.toFixed(2)}s` : 'exact'}  peak ${db(peak)} dBFS${fromAligned ? '  (aligned copy)' : ''}`);
 }
-rmSync(tmp, { force: true });
+
+// ------------------------------------------------------------ derived tracks
+
+const hasRubberBand = spawnSync('rubberband', ['--version']).status === 0;
+let stretchedWithAtempo = false;
+
+/** Stretch `ch` (one loop, tiled three times) and return the middle copy, newLen frames long. */
+function stretchTiled(rate, ch, newLen, what) {
+  const L = ch[0].length;
+  const ratio = newLen / L;
+  const tiled = ch.map((y) => { const t = new Float32Array(L * 3); t.set(y, 0); t.set(y, L); t.set(y, 2 * L); return t; });
+  writeFloatWav(tmp, rate, tiled);
+  const outFile = path.join(work, 'out.wav');
+  let r;
+  if (hasRubberBand) {
+    r = spawnSync('rubberband', ['-q', '--fine', '-t', String(ratio), tmp, outFile]);
+  } else {
+    stretchedWithAtempo = true;
+    r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', tmp, '-filter:a', `atempo=${1 / ratio}`, '-c:a', 'pcm_f32le', outFile]);
+  }
+  if (r.status !== 0) throw new Error(`stretch failed on ${what}: ${r.stderr}`);
+  return readWav(outFile).ch.map((y) => {
+    const out = new Float32Array(newLen);
+    for (let i = 0; i < newLen; i++) out[i] = y[newLen + i] ?? 0;
+    return out;
+  });
+}
+
+/**
+ * How late the stretcher puts a beat, in samples: stretch a loop of one click
+ * per beat and see where the clicks land. It is the same for any audio at the
+ * same ratio, so every stem of a tempo version gets the same correction and
+ * the stems stay locked to each other.
+ */
+function stretcherDelay(rate, L, newLen, beats) {
+  const click = new Float32Array(L);
+  for (let b = 0; b < beats; b++) {
+    const at = Math.round((b * L) / beats);
+    for (let i = 0; i < 64; i++) click[at + i] = (1 - i / 64) * (i % 2 ? -0.5 : 0.5);
+  }
+  const [y] = stretchTiled(rate, [click], newLen, 'click probe');
+  const offsets = [];
+  const win = Math.round(0.08 * rate);
+  for (let b = 1; b < beats - 1; b++) {
+    const want = Math.round((b * newLen) / beats);
+    let best = 0;
+    let bestV = 0;
+    for (let i = -win; i <= win; i++) { const v = Math.abs(y[want + i]); if (v > bestV) { bestV = v; best = i; } }
+    offsets.push(best);
+  }
+  offsets.sort((p, q) => p - q);
+  return offsets[Math.floor(offsets.length / 2)];
+}
+
+/** Rotate a loop earlier by `shift` samples (later when negative). */
+const rotate = (ch, shift) => (shift ? ch.map((y) => { const n = y.length; const s = new Float32Array(n); for (let i = 0; i < n; i++) s[i] = y[(((i + shift) % n) + n) % n]; return s; }) : ch);
+
+for (const d of DERIVED) {
+  if (d.borrow) {
+    const own = manifest.tracks[d.id];
+    const from = manifest.tracks[d.borrow];
+    if (!own || !from) continue;
+    if (own.bpm !== from.bpm || own.bars !== from.bars) { warnings.push(`${d.id}: ${own.bpm} BPM / ${own.bars} bars does not match ${d.borrow} (${from.bpm} / ${from.bars}), nothing borrowed`); continue; }
+    own.files = {};
+    for (const stem of from.stems) {
+      if (own.stems.includes(stem)) continue;
+      own.stems.push(stem);
+      own.files[stem] = `${d.borrow}/${stem}`;
+      loops.get(d.id)?.set(stem, loops.get(d.borrow).get(stem));
+    }
+    own.stems.sort();
+    console.log(`${d.id}: own stems plus ${Object.keys(own.files).join(', ')} from ${d.borrow}`);
+  }
+  if (d.stretch) {
+    const src = d.stretch.find((id) => manifest.tracks[id] && loops.has(id));
+    if (!src) continue;
+    const info = manifest.tracks[src];
+    const seconds = (info.bars * 4 * 60) / d.bpm;
+    const t = (manifest.tracks[d.id] = { bpm: d.bpm, bars: info.bars, loop: true, seconds: Number(seconds.toFixed(4)), stems: [], from: src });
+    const delays = new Map();
+    for (const stem of info.stems) {
+      const loop = loops.get(src).get(stem);
+      const L = loop.ch[0].length;
+      const newLen = Math.round(seconds * loop.rate);
+      if (!delays.has(loop.rate)) {
+        const delay = stretcherDelay(loop.rate, L, newLen, info.bars * 4);
+        delays.set(loop.rate, delay);
+        console.log(`${d.id}: stretcher delay ${((delay / loop.rate) * 1000).toFixed(1)} ms at ${loop.rate} Hz, taken out of every stem`);
+      }
+      const ch = rotate(stretchTiled(loop.rate, loop.ch, newLen, `${d.id}/${stem}`), delays.get(loop.rate));
+      const peak = guard(ch, `${d.id}/${stem} after the stretch`);
+      encode(loop.rate, ch, d.id, stem);
+      t.stems.push(stem);
+      console.log(`${d.id}/${stem}.mp3  ${info.bars} bars @ ${d.bpm}  from ${src} @ ${info.bpm}  ${ch.length === 1 ? 'mono  ' : 'stereo'}  peak ${db(peak)} dBFS`);
+    }
+  }
+}
+
+rmSync(work, { recursive: true, force: true });
 writeFileSync(path.join(OUT, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`\nWrote ${OUT}/manifest.json (${Object.keys(manifest.tracks).length} tracks).`);
-if (offSpec.length) warnings.push(`${offSpec.length} of ${Object.values(manifest.tracks).reduce((n, t) => n + t.stems.length, 0)} baked masters are ${[...new Set(offSpec)].join(', ')} (the brief asks for 48000 Hz / 24-bit); baked anyway`);
+if (stretchedWithAtempo) warnings.push('Tempo versions were stretched with ffmpeg atempo, which smears drum hits. `brew install rubberband` and bake again for clean ones');
+if (offSpec.length) warnings.push(`${offSpec.length} of ${files.length - files.filter((f) => /_fullband\.wav$/i.test(f)).length} masters are ${[...new Set(offSpec)].join(', ')} (the brief asks for 48000 Hz / 24-bit); baked anyway`);
 if (warnings.length) console.log(`\nNotes:\n- ${[...new Set(warnings)].join('\n- ')}`);

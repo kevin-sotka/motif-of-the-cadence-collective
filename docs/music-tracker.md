@@ -4,7 +4,7 @@ What The Deluxxe has recorded against the music brief (`docs/music.md`, also `mu
 
 ## Where it stands
 
-**Fernmouth: 5 of 13 tracks, 0 of 8 stingers.** Of the six the brief says to record first (3, 4, 7, 8, 9a, 9b), three are done.
+**Fernmouth: 8 of 13 tracks, 0 of 8 stingers.** All six the brief says to record first (3, 4, 7, 8, 9a, 9b) now play: 8, 9a and 9b are built from Vell I rather than recorded fresh (below).
 
 | # | Track | Recorded | In the game |
 |---|---|---|---|
@@ -15,9 +15,9 @@ What The Deluxxe has recorded against the music brief (`docs/music.md`, also `mu
 | 5 | Choir Wakes (stinger) | no | Not wired (stinger playback is not built yet) |
 | 6 | Campfire | no | Wired. Until then, a thinned Explore: bass, harmony and Liora's harp, no drums |
 | 7 | Cantor Vell I: Sustain | 2026-12-13, 7 stems (drone, no harmony, lead or Erynn) + full band reference, 16 bars | Boss phase 1, full band with the drone always up |
-| 8 | Cantor Vell II: Tone Shield | **next** | Wired as `cantor-vell-tone-shield`: boss phase 2. Until then, the greybox click |
-| 9a | Cantor Vell III: Rush (108) | **next** | Not wired: phase 3 switches tempo every 2 bars, which needs its own code |
-| 9b | Cantor Vell III: Drag (84) | **next** | Not wired, same as 9a |
+| 8 | Cantor Vell II: Tone Shield | 2026-12-13, 2 stems (stomps, choir pad), 16 bars, layered on Vell I's 7 | Boss phase 2, and phase 3's opening bars at 96 |
+| 9a | Cantor Vell III: Rush (108) | Not recorded: Tone Shield's 9 stems time-stretched to 108 by the bake | Boss phase 3, the two bars at a time she rushes |
+| 9b | Cantor Vell III: Drag (84) | Not recorded: Tone Shield's 9 stems time-stretched to 84 by the bake | Boss phase 3, the two bars at a time she drags |
 | 10 | The Rootbell Rings | no | Wired. Until then, the full Explore mix plays when Vell falls |
 | 11 | Harmonia Vision (stinger) | no | No scene for it yet |
 | 12 | Credits: Louder Than All of Them | no | No credits yet |
@@ -39,14 +39,27 @@ All nine stems run all the time, locked to the beat clock; the game only moves t
 
 One call to check: the brief says Explore starts with only drums and bass, but here the on-screen member's instrument plays from the start, so swapping is audible in the first minute. To follow the brief exactly, change `band(...)` in `updateMusic()` in `src/scenes/FernmouthScene.ts`.
 
-Music drops to half volume while a voiced line plays. When no recorded track covers the current tempo (boss phases 2 and 3 right now), the greybox click and bass come back on the next beat.
+Music drops to half volume while a voiced line plays. When no recorded track covers the current tempo, the greybox click and bass come back on the next beat; with Rush and Drag in, that no longer happens anywhere in the game.
 
 **Hollow Fight and Vell I** play the whole band (drums, bass, harmony, lead at 1, the on-screen member at 0.9, the other three at 0.4), plus Vell's drone at 1 in the boss. The choir count only thins Explore. Groove rides the same Resonant streak on every track. In game mix terms, a hollow fight lands about 2 dB above full Explore and 4 dB above first-minute Explore, and Vell I about the same as the fight, so no per-track gain was needed.
 
+## How Cantor Vell plays
+
+Kevin's call (2026-12-13): no new songs for phases 2 and 3. The whole fight is Vell I's song.
+
+- **Phase 1** is Vell I: Sustain.
+- **Phase 2** is Tone Shield: the same seven Sustain stems plus the lab's stomps (half-time, on beats 1 and 3) and choir pad (one held sung D, like the drone). The manifest points Tone Shield at Sustain's MP3s rather than copying them, and they decode once. A stem the game has never named plays at full, so the stomps and choir pad need no mix line.
+- **Phase 3** is Tone Shield at 96 until the first lurch, then Rush (108) and Drag (84) in turn, two bars each. `npm run music` makes both from the whole Tone Shield set with Rubber Band (`brew install rubberband`; without it the bake falls back to ffmpeg, which smears drum hits, and says so).
+
+The four tracks are one song to the game (`SONGS` in `src/audio/Music.ts`). Moving from phase to phase, or tempo to tempo, carries on from the same bar instead of restarting, and the song's bar 1 always sits on a two-bar line. Phase 3 books each tempo change on the beat clock a bar ahead, for the next two-bar line (`setBpmAt`), and the music swaps to the Rush or Drag version on that same beat with a 30 ms crossfade, so each two-bar block is one chord of the Dm, Bb, F, C walk. Rush and Drag start decoding when phase 2 begins.
+
+Checked in the browser by pushing Vell through all three phases: every lurch landed on a two-bar line, the music handed over on the same beat and kept its place in the song, and the greybox click never came in.
+
 ## Adding what the lab records
 
-1. Put the WAVs in `art/music/masters/`, named like the brief: `<track>_<bpm>bpm_<bars>bars_<stem>.wav`, or no `_<stem>` for a full mix. A `_fullband` file is a reference bounce and is skipped. The masters are kept out of git; keep your own copy. Not in `public/`: anything there ships with the site.
+1. Put the WAVs in `art/music/masters/`, named like the brief: `<track>_<bpm>bpm_<bars>bars_<stem>.wav`, or no `_<stem>` for a full mix. A `_fullband` file is a reference bounce and is skipped. Other spellings the lab uses go in `TRACK_ALIASES` in the bake (`cantor-vell-toneshield` is there). The masters are kept out of git; keep your own copy. Not in `public/`: anything there ships with the site.
 2. `npm run music`. For every master it cuts the file to exactly its bars, folds any reverb tail back onto bar 1, takes it down 6 dB, writes an MP3 to `public/assets/music/<track>/`, and rewrites `manifest.json`.
+   With Rubber Band the bake takes about two and a half minutes, nearly all of it stretching Rush and Drag. Since 2026-12-13 this Mac encodes with LAME 4.1 (Homebrew upgraded it alongside Rubber Band), so a rebake rewrites every MP3 even where the audio is the same. Commit only the tracks you meant to change and `git checkout --` the rest.
 3. If the track is one the game already asks for (the table above), it plays. A new one gets a `TrackId` in `src/audio/Music.ts` and a line in `updateMusic()`.
 
 Levels are set by ear in two places: `TRACK_GAIN` in `src/audio/Music.ts` (per track) and the mix in `updateMusic()` (per stem). In the browser console, `motifClock.music.setMix({ drums: 0.7 })` changes a stem live.

@@ -21,6 +21,8 @@ export class BeatClock {
   private musicBus: GainNode;
   readonly music: Music;
   private bpm: number;
+  /** A tempo change booked for a coming beat (see setBpmAt). */
+  private tempoChange: { index: number; bpm: number } | null = null;
   private nextBeatTime = 0;
   private nextBeatIndex = 0;
   private lastBeatTime = 0;
@@ -113,8 +115,24 @@ export class BeatClock {
     this.timer = window.setInterval(() => this.schedule(), 25);
   }
 
+  /** Change tempo now. Cancels a change booked with setBpmAt. */
   setBpm(bpm: number): void {
     this.bpm = bpm;
+    this.tempoChange = null;
+  }
+
+  /**
+   * Change tempo on a coming beat: the gap before beat `index` keeps the old
+   * tempo and every gap after it has the new one. Book it at least a beat
+   * ahead; the music hands over to a track at the new tempo on that same beat.
+   */
+  setBpmAt(index: number, bpm: number): void {
+    this.tempoChange = { index, bpm };
+  }
+
+  /** The tempo booked for a coming beat, if any. */
+  get pendingTempo(): number | null {
+    return this.tempoChange?.bpm ?? null;
   }
 
   toggleMute(): boolean {
@@ -173,6 +191,10 @@ export class BeatClock {
       this.lastBeatTime = this.nextBeatTime - this.interval;
     }
     while (this.nextBeatTime < now + 0.12) {
+      if (this.tempoChange && this.nextBeatIndex >= this.tempoChange.index) {
+        this.bpm = this.tempoChange.bpm;
+        this.tempoChange = null;
+      }
       const at = this.audioTime(this.nextBeatTime);
       if (at !== null) {
         // Music only starts on a beat it can hit exactly, never on one that is already late.
