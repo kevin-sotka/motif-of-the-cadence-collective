@@ -2,6 +2,21 @@
   "generated": "2026-12-13",
   "gainDb": -6,
   "tracks": {
+    "cantor-vell-sustain": {
+      "bpm": 96,
+      "bars": 16,
+      "loop": true,
+      "seconds": 40,
+      "stems": [
+        "bass",
+        "drone",
+        "drums",
+        "groove",
+        "liora",
+        "tavian",
+        "zorath"
+      ]
+    },
     "fernmouth-explore": {
       "bpm": 96,
       "bars": 16,
@@ -26,6 +41,22 @@
       "seconds": 20,
       "stems": [
         "mix"
+      ]
+    },
+    "hollow-fight": {
+      "bpm": 96,
+      "bars": 16,
+      "loop": true,
+      "seconds": 40,
+      "stems": [
+        "bass",
+        "drums",
+        "erynn",
+        "groove",
+        "harmony",
+        "lead",
+        "liora",
+        "tavian"
       ]
     },
     "motif-title-theme": {

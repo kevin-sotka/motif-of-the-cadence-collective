@@ -4,18 +4,18 @@ What The Deluxxe has recorded against the music brief (`docs/music.md`, also `mu
 
 ## Where it stands
 
-**Fernmouth: 3 of 13 tracks, 0 of 8 stingers.** Of the six the brief says to record first (3, 4, 7, 8, 9a, 9b), one is done.
+**Fernmouth: 5 of 13 tracks, 0 of 8 stingers.** Of the six the brief says to record first (3, 4, 7, 8, 9a, 9b), three are done.
 
 | # | Track | Recorded | In the game |
 |---|---|---|---|
 | 1 | Motif (Title Theme) | 2026-12-12, full mix, 16 bars | Title screen |
 | 2 | Glass Silence | 2026-12-12, full mix, 8 bars | Under the cold open dialogue on the dock, and on game over |
 | 3 | Fernmouth (Explore) | 2026-12-12, all 9 stems, 16 bars | Walking the island; stems come back as choirs are freed (below) |
-| 4 | Hollow Fight | **next** | Wired: plays during a hollow fight as soon as it exists. Until then, Explore keeps going |
+| 4 | Hollow Fight | 2026-12-13, 9 stems + full band reference, 16 bars. **In A minor, not D minor; Zorath stem is a copy of lead** (below) | During a hollow fight, full band whatever the choir count. Zorath's stem is left out until a re-bounce |
 | 5 | Choir Wakes (stinger) | no | Not wired (stinger playback is not built yet) |
 | 6 | Campfire | no | Wired. Until then, a thinned Explore: bass, harmony and Liora's harp, no drums |
-| 7 | Cantor Vell I: Sustain | **next** | Wired: boss phase 1. Until then, the greybox click |
-| 8 | Cantor Vell II: Tone Shield | **next** | Wired: boss phase 2. Until then, the greybox click |
+| 7 | Cantor Vell I: Sustain | 2026-12-13, 7 stems (drone, no harmony, lead or Erynn) + full band reference, 16 bars | Boss phase 1, full band with the drone always up |
+| 8 | Cantor Vell II: Tone Shield | **next** | Wired as `cantor-vell-tone-shield`: boss phase 2. Until then, the greybox click |
 | 9a | Cantor Vell III: Rush (108) | **next** | Not wired: phase 3 switches tempo every 2 bars, which needs its own code |
 | 9b | Cantor Vell III: Drag (84) | **next** | Not wired, same as 9a |
 | 10 | The Rootbell Rings | no | Wired. Until then, the full Explore mix plays when Vell falls |
@@ -39,11 +39,13 @@ All nine stems run all the time, locked to the beat clock; the game only moves t
 
 One call to check: the brief says Explore starts with only drums and bass, but here the on-screen member's instrument plays from the start, so swapping is audible in the first minute. To follow the brief exactly, change `band(...)` in `updateMusic()` in `src/scenes/FernmouthScene.ts`.
 
-Music drops to half volume while a voiced line plays. When no recorded track covers the current tempo (the boss right now), the greybox click and bass come back on the next beat.
+Music drops to half volume while a voiced line plays. When no recorded track covers the current tempo (boss phases 2 and 3 right now), the greybox click and bass come back on the next beat.
+
+**Hollow Fight and Vell I** play the whole band (drums, bass, harmony, lead at 1, the on-screen member at 0.9, the other three at 0.4), plus Vell's drone at 1 in the boss. The choir count only thins Explore. Groove rides the same Resonant streak on every track. In game mix terms, a hollow fight lands about 2 dB above full Explore and 4 dB above first-minute Explore, and Vell I about the same as the fight, so no per-track gain was needed.
 
 ## Adding what the lab records
 
-1. Put the WAVs in `art/music/masters/`, named like the brief: `<track>_<bpm>bpm_<bars>bars_<stem>.wav`, or no `_<stem>` for a full mix. The masters are kept out of git; keep your own copy.
+1. Put the WAVs in `art/music/masters/`, named like the brief: `<track>_<bpm>bpm_<bars>bars_<stem>.wav`, or no `_<stem>` for a full mix. A `_fullband` file is a reference bounce and is skipped. The masters are kept out of git; keep your own copy. Not in `public/`: anything there ships with the site.
 2. `npm run music`. For every master it cuts the file to exactly its bars, folds any reverb tail back onto bar 1, takes it down 6 dB, writes an MP3 to `public/assets/music/<track>/`, and rewrites `manifest.json`.
 3. If the track is one the game already asks for (the table above), it plays. A new one gets a `TrackId` in `src/audio/Music.ts` and a line in `updateMusic()`.
 
@@ -76,4 +78,20 @@ The lab sent a full band mix of Fernmouth Explore (`fernmouth-explore_96bpm_16ba
 - **In the game:** groove, Zorath, Erynn, Liora and harmony are baked from the aligned copies (2026-12-13), so every Explore stem now starts on beat 1. Before this, Zorath, Erynn, Liora and the old groove played one bar early against the arrangement.
 - **Bar 1 of Zorath, Erynn and Liora** only has what their tails fold back onto it (about 1 s for Zorath and Erynn, 2.5 s for Liora), because the lab bounced them starting at bar 2. If those parts play in bar 1 of the full band, ask for re-bounces from bar 1.
 
-To bake from aligned copies, point the bake at a folder holding them: `MUSIC_MASTERS=<dir> npm run music`. That folder needs every master, not just the aligned ones, because the bake rewrites `manifest.json` from what it finds. A plain `npm run music` bakes the unaligned 2026-12-12 Explore stems and puts Zorath, Erynn and Liora a bar early again.
+The bake now picks up an aligned copy by itself: for every master it uses `art/music/aligned/<same name>` when that exists, so a plain `npm run music` keeps the fix. `MUSIC_MASTERS=<dir>` still bakes from another folder.
+
+## Notes for the lab, from the 2026-12-13 session (Hollow Fight, Cantor Vell I)
+
+Checked every stem against its full band reference: per-stem offset by cross-correlation and by spectrogram onsets, attack timing against the 96 BPM grid, key and chord per bar, tuning against A440, and duplicates.
+
+**What is right.** Every stem starts on beat 1 at sample 0 this time, and the full band bounces do too, so nothing needed aligning. On-beat attacks land within 2 ms of the grid on drums, groove, Tavian and Liora, and everything is within a few cents of A440. Vell I follows the brief closely: the bass walks Dm, Bb, F, C two bars each (Fernmouth's loop at half speed), Liora is clearly D minor, and the drone is one sung D4 that holds pitch (median 3 cents flat). Its F sharp and C are just the 5th and 7th harmonics of a sung D.
+
+**Fix in a re-bounce:**
+
+- **Hollow Fight is in A minor, not D minor.** The brief asks for the same key and tempo as Explore. Harmony, Erynn, lead and Liora use A, C, D, E with almost no F or Bb, and the bass leans hard on A and G sharp. A minor is close to D minor, so the crossfade from Explore does not clash badly, but the change of key on every fight is audible. Ask whether that was deliberate.
+- **Hollow Fight `zorath` and `lead` are the same file**, sample for sample. One of them is the wrong bounce; the distorted guitar the brief asks for is probably the missing one. The game uses lead and leaves Zorath out until a re-bounce; the duplicate WAV is parked in `art/music/masters/2026-12-13/`, where the bake does not look.
+- **Hollow Fight `erynn` is a 97% match to `harmony`**: the organ is doubling the pad chords. Fine if intended; it means Erynn swapping in does little.
+- **Vell I has no harmony, lead or Erynn stem.** The brief asks for full stems. With the drone and the band it still sounds complete, but Erynn's swap-in is silent in the boss.
+- **Vell's drone is not quite flat:** it dips about 4 dB in the last bar of every four, like a breath, and wobbles about 30 cents either side of D. The brief asks for one held, perfectly even note.
+- **The full band bounces are not mixes of these stems.** Drums, groove and Vell's Zorath match the reference; the melodic stems barely register in it, so the full band looks like its own render. Good for a listen, not usable as a level reference.
+- **Same as last time:** 44.1 kHz, 16-bit (ask is 48 kHz, 24-bit); every stem normalized to -0.1 dBFS on its own (summed they hit +9.6 dBFS in Hollow Fight and +5.3 in Vell I); tails from 0 to 7.4 s. The bake fixes all of these, but stems at mix level with -6 dB headroom would let the game hear the lab's balance instead of guessing it.

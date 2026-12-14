@@ -146,7 +146,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.clock = getClock(FERNMOUTH_BPM);
     this.clock.setBpm(FERNMOUTH_BPM);
     const music = this.clock.music;
-    (['glass-silence', 'fernmouth-explore', 'hollow-fight', 'campfire', 'vell-sustain', 'vell-tone-shield', 'rootbell-rings'] as TrackId[])
+    (['glass-silence', 'fernmouth-explore', 'hollow-fight', 'campfire', 'cantor-vell-sustain', 'cantor-vell-tone-shield', 'rootbell-rings'] as TrackId[])
       .forEach((id) => music.preload(id));
     // The title theme hands over on a bar line; after that its 30 MB of decoded audio can go.
     this.time.delayedCall(8000, () => music.unload('motif-title-theme'));
@@ -1458,9 +1458,10 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     } else if (this.stage === 'boss') {
       // Vell III changes tempo every two bars; until 9a and 9b exist the click carries it.
       const phase = this.boss?.phase ?? 1;
-      const id: TrackId | null = phase === 1 ? 'vell-sustain' : phase === 2 ? 'vell-tone-shield' : null;
+      const id: TrackId | null = phase === 1 ? 'cantor-vell-sustain' : phase === 2 ? 'cantor-vell-tone-shield' : null;
       track = id && music.has(id) ? id : null;
-      mix = full;
+      // The drone is Vell's held D: it sits under everything, whoever is on screen.
+      mix = { ...full, drone: 1 };
     } else if (this.stage === 'campfire') {
       // No Campfire track yet: thin the island's song down to something quiet to talk over.
       if (music.has('campfire')) track = 'campfire';
@@ -1468,7 +1469,9 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     } else if (this.coldOpen) {
       track = 'glass-silence';
     } else if (inHollow && music.has('hollow-fight')) {
+      // A fight is the whole band at full tilt, however many choirs are back; only Explore holds stems back.
       track = 'hollow-fight';
+      mix = full;
     }
     if (track === 'glass-silence' || track === 'campfire') mix = { mix: 1 };
 
