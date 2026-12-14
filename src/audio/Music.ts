@@ -9,6 +9,12 @@
  *
  * A track that is not in the manifest yet never plays: `has()` is false and
  * the greybox click carries that part of the game until the lab records it.
+ *
+ * Cantor Vell's fight is one song in four tracks (see SONGS): they share a
+ * place in the song, so a phase change or a tempo change carries on from the
+ * same bar instead of starting over. When the beat clock changes tempo, the
+ * version of the wanted track at the new tempo (TEMPO_VERSIONS) takes over on
+ * that same beat.
  */
 
 /** Track ids, named like the master files. Numbers are the music brief's. */
@@ -20,12 +26,35 @@ export type TrackId =
   | 'campfire' //           6  the campfire talk
   | 'cantor-vell-sustain' // 7  boss phase 1
   | 'cantor-vell-tone-shield' // 8  boss phase 2
+  | 'cantor-vell-rush' //    9a  boss phase 3 at 108: Tone Shield stretched
+  | 'cantor-vell-drag' //    9b  boss phase 3 at 84: Tone Shield stretched
   | 'rootbell-rings'; //   10  Vell falls
 
 /** Target level per stem, 0 to 1. A full-mix track has one stem called 'mix'. */
 export type Mix = Record<string, number>;
 
-interface TrackInfo { bpm: number; bars: number; loop: boolean; seconds: number; stems: string[] }
+interface TrackInfo {
+  bpm: number;
+  bars: number;
+  loop: boolean;
+  seconds: number;
+  stems: string[];
+  /** Stems borrowed from another track: stem -> '<track>/<stem>' (the MP3 path without .mp3). */
+  files?: Record<string, string>;
+}
+
+/** Tracks that are one piece of music: they share a place in the song. */
+const SONGS: Partial<Record<TrackId, string>> = {
+  'cantor-vell-sustain': 'cantor-vell',
+  'cantor-vell-tone-shield': 'cantor-vell',
+  'cantor-vell-rush': 'cantor-vell',
+  'cantor-vell-drag': 'cantor-vell',
+};
+/** Where to look when the clock's tempo is not the wanted track's own. */
+const TEMPO_VERSIONS: Partial<Record<TrackId, TrackId[]>> = {
+  'cantor-vell-sustain': ['cantor-vell-rush', 'cantor-vell-drag'],
+  'cantor-vell-tone-shield': ['cantor-vell-rush', 'cantor-vell-drag'],
+};
 
 interface Playing {
   id: TrackId;
@@ -61,6 +90,8 @@ export class Music {
   private wanted: TrackId | null = null;
   private mix: Mix = {};
   private ducked = false;
+  /** Per song, the beat index of bar 1. Always a multiple of 8, so two-bar blocks land on (index % 8 === 0). */
+  private songStart = new Map<string, number>();
 
   constructor(private ctx: AudioContext, destination: AudioNode) {
     this.out = ctx.createGain();
@@ -136,25 +167,42 @@ export class Music {
    */
   beat(time: number, index: number, bpm: number, epoch: number): void {
     const cur = this.current;
-    if (cur && (cur.epoch !== epoch || cur.info.bpm !== bpm)) {
-      // A new epoch means it is already out of step, so cut it now; a tempo change waits for its beat.
-      this.fadeOut(cur, cur.epoch !== epoch ? this.ctx.currentTime : time, 0.03);
+    const want = this.wanted ? this.atTempo(this.wanted, bpm) : null;
+    if (cur && cur.epoch !== epoch) {
+      // A new epoch means it is already out of step, so cut it now.
+      this.fadeOut(cur, this.ctx.currentTime, 0.03);
       this.current = null;
       // Same track, same tempo: pick it back up mid-loop, in step with the beat.
-      if (cur.info.bpm === bpm && this.wanted === cur.id) this.start(cur.id, time, index, cur.startIndex, epoch, 0.03);
+      if (cur.info.bpm === bpm && want === cur.id) this.start(cur.id, time, index, cur.startIndex, epoch, 0.03);
       return;
     }
-    const want = this.wanted;
+    if (cur && cur.info.bpm !== bpm) {
+      // A tempo change cuts on its beat. If the wanted track has a version at the
+      // new tempo, it takes over on this same beat, from the same place in the song.
+      this.fadeOut(cur, time, 0.03);
+      this.current = null;
+      if (want && this.isReady(want) && SONGS[want] && SONGS[want] === SONGS[cur.id]) this.start(want, time, index, index, epoch, 0.03);
+      return;
+    }
     if (!want || cur?.id === want || index % 4 !== 0 || !this.isReady(want)) return;
-    if (this.tracks![want].bpm !== bpm) return;
     if (cur) this.fadeOut(cur, time, CROSSFADE);
     this.start(want, time, index, index, epoch, cur ? CROSSFADE : 0.02);
+  }
+
+  /** The wanted track, or its version at this tempo; null when there is none. */
+  private atTempo(id: TrackId, bpm: number): TrackId | null {
+    const info = this.tracks?.[id];
+    if (info?.bpm === bpm) return id;
+    return TEMPO_VERSIONS[id]?.find((v) => this.tracks?.[v]?.bpm === bpm) ?? null;
   }
 
   /** Free a decoded track that will not come back soon (the title theme). */
   unload(id: TrackId): void {
     if (this.current?.id === id || this.wanted === id) return;
-    for (const key of [...this.decoded.keys()]) if (key.startsWith(`${id}/`)) this.decoded.delete(key);
+    // A stem another loaded track borrows stays.
+    const keep = new Set<string>();
+    for (const other of this.loading.keys()) if (other !== id) this.files(other).forEach((f) => keep.add(f));
+    for (const f of this.files(id)) if (!keep.has(f)) this.decoded.delete(f);
     this.loading.delete(id);
   }
 
@@ -168,9 +216,18 @@ export class Music {
     return this.manifest;
   }
 
+  /** Where a stem's MP3 lives (without .mp3); also its key in `decoded`, so a borrowed stem decodes once. */
+  private file(id: TrackId, stem: string): string {
+    return this.tracks?.[id]?.files?.[stem] ?? `${id}/${stem}`;
+  }
+
+  private files(id: TrackId): string[] {
+    return this.tracks?.[id]?.stems.map((s) => this.file(id, s)) ?? [];
+  }
+
   private isReady(id: TrackId): boolean {
     const info = this.tracks?.[id];
-    return !!info && info.stems.every((s) => this.decoded.has(`${id}/${s}`));
+    return !!info && this.files(id).every((f) => this.decoded.has(f));
   }
 
   private load(id: TrackId): Promise<void> {
@@ -180,7 +237,8 @@ export class Music {
         const info = this.tracks?.[id];
         if (!info) return;
         await Promise.all(info.stems.map(async (stem) => {
-          const key = `${id}/${stem}`;
+          const key = this.file(id, stem);
+          if (this.decoded.has(key)) return;
           try {
             const res = await fetch(`assets/music/${key}.mp3`);
             if (!res.ok) return;
@@ -203,6 +261,12 @@ export class Music {
 
   private start(id: TrackId, time: number, index: number, startIndex: number, epoch: number, fadeIn: number): void {
     const info = this.tracks![id];
+    const song = SONGS[id];
+    if (song) {
+      // Every track of a song keeps one place in it, counted in beats whatever the tempo.
+      if (!this.songStart.has(song)) this.songStart.set(song, index - (((index % 8) + 8) % 8));
+      startIndex = this.songStart.get(song)!;
+    }
     const loopBeats = info.bars * 4;
     const beatsIn = info.loop ? (((index - startIndex) % loopBeats) + loopBeats) % loopBeats : 0;
     const offset = beatsIn * (60 / info.bpm);
@@ -214,14 +278,15 @@ export class Music {
     const stems: Playing['stems'] = new Map();
     for (const stem of info.stems) {
       const src = this.ctx.createBufferSource();
-      src.buffer = this.decoded.get(`${id}/${stem}`)!;
+      src.buffer = this.decoded.get(this.file(id, stem))!;
       if (info.loop) {
         src.loop = true;
         src.loopStart = 0;
         src.loopEnd = info.seconds;
       }
       const gain = this.ctx.createGain();
-      gain.gain.value = this.mix[stem] ?? (stem === 'mix' ? 1 : 0);
+      // A stem the game has not named yet (a new one from the lab) plays at full.
+      gain.gain.value = this.mix[stem] ?? 1;
       src.connect(gain).connect(bus);
       src.start(time, offset);
       stems.set(stem, { src, gain });

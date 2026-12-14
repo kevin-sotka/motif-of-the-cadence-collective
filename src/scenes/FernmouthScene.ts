@@ -992,6 +992,9 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
 
   private loseRun(): void {
     this.stage = 'gameover';
+    // Back to the island's tempo, so Glass Silence can play even if Vell's voice had it lurching.
+    this.clock.setBpm(FERNMOUTH_BPM);
+    this.tempoWarn = null;
     this.swapReadyAt = this.time.now + 1200;
     this.registry.set('retry', true);
     this.time.delayedCall(1200, () => this.voice.say(['SY-01']));
@@ -1180,7 +1183,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
    * Cantor Vell fights to the beat: whatever was telegraphed last beat lands
    * now, then the next step of her pattern shows its telegraph.
    */
-  private bossOnBeat(_index: number): void {
+  private bossOnBeat(index: number): void {
     const boss = this.boss!;
     if (boss.transitioning) return;
 
@@ -1200,15 +1203,17 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       if (pool && this.voice.bark(pool)) this.nextBossBarkAt = this.time.now + Phaser.Math.Between(6000, 10000);
     }
 
-    // Phase 3: the tempo lurches every two bars, announced a bar ahead.
+    // Phase 3: the tempo lurches every two bars, announced a bar ahead. The
+    // change is booked on the clock for the next two-bar line, where the music
+    // swaps to its Rush or Drag version on the same beat.
     if (boss.phase === 3) {
-      const inCycle = boss.step % 8;
-      if (inCycle === 4) {
+      const inBlock = ((index % 8) + 8) % 8;
+      if (inBlock === 4 && this.tempoWarn === null && boss.step >= 4) {
         this.tempoWarn = this.clock.tempo === 108 ? 84 : 108;
+        this.clock.setBpmAt(index + 4, this.tempoWarn);
         this.voice.bark(this.tempoWarn > FERNMOUTH_BPM ? 'RB-43' : 'RB-44', true);
         this.toast(this.tempoWarn > FERNMOUTH_BPM ? 'Her voice is about to rush...' : 'Her voice is about to drag...');
-      } else if (inCycle === 0 && this.tempoWarn !== null) {
-        this.clock.setBpm(this.tempoWarn);
+      } else if (inBlock === 0 && this.tempoWarn !== null) {
         this.floatText(boss.x, boss.y - 110, `${this.tempoWarn} BPM`, this.tempoWarn > FERNMOUTH_BPM ? '#ff4b3e' : '#9fe8ff');
         this.tempoWarn = null;
       }
@@ -1333,6 +1338,9 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.shatterAllGlass();
     [880, 659, 440].forEach((f, i) => this.time.delayedCall(i * 120, () => this.clock.sfx(f, 0.5, 'sawtooth', 0.06, f * 0.98)));
     if (phase === 2) {
+      // Phase 3's Rush and Drag versions decode while she holds the shield up.
+      this.clock.music.preload('cantor-vell-rush');
+      this.clock.music.preload('cantor-vell-drag');
       this.voice.say(['RB-30', 'RB-31']);
       this.toast('Crack her shield with Resonant hits.');
     }
@@ -1456,10 +1464,13 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       track = music.has('rootbell-rings') ? 'rootbell-rings' : 'fernmouth-explore';
       mix = { ...full, ...band(0.8) };
     } else if (this.stage === 'boss') {
-      // Vell III changes tempo every two bars; until 9a and 9b exist the click carries it.
+      // Phase 2 is Vell I's stems plus Tone Shield's stomps and choir pads (Sustain
+      // alone until those arrive). Phase 3 asks for the same track; whenever the
+      // clock is at 108 or 84, the music plays its Rush or Drag version instead.
       const phase = this.boss?.phase ?? 1;
-      const id: TrackId | null = phase === 1 ? 'cantor-vell-sustain' : phase === 2 ? 'cantor-vell-tone-shield' : null;
-      track = id && music.has(id) ? id : null;
+      const shield: TrackId = music.has('cantor-vell-tone-shield') ? 'cantor-vell-tone-shield' : 'cantor-vell-sustain';
+      const id: TrackId = phase === 1 ? 'cantor-vell-sustain' : shield;
+      track = music.has(id) ? id : null;
       // The drone is Vell's held D: it sits under everything, whoever is on screen.
       mix = { ...full, drone: 1 };
     } else if (this.stage === 'campfire') {
