@@ -505,6 +505,12 @@ export const SCRIPT: Record<string, ScriptLine> = {
   "text": "Shield's down! Everything you've got!",
   "dur": 2.23
  },
+ "RB-37": {
+  "speaker": "ERYNN",
+  "voiced": false,
+  "text": "She's guarding the bell. Hit her on the beat to pull her off it, then put a shot in the bell.",
+  "dur": 6.64
+ },
  "RB-40": {
   "speaker": "VELL",
   "voiced": true,

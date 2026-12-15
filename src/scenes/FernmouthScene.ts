@@ -68,6 +68,12 @@ const px = (t: number) => t * TILE + TILE / 2;
 const FLOOR_SQUASH = 0.75;
 const groundDist = (x1: number, y1: number, x2: number, y2: number) => Math.hypot(x2 - x1, (y2 - y1) / FLOOR_SQUASH);
 const DEPTH = { overlay: 5000, text: 6000 };
+/** Phase 2: beats Vell chases whoever drew her off the bell. */
+const LURE_BEATS = 8;
+/** Phase 2: how far off her post (px) she must be before a shot can reach the bell. */
+const BELL_OPEN_DIST = 56;
+/** Where she stops short of the hero while chasing, so the chase is a threat and not a body slam. */
+const LURE_STANDOFF = 44;
 
 export class FernmouthScene extends Phaser.Scene implements CombatApi {
   // Public state the HUD reads every frame
@@ -126,6 +132,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   private enemyAware = new Set<string>();
   private villagePatrolSeen = false;
   private nextBossBarkAt = 0;
+  /** The "shoot the bell" hint has been shown this fight. */
+  private bellHintShown = false;
   private buffered: { slot: Slot; member: number; resonant: boolean; expires: number } | null = null;
   private dashQueuedAt = 0;
   private prepared: PreparedMove[] = [];
@@ -305,6 +313,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.enemyAware.clear();
     this.villagePatrolSeen = false;
     this.nextBossBarkAt = 0;
+    this.bellHintShown = false;
     this.coldOpen = false;
   }
 
@@ -373,7 +382,9 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     if (this.boss) {
       this.boss.drift(time);
       this.bossContact();
+      this.checkBellShots();
     }
+    this.frameBell();
 
     this.standingOnGlass(delta);
     this.sortByFeet();
@@ -895,31 +906,23 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     if (v.shield > 0) {
       if (opts.tick) return;
       if (opts.resonant) {
-        v.shield -= 1;
+        // The shield holds, but a hit on the beat gets under her skin: she leaves the bell to chase.
         this.feel.sparks(v.x, v.y - 50, 10, 0x9fe8ff, dir);
         this.feel.ring(v.x, v.y - 8, 40, 0x9fe8ff, 240);
-        if (v.shield > 0) {
-          this.floatText(v.x, v.y - 104, 'CRACK', '#9fe8ff');
-          this.feel.hitstop(FEEL.hitstop.shieldCrack);
-          this.feel.shake('heavy');
-          this.clock.cue('shield-crack', 0.8, [2000, 0.15, 'square', 0.08, 900]);
-          this.voice.bark(['RB-32', 'RB-33', 'RB-34', 'RB-35']);
-        } else {
-          // Shield breaks: she is exposed for a bar, and sings it back two bars later.
-          this.floatText(v.x, v.y - 104, 'SHIELD BROKEN', '#9fe8ff');
-          this.feel.hitstop(FEEL.hitstop.shieldBreak);
-          this.feel.shake('phase');
-          this.feel.shards(v.x, v.y - 30, 18, 0x9fe8ff);
-          this.cameras.main.flash(120, 159, 232, 255);
-          [2637, 1975, 1318].forEach((f, i) => this.time.delayedCall(i * 50, () => this.clock.sfx(f, 0.25, 'square', 0.07, f / 3)));
-          v.stunUntil = this.time.now + this.clock.interval * 1000 * 4;
-          v.shieldBackAt = v.step + 12;
-          this.prepared = [];
-          this.voice.bark('RB-36', true);
-          this.toast('Exposed! Every hit lands harder for one bar.');
+        this.feel.shake('resonant');
+        this.clock.cue('shield-crack', 0.5, [2000, 0.15, 'square', 0.06, 900]);
+        const fresh = !v.lured;
+        v.luredUntil = v.step + LURE_BEATS;
+        if (fresh) {
+          this.floatText(v.x, v.y - 104, 'DRAWN OFF', '#f2c14e');
+          this.voice.bark('RB-35', true);
+          if (!this.bellHintShown) {
+            this.bellHintShown = true;
+            this.toast('She is off the bell. Get it in the open and shoot it!');
+          }
         }
       } else {
-        this.floatText(v.x, v.y - 104, 'Only Resonant hits crack it', '#9fe8ff');
+        this.floatText(v.x, v.y - 104, 'Only Resonant hits draw her off', '#9fe8ff');
         this.feel.sparks(v.x - dir.x * 20, v.y - 40, 3, 0x9fe8ff, dir.clone().negate());
         this.clock.sfx(1600, 0.04, 'sine', 0.04);
       }
@@ -1023,6 +1026,13 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     b.setData('resonant', resonant);
     if (resonant) b.setScale(1.5).setTint(0xf2c14e);
     this.bolts.add(b);
+    // Aim assist on the open Rootbell: a shot within about 25 degrees of it bends onto it,
+    // so a keyboard's eight directions can still find a target the size of a bell.
+    if (owner === 'player' && this.bellOpen()) {
+      const bell = this.bellPoint();
+      const to = new Phaser.Math.Vector2(bell.x - x, bell.y - y);
+      if (to.length() < 300 && Math.abs(Phaser.Math.Angle.Wrap(to.angle() - dir.angle())) < 0.45) dir = to.normalize();
+    }
     b.setVelocity(dir.x * speed, dir.y * speed);
     this.time.delayedCall(3000, () => b.destroy());
   }
@@ -1160,10 +1170,13 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.registry.set('checkpoint', 'boss');
     this.paintTiles(this.layout.gate, T.GATE);
     this.boss = new Vell(this, px(this.layout.bossSpawn.x), px(this.layout.bossSpawn.y));
+    this.boss.guard = new Phaser.Math.Vector2(px(this.layout.bell.x), px(this.layout.bell.y + 5));
     this.physics.add.collider(this.boss, this.ground);
     this.physics.add.overlap(this.bolts, this.boss, (b) => {
       const bolt = b as Phaser.Physics.Arcade.Image;
       if (bolt.getData('owner') !== 'player' || !this.boss) return;
+      // Drawn off the bell she has eyes only for whoever lured her: shots fly past her shield to the bell.
+      if (this.bellOpen()) return;
       this.hitTarget(this.boss, bolt.getData('damage') as number, { resonant: !!bolt.getData('resonant') }, new Phaser.Math.Vector2(bolt.x, bolt.y));
       bolt.destroy();
     });
@@ -1223,6 +1236,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       this.prepared = [];
       return;
     }
+    if (boss.phase === 2) this.positionGuard(boss);
     this.prepared.forEach((p) => this.runVellMove(p));
     this.prepared = boss.take().map((move) => this.telegraphVellMove(move));
   }
@@ -1296,6 +1310,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
         this.clock.sfx(2093, 0.4, 'sine', 0.05, 1046);
         break;
       case 'glide': {
+        if (boss.phase === 2) break; // her post is the bell, and the lure moves her
         const arena = this.layout.bossArena;
         const left = (arena.x + 4) * TILE;
         const right = (arena.x + arena.w - 4) * TILE;
@@ -1341,8 +1356,10 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       // Phase 3's Rush and Drag versions decode while she holds the shield up.
       this.clock.music.preload('cantor-vell-rush');
       this.clock.music.preload('cantor-vell-drag');
-      this.voice.say(['RB-30', 'RB-31']);
-      this.toast('Crack her shield with Resonant hits.');
+      // She falls back to guard the Rootbell.
+      if (v.guard) v.anchor.copy(v.guard);
+      this.voice.say(['RB-30', 'RB-37']);
+      this.toast('She is guarding the Rootbell. Draw her off with a Resonant hit, then shoot the bell.');
     }
     else {
       // Her summoned guards were glass made by her voice; it cracks, so do they.
@@ -1351,6 +1368,111 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       this.nextBossBarkAt = this.time.now + 12000;
       this.tempoWarn = null;
     }
+  }
+
+  /**
+   * Phase 2, once a beat: while drawn off she lunges toward whoever lured her,
+   * stopping a little short; otherwise, with her shield up, she goes home to the bell.
+   */
+  private positionGuard(v: Vell): void {
+    if (!v.guard) return;
+    if (v.lured) {
+      const arena = this.layout.bossArena;
+      const toward = new Phaser.Math.Vector2(v.x - this.hero.x, v.y - this.hero.y);
+      if (toward.lengthSq() < 0.01) toward.set(0, -1);
+      toward.normalize().scale(LURE_STANDOFF);
+      v.anchor.set(
+        Phaser.Math.Clamp(this.hero.x + toward.x, (arena.x + 3) * TILE, (arena.x + arena.w - 3) * TILE),
+        Phaser.Math.Clamp(this.hero.y + toward.y, (arena.y + 6) * TILE, (arena.y + arena.h - 3) * TILE),
+      );
+    } else if (v.shield > 0) {
+      if (v.luredUntil >= 0 && v.anchor.distance(v.guard) > 1) {
+        v.luredUntil = -1;
+        this.floatText(v.x, v.y - 104, 'BACK TO THE BELL', '#9fe8ff');
+      }
+      v.anchor.copy(v.guard);
+    }
+  }
+
+  /** The bell is open to a shot when she is drawn off and far enough from her post. */
+  private bellOpen(): boolean {
+    const v = this.boss;
+    return !!v && v.phase === 2 && v.shield > 0 && !v.transitioning && v.lured && !!v.guard
+      && Phaser.Math.Distance.Between(v.x, v.y, v.guard.x, v.guard.y) > BELL_OPEN_DIST;
+  }
+
+  /** Centre of the bronze bell inside the root cage, from the painted prop. */
+  private bellPoint(): Phaser.Math.Vector2 {
+    return new Phaser.Math.Vector2(px(this.layout.bell.x), px(this.layout.bell.y) - 8);
+  }
+
+  /** Phase 2: player shots that reach the Rootbell either ring it or bounce off her note. */
+  private checkBellShots(): void {
+    const v = this.boss;
+    if (!v || v.phase !== 2 || v.shield === 0 || v.transitioning) return;
+    const bell = this.bellPoint();
+    this.bolts.getChildren().slice().forEach((c) => {
+      const b = c as Phaser.Physics.Arcade.Image;
+      if (!b.active || b.getData('owner') !== 'player') return;
+      if (Math.abs(b.x - bell.x) > 18 || Math.abs(b.y - bell.y) > 20) return;
+      if (this.bellOpen()) {
+        b.destroy();
+        this.ringBell(v);
+      } else if (!b.getData('pierce')) {
+        b.destroy();
+        this.floatText(bell.x, bell.y - 30, 'SHE COVERS IT', '#9fe8ff');
+        this.feel.sparks(bell.x, bell.y, 4, 0x9fe8ff);
+        this.clock.sfx(1760, 0.08, 'sine', 0.04, 1318);
+      }
+    });
+  }
+
+  /**
+   * Phase 2: ease the camera up so the Rootbell stays on screen while the band
+   * is down-field luring her; it eases back once the shield is gone.
+   */
+  private frameBell(): void {
+    const cam = this.cameras.main;
+    const v = this.boss;
+    const want = v && v.phase === 2 && v.shield > 0 && this.stage === 'boss'
+      ? Phaser.Math.Clamp(this.hero.y - this.bellPoint().y - 110, 0, 90) : 0;
+    const now = cam.followOffset.y;
+    if (Math.abs(want - now) > 0.5) cam.setFollowOffset(0, now + (want - now) * 0.06);
+  }
+
+  /** The bell remembers its own chord for a moment: it rings against her note and her shield shatters. */
+  private ringBell(v: Vell): void {
+    const bell = this.bellPoint();
+    this.bell.setFrame(1);
+    this.time.delayedCall(this.clock.interval * 1000 * 2, () => { if (this.stage === 'boss') this.bell.setFrame(0); });
+    this.floatText(bell.x, bell.y - 44, 'THE BELL RINGS', '#f2c14e');
+    this.flashCircle(bell.x, bell.y, 30, 0xf2c14e);
+    this.feel.ring(bell.x, bell.y, 120, 0xf2c14e, 700);
+    this.feel.ring(bell.x, bell.y, 60, 0xffe2a0, 400);
+    this.feel.sparks(bell.x, bell.y, 16, 0xf2c14e);
+    this.cameras.main.flash(200, 242, 193, 78);
+    // A D minor chord, struck: low bronze under it, then the chord, then a shimmer.
+    this.clock.sfx(73, 1.6, 'sine', 0.3, 72);
+    [147, 294, 349, 440, 587].forEach((f, i) => this.time.delayedCall(i * 25, () => this.clock.sfx(f, 1.4, 'triangle', 0.09)));
+    this.time.delayedCall(180, () => this.clock.sfx(1175, 0.9, 'sine', 0.04, 1180));
+    this.breakShield(v, new Phaser.Math.Vector2(v.x - bell.x, v.y - bell.y).normalize());
+  }
+
+  /** Shield breaks: she is exposed for a bar, and sings it back two bars later. */
+  private breakShield(v: Vell, dir: Phaser.Math.Vector2): void {
+    v.shield = 0;
+    v.luredUntil = -1;
+    this.floatText(v.x, v.y - 104, 'SHIELD BROKEN', '#9fe8ff');
+    this.feel.hitstop(FEEL.hitstop.shieldBreak);
+    this.feel.shake('phase');
+    this.feel.shards(v.x, v.y - 30, 18, 0x9fe8ff);
+    this.feel.sparks(v.x, v.y - 50, 10, 0x9fe8ff, dir);
+    [2637, 1975, 1318].forEach((f, i) => this.time.delayedCall(i * 50, () => this.clock.sfx(f, 0.25, 'square', 0.07, f / 3)));
+    v.stunUntil = this.time.now + this.clock.interval * 1000 * 4;
+    v.shieldBackAt = v.step + 12;
+    this.prepared = [];
+    this.voice.bark('RB-36', true);
+    this.toast('Exposed! Every hit lands harder for one bar.');
   }
 
   private bossContact(): void {
@@ -1543,6 +1665,14 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       g.fillStyle(color, 0.12 + (1 - phase) * 0.15).fillEllipse(z.x, z.y, z.r * 2, z.r * 2 * FLOOR_SQUASH);
       g.lineStyle(1, color, 0.6).strokeEllipse(z.x, z.y, z.r * 2, z.r * 2 * FLOOR_SQUASH);
     });
+    // Phase 2: the Rootbell glints gold while she is off it, so the shot reads.
+    if (this.bellOpen()) {
+      const b = this.bellPoint();
+      const pulse = 0.5 + 0.5 * Math.sin(time / 90);
+      top.fillStyle(0xf2c14e, 0.25 + pulse * 0.2).fillCircle(b.x, b.y, 13);
+      top.lineStyle(2, 0xffe2a0, 0.7 + pulse * 0.3).strokeCircle(b.x, b.y, 16 + pulse * 5);
+      top.lineStyle(1, 0xf2c14e, 0.5 * (1 - pulse)).strokeCircle(b.x, b.y, 24 + pulse * 10);
+    }
     // Shield and hymn wrap the whole standing figure
     if (time < this.shieldUntil) top.lineStyle(2, 0x3fc1c9, 0.8).strokeEllipse(hx, hy - 22, 36, 54);
     if (time < this.hymnUntil) top.lineStyle(1, 0xf2c14e, 0.6).strokeEllipse(hx, hy - 22, 44, 62);
