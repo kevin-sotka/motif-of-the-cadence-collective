@@ -14,6 +14,7 @@ import { Enemy, type CombatApi } from '../entities/Enemy';
 import { Vell, VELL_GLASS_BEATS, type VellMove } from '../entities/Vell';
 import { Feel, FEEL, SHOW_TIMING, type Weight } from '../combat/Feel';
 import { Villagers } from '../world/Villagers';
+import { FrogChoir } from '../world/FrogChoir';
 
 interface MemberState {
   def: MemberDef;
@@ -55,7 +56,7 @@ interface ArenaState {
   def: ArenaDef;
   triggered: boolean;
   cleared: boolean;
-  choir: Phaser.GameObjects.Image;
+  choir: FrogChoir;
   shade: Phaser.GameObjects.Rectangle;
 }
 
@@ -327,7 +328,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
       const r = def.rect;
       const shade = this.add.rectangle(r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE, 0x05030f, 0.5)
         .setOrigin(0, 0).setDepth(DEPTH.overlay);
-      const choir = this.add.image(px(def.choir.x), px(def.choir.y) + 8, 'frog-choir', allCleared ? 1 : 0).setOrigin(0.5, 1).setDepth(px(def.choir.y) + 6);
+      const choir = new FrogChoir(this, px(def.choir.x), px(def.choir.y) + 8, px(def.choir.y) + 6,
+        { feel: this.feel, clock: this.clock, area: { x: r.x * TILE, y: r.y * TILE, w: r.w * TILE, h: r.h * TILE }, overDepth: DEPTH.overlay + 1 });
       const state: ArenaState = { def, triggered: allCleared, cleared: allCleared, choir, shade };
       if (allCleared) this.freeChoir(state, true);
       this.arenas.push(state);
@@ -347,6 +349,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.clock.update();
     this.updateMusic(time);
     this.villagers.update();
+    this.arenas.forEach((a) => a.choir.update());
     const input = this.controls.read();
     this.inputSource = this.controls.lastSource;
     if (input.mute) this.muted = this.clock.toggleMute();
@@ -633,6 +636,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const api: CombatApi = this;
     this.enemies.getChildren().forEach((c) => (c as Enemy).onBeat(api));
     if (this.boss && this.stage === 'boss') this.bossOnBeat(index);
+    this.arenas.forEach((a) => a.choir.onBeat(index, this.hero.x, this.hero.y));
   }
 
   /** Was this action on the beat? Updates the Groove streak either way. */
@@ -1141,16 +1145,21 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
 
   private freeChoir(a: ArenaState, silent: boolean): void {
     a.cleared = true;
-    a.choir.setFrame(1);
-    this.tweens.add({ targets: a.shade, alpha: 0, duration: silent ? 1 : 1800 });
     const m = this.members.find((mm) => mm.def.id === a.def.unlocks)!;
-    m.ability2Unlocked = true;
-    if (silent) return;
-    const lines: Record<string, string[]> = { liora: ['FM-10', 'FM-11'], erynn: ['FM-20', 'FM-21'], tavian: ['FM-30', 'FM-31'] };
-    this.voice.say(lines[m.def.id] ?? []);
-    if (this.clock.hasSample('choir-freed')) this.clock.cue('choir-freed', 0.8);
-    else [587, 698, 880].forEach((f, i) => this.time.delayedCall(i * 140, () => this.clock.sfx(f, 0.3, 'sine', 0.1)));
-    if (this.arenas.every((s) => s.cleared)) this.voice.say(['FM-40']);
+    if (silent) {
+      a.shade.setAlpha(0);
+      m.ability2Unlocked = true;
+      a.choir.singNow();
+      return;
+    }
+    // The glass cracks on the beat and shatters (src/world/FrogChoir.ts); the band reacts as the frogs sing.
+    a.choir.wake(() => {
+      this.tweens.add({ targets: a.shade, alpha: 0, duration: 900, ease: 'Quad.easeOut' });
+      m.ability2Unlocked = true;
+      const lines: Record<string, string[]> = { liora: ['FM-10', 'FM-11'], erynn: ['FM-20', 'FM-21'], tavian: ['FM-30', 'FM-31'] };
+      this.voice.say(lines[m.def.id] ?? []);
+      if (this.arenas.every((s) => s.cleared)) this.voice.say(['FM-40']);
+    });
   }
 
   private openGate(): void {

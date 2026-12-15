@@ -1,5 +1,5 @@
 {
-  "total": 5.5623,
+  "total": 5.6325,
   "calls": [
     {
       "at": "2026-12-12T03:49:15.412Z",
@@ -30,24 +30,6 @@
       "out": "art/raw/zorath-attack-down.png",
       "refs": 3,
       "cost": 0.051284615
-    },
-    {
-      "at": "2026-12-12T04:30:00.000Z",
-      "out": "art/raw/erynn-sheet.png",
-      "refs": 2,
-      "cost": 0.0546
-    },
-    {
-      "at": "2026-12-12T04:30:00.000Z",
-      "out": "art/raw/tavian-sheet.png",
-      "refs": 2,
-      "cost": 0.0514
-    },
-    {
-      "at": "2026-12-12T04:30:00.000Z",
-      "out": "art/raw/liora-sheet.png",
-      "refs": 2,
-      "cost": 0.057
     },
     {
       "at": "2026-12-12T04:25:07.568Z",
@@ -186,6 +168,24 @@
       "out": "art/raw/sections/r3-c1.png",
       "refs": 3,
       "cost": 0.092269208
+    },
+    {
+      "at": "2026-12-12T04:30:00.000Z",
+      "out": "art/raw/erynn-sheet.png",
+      "refs": 2,
+      "cost": 0.0546
+    },
+    {
+      "at": "2026-12-12T04:30:00.000Z",
+      "out": "art/raw/tavian-sheet.png",
+      "refs": 2,
+      "cost": 0.0514
+    },
+    {
+      "at": "2026-12-12T04:30:00.000Z",
+      "out": "art/raw/liora-sheet.png",
+      "refs": 2,
+      "cost": 0.057
     },
     {
       "at": "2026-12-12T04:30:24.391Z",
@@ -414,6 +414,12 @@
       "out": "art/raw/sections/r4-c10.png",
       "refs": 4,
       "cost": 0.081054503
+    },
+    {
+      "at": "2026-12-15T01:08:05.179Z",
+      "out": "art/raw/prop-frog-choir-sing.png",
+      "refs": 2,
+      "cost": 0.069984024
     },
     {
       "at": "2026-12-15T01:09:36.614Z",
