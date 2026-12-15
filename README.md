@@ -2,7 +2,7 @@
 
 A 3/4-view pixel art action RPG set in the Cadence Isles, where music is magic. A band of four (Zorath, Liora, Erynn and Tavian) fights the Unison Choir in real time, and every attack hits harder on the beat.
 
-This is the first slice: the island of Fernmouth and its boss, Cantor Vell. The band, the enemies, the boss, the island and its props are painted pixel art, and every story line and combat bark is voiced. The music is still a 96 BPM click track in D minor standing in for The Deluxxe's score.
+This is the first slice: the island of Fernmouth and its boss, Cantor Vell. The band, the enemies, the boss, the island and its props are painted pixel art, and every story line and combat bark is voiced. The music is The Deluxxe's score, locked to the 96 BPM beat clock, with a click in D minor standing in wherever a track is not recorded yet.
 
 - [`gdd.md`](gdd.md): what the game is meant to be, including the islands planned after Fernmouth.
 - [`docs/music.md`](docs/music.md): the music brief for The Deluxxe, track by track.

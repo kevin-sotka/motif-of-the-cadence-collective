@@ -1,5 +1,5 @@
 {
-  "total": 6.7447,
+  "total": 6.9813,
   "calls": [
     {
       "at": "2026-12-12T03:49:15.412Z",
@@ -558,6 +558,30 @@
       "out": "art/raw/archer-draw-left.png",
       "refs": 3,
       "cost": 0.052387493
+    },
+    {
+      "at": "2026-12-15T01:09:53.269Z",
+      "out": "art/raw/hushguard-walk-left.png",
+      "refs": 3,
+      "cost": 0.05148404
+    },
+    {
+      "at": "2026-12-15T01:09:56.294Z",
+      "out": "art/raw/hushguard-walk-up.png",
+      "refs": 3,
+      "cost": 0.057000179
+    },
+    {
+      "at": "2026-12-15T01:09:57.106Z",
+      "out": "art/raw/archer-walk-left.png",
+      "refs": 3,
+      "cost": 0.058475384
+    },
+    {
+      "at": "2026-12-15T01:10:02.177Z",
+      "out": "art/raw/archer-walk-up.png",
+      "refs": 3,
+      "cost": 0.069636482
     }
   ]
 }

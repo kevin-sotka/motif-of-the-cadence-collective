@@ -40,4 +40,4 @@ Zorath's animation set (Dec 12): `zorath-side` (idle left and right), `zorath-wa
 ## Runs
 
 - [`docs/art-run-cast-fernmouth.md`](art-run-cast-fernmouth.md): Liora, Erynn, Tavian, Cantor Vell, the Fernmouth map and its props (Dec 11, $5.09).
-- [`docs/art-run-anims-enemies.md`](art-run-anims-enemies.md): the band's up and side walks, attacks, ability casts and hurt reactions; the Hushguard, Hush Archer and Glass Wisp (Dec 12, $1.37).
+- [`docs/art-run-anims-enemies.md`](art-run-anims-enemies.md): the band's up and side walks, attacks, ability casts and hurt reactions; the Hushguard, Hush Archer and Glass Wisp (Dec 12, $1.37), plus the enemies' up and side walks (Dec 14, $0.24).

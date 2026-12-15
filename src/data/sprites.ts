@@ -31,14 +31,20 @@ export const STRIPS: Strip[] = [
     attack(`${id}-ability-down`, 10, 72),
     hurt(`${id}-hurt`),
   ]),
-  // Hushguard: design sheet (down, three-quarter left, up, windup), a march, and the baton slam
+  // Hushguard: design sheet (down, three-quarter left, up, windup), a march in three directions
+  // (right is the left march flipped), and the baton slam
   // (frame 0 is the windup held until the beat; frames 1 to 3 play as the swing lands).
   { key: 'hushguard-sheet', w: 56, h: 52, foot: 0 },
   walk('hushguard-walk-down', 40, 6),
+  walk('hushguard-walk-up', 40, 6),
+  walk('hushguard-walk-left', 48, 6),
   { key: 'hushguard-attack-down', w: 64, h: 64, foot: 4, anim: { key: 'hushguard-swing', start: 1, end: 3, rate: 12, loop: false } },
-  // Hush Archer: sheet, a walk, and a bow shot in left profile (draw to frame 2 and hold; frame 3 is the release).
+  // Hush Archer: sheet, walks like the Hushguard's, and a bow shot in left profile
+  // (draw to frame 2 and hold; frame 3 is the release).
   { key: 'archer-sheet', w: 56, h: 52, foot: 0 },
   walk('archer-walk-down', 40, 7),
+  walk('archer-walk-up', 40, 7),
+  walk('archer-walk-left', 48, 7),
   { key: 'archer-draw-left', w: 56, h: 56, foot: 0, anim: { key: 'archer-draw', start: 0, end: 2, rate: 8, loop: false } },
   // Glass Wisp: a small floating loop.
   { key: 'wisp-float', w: 20, h: 20, foot: 0, anim: { start: 0, end: 3, rate: 6, loop: true } },

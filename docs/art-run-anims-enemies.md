@@ -88,11 +88,26 @@ S wisp-float            --size 20x20 --frames 4 --scale 24
 ## What is in the game now
 
 - **The band.** Each member plays a walk cycle in all four directions, their attack strip on a basic, their ability strip on an ability (Zorath's Power Slide keeps the slash, since it is a lunge), and a two-frame hurt reaction when hit. Any strip that is missing falls back to the design sheet.
-- **Hushguard.** It marches, faces the band with its three-quarter pose, holds the baton raised through the windup (still glowing red), and plays the slam as the swing lands on the beat.
-- **Hush Archer.** It walks, draws to full and holds the draw until the beat, then shows the release. The bow shot is in profile, flipped to face the target.
+- **Hushguard.** It marches in every direction, faces the band with its three-quarter pose, holds the baton raised through the windup (still glowing red), and plays the slam as the swing lands on the beat.
+- **Hush Archer.** It walks in every direction (turning to step away when it backs off), draws to full and holds the draw until the beat, then shows the release. The bow shot is in profile, flipped to face the target.
 - **Glass Wisp.** It floats on a four-frame loop.
 
 ## Still not painted
 
-- Enemies have no walk up or side walk: moving up or sideways shows a still sheet pose. They also have no hurt or death strip; hits still flash white and kills still shatter into glass shards.
+- Enemies have no hurt or death strip: hits flash white, a stun circles the head with gold glints, and kills shatter into glass shards.
 - Pip and Odalie, who have script lines but are not in the slice yet.
+
+## Follow-up: enemy up and side walks (2026-12-14)
+
+**4 calls, $0.24** (log total $6.98 of the $20 cap). Kept on the first try. Moving up or sideways used to slide a still sheet pose; now both enemies march in every direction (right is the left walk flipped).
+
+```sh
+G() { node tools/fal-generate.mjs --transparent --prompt tools/prompts/$1-walk-$2.md --ref art/refs/$1-sheet.png --ref art/poses/walk-$2.png --aspect 21:9 --out art/raw/$1-walk-$2.png; }
+G hushguard up; G hushguard left; G archer up; G archer left
+S hushguard-walk-up   --size 40x48 --frames 4 --scale 11.795
+S hushguard-walk-left --size 48x48 --frames 4 --scale 12.545
+S archer-walk-up      --size 40x48 --frames 4 --scale 11.2
+S archer-walk-left    --size 48x48 --frames 4 --scale 10.8
+```
+
+Scales come from `measure.mjs` on the tallest frame, at the same heights as the down walks (Hushguard 44, archer 45). Walks follow a smoothed velocity, so a guard jostling at the band's feet holds its idle pose instead of flickering between directions.

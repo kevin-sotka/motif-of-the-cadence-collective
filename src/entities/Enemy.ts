@@ -50,6 +50,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   private readonly painted: boolean;
   /** A swing or a loose is finishing; the pose holds until then. */
   private actionPoseUntil = 0;
+  /** Smoothed velocity, so a guard jostling at the band's feet does not flicker between walks. */
+  private stride = new Phaser.Math.Vector2();
+  private strideVertical = true;
 
   constructor(scene: Phaser.Scene, x: number, y: number, kind: EnemyKind) {
     const art = kind === 'wisp' ? 'wisp-float' : `${kind}-sheet`;
@@ -99,7 +102,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   /**
    * Picks the painted pose: the attack while it lands, the windup or the drawn
    * bow while they wait for the beat, the walk while moving, and the design
-   * sheet otherwise (frame 0 faces down, 1 three-quarter left, 2 up).
+   * sheet otherwise (frame 0 faces down, 1 three-quarter left, 2 up). Walks
+   * follow the way the feet go, so a retreating archer turns and steps away;
+   * a shove or a stun holds the still pose instead of walking.
    */
   private pose(time: number): void {
     if (!this.painted || this.kind === 'wisp') return;
@@ -116,9 +121,19 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       this.show('archer-draw-left', null, f.x > 0, 'archer-draw');
       return;
     }
-    const moving = (this.body as Phaser.Physics.Arcade.Body).velocity.lengthSq() > 25;
-    if (moving && vertical && f.y > 0) this.show(`${this.kind}-walk-down`, null, false, `${this.kind}-walk-down`);
-    else if (!vertical) this.show(sheet, 1, f.x > 0);
+    const v = this.stride.lerp((this.body as Phaser.Physics.Arcade.Body).velocity, 0.15);
+    if (v.lengthSq() > 100 && time >= this.knockUntil && !this.stunned) {
+      // Change between an up or down walk and a side walk only once the other axis clearly leads.
+      const ax = Math.abs(v.x), ay = Math.abs(v.y);
+      const up = this.strideVertical ? ay * 1.3 >= ax : ay > ax * 1.3;
+      this.strideVertical = up;
+      const walk = `${this.kind}-walk-${up ? (v.y < 0 ? 'up' : 'down') : 'left'}`;
+      if (this.scene.textures.exists(walk)) {
+        this.show(walk, null, !up && v.x > 0, walk);
+        return;
+      }
+    }
+    if (!vertical) this.show(sheet, 1, f.x > 0);
     else this.show(sheet, f.y < 0 ? 2 : 0, false);
   }
 

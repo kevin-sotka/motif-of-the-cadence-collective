@@ -458,7 +458,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     if (anim) {
       const restart = oneShot !== 0 && this.oneShotFor !== oneShot;
       if (restart) this.oneShotFor = oneShot;
-      this.hero.anims.play(anim, !restart);
+      // A one-shot that ends a few ms before its pose does holds its last frame instead of replaying.
+      if (restart || oneShot === 0 || this.hero.anims.currentAnim?.key !== anim) this.hero.anims.play(anim, !restart);
     } else {
       if (this.hero.anims.isPlaying) this.hero.anims.stop();
       if (this.hero.texture.key !== key || (frame !== undefined && String(this.hero.frame.name) !== String(frame))) this.hero.setTexture(key, frame);
@@ -1665,6 +1666,14 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.enemies.getChildren().forEach((c) => {
       const e = c as Enemy;
       g.fillStyle(0x000000, e.kind === 'wisp' ? 0.2 : 0.35).fillEllipse(e.x, e.y, e.kind === 'wisp' ? 8 : 20, 6);
+      // Stunned: three glints circle the head, since the painted armor hides the flicker.
+      if (e.stunned) {
+        const head = e.y - (e.kind === 'wisp' ? 32 : 50);
+        for (let i = 0; i < 3; i++) {
+          const a = time / 160 + (i * Math.PI * 2) / 3;
+          top.fillStyle(0xf2c14e, 0.9).fillRect(Math.round(e.x + Math.cos(a) * 8) - 1, Math.round(head + Math.sin(a) * 3) - 1, 2, 2);
+        }
+      }
     });
     if (this.boss) g.fillStyle(0x000000, 0.4).fillEllipse(this.boss.x, this.boss.y, 48, 13);
     // Beat ring on the floor around the hero's feet: closes in on the beat
