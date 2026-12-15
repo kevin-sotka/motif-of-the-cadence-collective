@@ -39,15 +39,15 @@ export const SCRIPT: Record<string, ScriptLine> = {
  },
  "CO-07": {
   "speaker": "TAVIAN",
-  "voiced": false,
+  "voiced": true,
   "text": "Feel that in the floor? Ninety-six. Step with it.",
-  "dur": 3.5
+  "dur": 3.99
  },
  "CO-08": {
   "speaker": "LIORA",
-  "voiced": false,
+  "voiced": true,
   "text": "When the ring lands, that's the beat. Hit on it and you hit harder.",
-  "dur": 4.79
+  "dur": 4.38
  },
  "CO-09": {
   "speaker": "ZORATH",
@@ -57,99 +57,99 @@ export const SCRIPT: Record<string, ScriptLine> = {
  },
  "VL-01": {
   "speaker": "PIP",
-  "voiced": false,
+  "voiced": true,
   "text": "Keep whistling! If you stop, it gets you.",
-  "dur": 2.93
+  "dur": 4.83
  },
  "VL-02": {
   "speaker": "LIORA",
-  "voiced": false,
+  "voiced": true,
   "text": "Hey. We're the Cadence Collective. What's your name?",
-  "dur": 3.71
+  "dur": 3.37
  },
  "VL-03": {
   "speaker": "PIP",
-  "voiced": false,
+  "voiced": true,
   "text": "Pip. The singing lady came at sundown. She sang one note and everything got... still.",
-  "dur": 6.07
+  "dur": 7.35
  },
  "VL-04": {
   "speaker": "ERYNN",
-  "voiced": false,
+  "voiced": true,
   "text": "One note. Long, even, no vibrato?",
-  "dur": 2.36
+  "dur": 3.57
  },
  "VL-05": {
   "speaker": "PIP",
-  "voiced": false,
+  "voiced": true,
   "text": "How'd you know?",
-  "dur": 2
+  "dur": 1.13
  },
  "VL-06": {
   "speaker": "ERYNN",
-  "voiced": false,
+  "voiced": true,
   "text": "Lucky guess.",
-  "dur": 2
+  "dur": 0.99
  },
  "VL-07": {
   "speaker": "PIP",
-  "voiced": false,
+  "voiced": true,
   "text": "Gran's up by the well. She's stuck halfway. Talk to her, she knows about the bell.",
-  "dur": 5.86
+  "dur": 6.37
  },
  "VL-10": {
   "speaker": "ODALIE",
-  "voiced": false,
+  "voiced": true,
   "text": "Musicians. You're either very brave or very lost.",
-  "dur": 3.5
+  "dur": 5.19
  },
  "VL-11": {
   "speaker": "ZORATH",
-  "voiced": false,
+  "voiced": true,
   "text": "Little of both. What happened here?",
-  "dur": 2.5
+  "dur": 2.94
  },
  "VL-12": {
   "speaker": "ODALIE",
-  "voiced": false,
+  "voiced": true,
   "text": "The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too.",
-  "dur": 10
+  "dur": 12.02
  },
  "VL-13": {
   "speaker": "LIORA",
-  "voiced": false,
+  "voiced": true,
   "text": "How long do we have?",
-  "dur": 2
+  "dur": 1.45
  },
  "VL-14": {
   "speaker": "ODALIE",
-  "voiced": false,
+  "voiced": true,
   "text": "Till moonrise, if the bell fights her. It's an old bell. Stubborn. Like me.",
-  "dur": 5.36
+  "dur": 6.67
  },
  "VL-15": {
   "speaker": "ODALIE",
-  "voiced": false,
+  "voiced": true,
   "text": "The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in.",
-  "dur": 8.29
+  "dur": 9.13
  },
  "VL-16": {
   "speaker": "TAVIAN",
-  "voiced": false,
+  "voiced": true,
   "text": "Three choirs. Three hollows. Then the bell.",
-  "dur": 3.07
+  "dur": 4.92
  },
  "VL-17": {
   "speaker": "ODALIE",
-  "voiced": false,
+  "voiced": true,
   "text": "Bells are patient. I'm learning.",
-  "dur": 2.29
+  "dur": 2.68
  },
  "VL-18": {
   "speaker": "ODALIE",
-  "voiced": false,
+  "voiced": true,
   "text": "Still here. Where would I go?",
-  "dur": 2.07
+  "dur": 3.42
  },
  "VL-20": {
   "speaker": "ERYNN",
@@ -165,27 +165,27 @@ export const SCRIPT: Record<string, ScriptLine> = {
  },
  "VL-22": {
   "speaker": "TAVIAN",
-  "voiced": false,
+  "voiced": true,
   "text": "They block from the front. Go around, or let me knock them down.",
-  "dur": 4.57
+  "dur": 3.98
  },
  "VL-23": {
   "speaker": "LIORA",
-  "voiced": false,
+  "voiced": true,
   "text": "Swap any time. Swap on the beat and you get a parting gift.",
-  "dur": 4.21
+  "dur": 4.01
  },
  "VL-24": {
   "speaker": "ERYNN",
-  "voiced": false,
+  "voiced": true,
   "text": "Those helms play one note into their heads, all day. They call it peace.",
-  "dur": 5.14
+  "dur": 5.36
  },
  "VL-25": {
   "speaker": "ZORATH",
-  "voiced": false,
+  "voiced": true,
   "text": "Sounds like a jail with good acoustics.",
-  "dur": 2.79
+  "dur": 3.07
  },
  "FM-01": {
   "speaker": "LIORA",
@@ -213,9 +213,9 @@ export const SCRIPT: Record<string, ScriptLine> = {
  },
  "FM-11": {
   "speaker": "LIORA",
-  "voiced": false,
-  "text": "Liora learned Tempo Hymn. Play it and the whole band keeps time with you.",
-  "dur": 5.21
+  "voiced": true,
+  "text": "I can play Tempo Hymn now. Use it and the whole band keeps time with you.",
+  "dur": 4.51
  },
  "FM-20": {
   "speaker": "ERYNN",
@@ -225,9 +225,9 @@ export const SCRIPT: Record<string, ScriptLine> = {
  },
  "FM-21": {
   "speaker": "ERYNN",
-  "voiced": false,
-  "text": "Erynn learned Hanging Chord. It stays in the air and catches whatever flies through it.",
-  "dur": 6.21
+  "voiced": true,
+  "text": "I've got Hanging Chord back. It stays in the air and catches whatever flies through it.",
+  "dur": 4.81
  },
  "FM-30": {
   "speaker": "TAVIAN",
@@ -237,9 +237,9 @@ export const SCRIPT: Record<string, ScriptLine> = {
  },
  "FM-31": {
   "speaker": "TAVIAN",
-  "voiced": false,
-  "text": "Tavian learned Buoy Roll. Big drum, rolling. Stay out of its way.",
-  "dur": 4.64
+  "voiced": true,
+  "text": "Buoy Roll's mine. Big drum, rolling. Stay out of its way.",
+  "dur": 4.9
  },
  "FM-40": {
   "speaker": "LIORA",
@@ -507,9 +507,9 @@ export const SCRIPT: Record<string, ScriptLine> = {
  },
  "RB-37": {
   "speaker": "ERYNN",
-  "voiced": false,
+  "voiced": true,
   "text": "She's guarding the bell. Hit her on the beat to pull her off it, then put a shot in the bell.",
-  "dur": 6.64
+  "dur": 5.13
  },
  "RB-40": {
   "speaker": "VELL",

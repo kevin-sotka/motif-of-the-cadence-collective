@@ -1,6 +1,6 @@
 # Voice
 
-Every voiced line in `docs/script/fernmouth.md` (186 of them: VO and BARK) is in the game, one file per line at `public/assets/vo/<LINE-ID>.mp3`. TEXT lines show as subtitles with no audio.
+Every spoken line in `docs/script/fernmouth.md` (212 of them: VO and BARK) is in the game, one file per line at `public/assets/vo/<LINE-ID>.mp3`. Only the three CARD lines (AF-20, AF-21, SY-01) are text with no audio: they are title cards, not dialogue.
 
 ## The cast
 
@@ -20,6 +20,8 @@ Made with ElevenLabs (`eleven_v4`, audio tags inline) from Kevin's account, on t
 Lines were generated a speaker at a time in batches (`art/vo/batches.json`, 17 batches), then cut into single lines by aligning each take to the script words with faster-whisper (`art/vo/align.json`). Every cut file was transcribed back and compared to the script; all matched except two one-word clips whisper misheard ("Hup!", "Rest a bar."), which play correctly. Files are mono 64 kbps MP3, loudness-normalized to -16 LUFS, 4 MB in all. Hushguard and archer lines go through a helm filter: high-pass 180 Hz, low-pass 2.6 kHz and a short metallic echo.
 
 23 lines were rewritten and re-voiced on 2026-12-13 (cold open, choir wakes, the campfire talk about Vell, boss intros and ending). Those were generated one line per call on the same voices, then trimmed and two-pass loudness-normalized to -16 LUFS with ffmpeg; ElevenLabs' own word timings confirmed each take matched the script.
+
+26 more lines were voiced on 2026-12-14 so that every line a character says is spoken: Pip and Odalie's village scene (VL-01 to VL-18), the band's replies to them, the village tutorial lines (CO-07, CO-08, VL-22 to VL-25), the three ability lines when a choir wakes (FM-11, FM-21, FM-31, rewritten in first person so they sound right in the speaker's own voice), and Erynn's Rootbell line RB-37. Same voices, one line per call, two takes each on the flow **Motif: Fernmouth VO**, the take kept by ElevenLabs' word timings, then trimmed and two-pass loudness-normalized to -16 LUFS mono 64 kbps.
 
 The raw takes and download links stay out of git (`.gitignore`). Measured line lengths are in `art/vo/durations.json`.
 
