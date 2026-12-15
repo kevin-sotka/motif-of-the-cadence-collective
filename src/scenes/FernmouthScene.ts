@@ -84,7 +84,7 @@ const DEPTH = { overlay: 5000, text: 6000 };
 const SHADE_DEPTH = 4;
 const HOLLOW_PROP_TINT = 0x77738f;
 /** A thin rim in each side's colour keeps characters off the busy swamp floor. */
-const HERO_RIM = 0xf2c14e;
+const HERO_RIM = 0xffffff;
 /** Phase 2: beats Vell chases whoever drew her off the bell. */
 const LURE_BEATS = 8;
 /** Phase 2: how far off her post (px) she must be before a shot can reach the bell. */

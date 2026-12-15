@@ -63,4 +63,4 @@ A blind critic round against Hyper Light Drifter (Dec 14) found that the swamp f
 
 - A glassed hollow's shade sits on the floor (`SHADE_DEPTH`), under every character, so it dims the ground and never the fighters. The ferns inside an uncleared hollow are tinted down with it (`HOLLOW_PROP_TINT`) and come back to full colour when the choir sings.
 - Contact shadows are solid (60% black), so every character stands on the floor.
-- Each side has a thin rim light from a WebGL glow: hostile red on enemies (`Enemy.ts`), gold on the hero (`HERO_RIM`). Canvas renderers skip it.
+- Each side has a thin rim light from a WebGL glow: hostile red on enemies (`Enemy.ts`), white on the hero (`HERO_RIM`). The hero was gold at first, but over Zorath's red coat it read as red at game size, so a recheck critic could not tell "you" from "them"; white is a value no other sprite shares. Canvas renderers skip it.
