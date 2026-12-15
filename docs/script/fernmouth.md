@@ -446,7 +446,7 @@ These map the script to the events already in `src/scenes/FernmouthScene.ts` on 
 | Script | Game event |
 | --- | --- |
 | CO-01 to CO-08 | Scene start, before the player has control |
-| VL-01 to VL-18 | Interact with Pip or Odalie (new NPCs; not in the greybox yet) |
+| VL-01 to VL-18 | Walk up to Pip (south-west stilt house) or Odalie (by the well, north-east of the village) while exploring; VL-18 on each return to Odalie (`src/world/Villagers.ts`) |
 | VL-20 to VL-25 | First village Hushguard spawns, then falls |
 | FM-01 to FM-03 | Player enters a hollow (replaces "the Hushguard hold a glassed frog choir") |
 | FM-10 to FM-31 | Choir freed (replaces "The frog choir sings again!") |

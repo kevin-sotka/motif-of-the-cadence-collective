@@ -13,6 +13,7 @@ import {
 import { Enemy, type CombatApi } from '../entities/Enemy';
 import { Vell, VELL_GLASS_BEATS, type VellMove } from '../entities/Vell';
 import { Feel, FEEL, SHOW_TIMING, type Weight } from '../combat/Feel';
+import { Villagers } from '../world/Villagers';
 
 interface MemberState {
   def: MemberDef;
@@ -145,6 +146,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   /** Last music cue sent, so the mix only changes when the game state does. */
   private musicKey = '';
   private grooveKey = '';
+  /** Pip and Odalie (src/world/Villagers.ts). */
+  private villagers!: Villagers;
 
   constructor() {
     super('Fernmouth');
@@ -236,6 +239,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.physics.add.overlap(this.bolts, this.enemies, (b, e) => this.onBoltHitsEnemy(b as Phaser.Physics.Arcade.Image, e as Enemy));
 
     this.layout.villageSpawns.forEach((s) => this.spawnEnemy(s.kind, s.x, s.y, null));
+    this.villagers = new Villagers(this, { clock: this.clock, voice: this.voice, hero: this.hero, enemies: this.enemies,
+      village: this.layout.village, exploring: () => this.stage === 'explore' && !this.coldOpen });
     this.buildArenas(checkpoint === 'boss');
 
     // Camera
@@ -341,6 +346,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   update(time: number, delta: number): void {
     this.clock.update();
     this.updateMusic(time);
+    this.villagers.update();
     const input = this.controls.read();
     this.inputSource = this.controls.lastSource;
     if (input.mute) this.muted = this.clock.toggleMute();
@@ -1550,6 +1556,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.stage = 'victory';
     this.swapReadyAt = Infinity;
     this.bell.setFrame(1);
+    this.villagers.aftermath();
     if (this.bossShade) this.tweens.add({ targets: this.bossShade, alpha: 0, duration: 1500 });
     this.cameras.main.flash(600, 255, 220, 150);
     this.voice.say(['RB-50', 'RB-51', 'RB-52', 'RB-53', 'AF-01', 'AF-02', 'AF-03', 'AF-04', 'AF-05', 'AF-10', 'AF-11', 'AF-20', 'AF-21'], () => {

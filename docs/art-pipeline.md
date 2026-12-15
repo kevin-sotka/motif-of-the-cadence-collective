@@ -40,3 +40,18 @@ Zorath's animation set (Dec 12): `zorath-side` (idle left and right), `zorath-wa
 ## Next batch
 
 [`docs/art-run-cast-fernmouth.md`](art-run-cast-fernmouth.md) has the prompts, commands, run order and cost estimate for Liora, Erynn, Tavian, Cantor Vell, the Fernmouth map and its props.
+
+## Villagers (Dec 14)
+
+Pip, Odalie and the village well, three calls, $0.19, all kept first try. Pip's crouch and Odalie's glass share their sheet with the free poses, so one scale holds across states.
+
+```sh
+node tools/fal-generate.mjs --prompt tools/prompts/pip-sheet.md --ref art/refs/liora-sheet.png --aspect 21:9 --transparent --out art/raw/pip-sheet.png
+node tools/fal-generate.mjs --prompt tools/prompts/odalie-sheet.md --ref art/refs/liora-sheet.png --ref art/raw/prop-frog-choir.png --aspect 21:9 --transparent --out art/raw/odalie-sheet.png
+node tools/fal-generate.mjs --prompt tools/prompts/prop-well.md --ref art/raw/prop-stilt-house.png --aspect 2:3 --transparent --out art/raw/prop-well.png
+node tools/snap.mjs art/raw/pip-sheet.png public/assets/sprites/pip-sheet.png --size 32x48 --frames 4 --trim --scale 13.9 --center cell
+node tools/snap.mjs art/raw/odalie-sheet.png public/assets/sprites/odalie-sheet.png --size 32x48 --frames 4 --trim --scale 11.6 --center cell
+node tools/snap.mjs art/raw/prop-well.png public/assets/props/well.png --size 32x48 --trim
+```
+
+Pip stands 36 px (a child, crouched about 26) and Odalie 44. Frames: Pip 0 to 2 hiding and whistling (a loop), 3 laughing; Odalie 0 glassed to the waist, 1 glassed with her head turned, 2 freed, 3 freed and laughing. Both have normal maps.
