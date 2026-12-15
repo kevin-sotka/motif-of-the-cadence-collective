@@ -46,7 +46,7 @@ PlayStation pads use the same positions: Square attacks, Cross dashes, Triangle 
 1. Walk off the dock into the glassed village.
 2. Clear the three fern hollows (north, south, east). Each one frees a frog choir and unlocks a member's second ability.
 3. Rest at the village campfire and choose: charge with Zorath (Encore full, Cohesion down) or sneak with Erynn (Cohesion up).
-4. Cross the gate and fight Cantor Vell: glass rings (phase 1), a tone shield only Resonant hits can crack (phase 2), then a wavering tempo between 84 and 108 BPM (phase 3).
+4. Cross the gate and fight Cantor Vell: glass rings (phase 1), a tone shield while she guards the Rootbell, so you draw her off with a Resonant hit and shoot the bell to shatter it (phase 2), then a wavering tempo between 84 and 108 BPM (phase 3).
 
 **Resonant:** anything cast within about 90 ms of the beat (130 ms on touch) does 1.5x damage, grows in size and refunds half its cooldown. Three in a row starts a Groove. Swapping on the beat triggers a Handoff.
 

@@ -209,16 +209,17 @@ After the last choir:
 
 ### Phase 2: The tone shield
 
-*At two thirds health, Vell wraps herself in a pale blue shield and calls Hushguard. Only Resonant hits crack the shield.*
+*At two thirds health, Vell wraps herself in a pale blue shield, calls Hushguard, and falls back to hover in front of the Rootbell. Nothing gets through the shield. A Resonant hit draws her off the bell to chase whoever landed it for two bars; while she is away the bell glints gold, and a shot that reaches it rings the bell's own D minor chord against her note and shatters the shield. Liora's Note Bolt is the natural arrow; Tavian's Buoy Roll and Erynn's reflected bolts work too. If she is still on her post, the shot bounces off her note.*
 
 - **RB-30** · VELL · VO · [sung, one held pitch, louder] Guard. The. Note.
-- **RB-31** · ERYNN · VO · [quick] Only hits on the beat will crack that shield.
+- **RB-31** · ERYNN · VO · [quick] Only hits on the beat will crack that shield. *(retired: the shield no longer cracks; RB-37 replaces it)*
+- **RB-37** · ERYNN · VO · [quick] She's guarding the bell. Hit her on the beat to pull her off it, then put a shot in the bell. *(text only until it is voiced)*
 - **RB-32** · ZORATH · BARK · On the beat? I AM the beat!
 - **RB-33** · TAVIAN · BARK · Count with me. One. Two. Hit.
-- **RB-34** · ERYNN · BARK · It's cracking. Again, on the one!
-- **RB-35** · VELL · BARK · [sung, one held pitch, strained] Do. Not. Break. It.
+- **RB-34** · ERYNN · BARK · It's cracking. Again, on the one! *(retired with the cracking shield)*
+- **RB-35** · VELL · BARK · [sung, one held pitch, strained] Do. Not. Break. It. *(plays when she is drawn off the bell)*
 
-*Shield breaks:*
+*The bell rings and the shield breaks:*
 
 - **RB-36** · LIORA · VO · Shield's down! Everything you've got!
 
@@ -453,7 +454,9 @@ These map the script to the events already in `src/scenes/FernmouthScene.ts` on 
 | CF-01 to CF-33 | Campfire stage and the choice (replaces the "You back..." toasts) |
 | RB-01 to RB-14 | Boss spawn, picked by the campfire choice |
 | RB-20 to RB-24 | Phase 1, one bark every 6 to 10 seconds |
-| RB-30 to RB-36 | Phase 2 start, shield hits, shield break |
+| RB-30, RB-37 | Phase 2 start (she falls back to guard the Rootbell) |
+| RB-35 | Resonant hit draws her off the bell |
+| RB-36 | A shot rings the bell and her shield breaks |
 | RB-40 to RB-46 | Phase 3 start (replaces "Her voice cracks"), tempo change (replaces "The tempo rushes/drags") |
 | RB-50 to AF-21 | Boss defeat through the end card |
 | SY-01 to SY-05 | Party wipe, then retry |

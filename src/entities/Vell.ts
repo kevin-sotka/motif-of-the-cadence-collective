@@ -6,8 +6,10 @@ import Phaser from 'phaser';
  * one beat before it lands, so a player who listens can read the fight.
  *
  * 1. Sustain: glass rings walk outward (3, 6, 9 tiles) between aimed fans.
- * 2. Tone Shield: only Resonant hits crack it. Breaking it exposes her for a
- *    bar (1.5x damage); two bars later she sings it back up.
+ * 2. Tone Shield: she guards the Rootbell from in front of it. A Resonant
+ *    hit on her shield draws her off it for two bars; a shot that reaches the
+ *    bell while she is away rings it and shatters the shield, exposing her for
+ *    a bar (1.5x damage). Two bars later she sings it back up and goes home.
  * 3. Cracked Voice: two rings at once, spirals, and the tempo lurches between
  *    108 and 84 BPM every two bars, announced a bar ahead.
  */
@@ -65,6 +67,10 @@ export class Vell extends Phaser.Physics.Arcade.Sprite {
   step = 0;
   /** Phase 2: the beat (in `step`) when the shield comes back after a break. */
   shieldBackAt = -1;
+  /** Phase 2: where she hovers to guard the Rootbell. */
+  guard: Phaser.Math.Vector2 | null = null;
+  /** Phase 2: she chases whoever drew her off until this beat (in `step`). */
+  luredUntil = -1;
   anchor: Phaser.Math.Vector2;
   readonly home: Phaser.Math.Vector2;
   private flashUntil = 0;
@@ -89,6 +95,11 @@ export class Vell extends Phaser.Physics.Arcade.Sprite {
 
   get transitioning(): boolean {
     return this.scene.time.now < this.transitionUntil;
+  }
+
+  /** Drawn off the bell by a Resonant hit, and still chasing. */
+  get lured(): boolean {
+    return this.phase === 2 && this.shield > 0 && this.step < this.luredUntil;
   }
 
   /** Exposed after her shield breaks: hits do 1.5x. */
@@ -125,6 +136,7 @@ export class Vell extends Phaser.Physics.Arcade.Sprite {
     this.step = 0;
     this.shield = this.phase === 2 ? this.maxShield : 0;
     this.shieldBackAt = -1;
+    this.luredUntil = -1;
     this.stunUntil = 0;
     return this.phase;
   }

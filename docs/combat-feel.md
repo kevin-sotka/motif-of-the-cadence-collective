@@ -46,7 +46,7 @@ Each phase is a four-bar pattern (16 beats) in `src/entities/Vell.ts` (`VELL_PAT
 | Phase | HP | Pattern |
 | --- | --- | --- |
 | I Sustain | 100 to 66% | Glass rings walk out at 3, 6, 9 tiles between 3-bolt fans; a glass cross; she glides toward you |
-| II Tone Shield | 66 to 33% | Shield of 4 cracks, only Resonant hits count. Summons a guard and an archer, 8-bolt spirals, double rings. Breaking the shield exposes her for one bar (1.5x damage); two bars later she sings it back |
+| II Tone Shield | 66 to 33% | She guards the Rootbell from in front of it and nothing gets through the shield. A Resonant hit draws her off for two bars (she lunges at the hitter on each beat, stopping short); while she is more than 56 px off her post the bell glints gold, player shots pass her and bend onto it (about 25 degrees of aim assist), and a shot that lands rings the bell and shatters the shield. Summons a guard and an archer, 8-bolt spirals, double rings. The camera eases up to keep the bell in frame. A broken shield exposes her for one bar (1.5x damage); two bars later she sings it back and returns to the bell |
 | III Cracked Voice | 33 to 0% | Moves on nearly every beat, double rings, 10-bolt spirals. The tempo lurches between 108 and 84 BPM every two bars, announced a bar ahead by a toast and the metronome turning red (rush) or ice blue (drag) |
 
 HP holds at each phase line, so one big hit or an Encore can never skip a phase. Each phase change freezes the game for 320 ms, clears her bolts and glass, and makes her untouchable for one bar while she resets. Phase III shatters any guards she summoned. Touching her costs 8 HP.
