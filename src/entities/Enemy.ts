@@ -64,6 +64,8 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.hp = this.maxHp = s.hp;
     this.speed = s.speed;
     scene.add.existing(this);
+    // A thin hostile rim keeps the dark painted armor from sinking into the mud.
+    if (this.preFX) { this.preFX.padding = 2; this.preFX.addGlow(0xd8433a, 1.6, 0, false, 0.1, 3); }
     scene.physics.add.existing(this);
     const body = this.body as Phaser.Physics.Arcade.Body;
     body.setSize(s.size, Math.max(4, Math.round(s.size * 0.6)));

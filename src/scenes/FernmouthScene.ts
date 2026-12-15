@@ -59,6 +59,8 @@ interface ArenaState {
   cleared: boolean;
   choir: FrogChoir;
   shade: Phaser.GameObjects.Rectangle;
+  /** Ferns inside the hollow, dimmed with the floor until the choir sings. */
+  props: Phaser.GameObjects.Image[];
 }
 
 type Stage = 'explore' | 'campfire' | 'boss' | 'victory' | 'gameover';
@@ -75,6 +77,14 @@ const px = (t: number) => t * TILE + TILE / 2;
 const FLOOR_SQUASH = 0.75;
 const groundDist = (x1: number, y1: number, x2: number, y2: number) => Math.hypot(x2 - x1, (y2 - y1) / FLOOR_SQUASH);
 const DEPTH = { overlay: 5000, text: 6000 };
+/**
+ * A glassed hollow's shade sits on the floor, under every character, so it
+ * dims the ground and leaves the fighters readable on top of it.
+ */
+const SHADE_DEPTH = 4;
+const HOLLOW_PROP_TINT = 0x77738f;
+/** A thin rim in each side's colour keeps characters off the busy swamp floor. */
+const HERO_RIM = 0xf2c14e;
 /** Phase 2: beats Vell chases whoever drew her off the bell. */
 const LURE_BEATS = 8;
 /** Phase 2: how far off her post (px) she must be before a shot can reach the bell. */
@@ -235,6 +245,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.hero = this.physics.add.sprite(px(start.x), px(start.y), 'zorath', 0);
     // Feet-based origin and a footprint-only body for the 3/4 view.
     this.hero.setOrigin(0.5, 1);
+    if (this.hero.preFX) { this.hero.preFX.padding = 2; this.hero.preFX.addGlow(HERO_RIM, 1.4, 0, false, 0.1, 3); }
     (this.hero.body as Phaser.Physics.Arcade.Body).setSize(14, 8).setOffset((this.hero.width - 14) / 2, this.hero.height - 8).setCollideWorldBounds(true);
     this.physics.add.collider(this.hero, this.ground);
 
@@ -335,10 +346,14 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.layout.arenas.forEach((def) => {
       const r = def.rect;
       const shade = this.add.rectangle(r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE, 0x05030f, 0.5)
-        .setOrigin(0, 0).setDepth(DEPTH.overlay);
+        .setOrigin(0, 0).setDepth(SHADE_DEPTH);
+      const inside = (o: Phaser.GameObjects.Image) => o.x >= r.x * TILE && o.x <= (r.x + r.w) * TILE && o.y >= r.y * TILE && o.y <= (r.y + r.h) * TILE + 4;
+      const props = this.children.list.filter((o): o is Phaser.GameObjects.Image =>
+        o instanceof Phaser.GameObjects.Image && o.texture.key.startsWith('fern') && inside(o));
+      if (!allCleared) props.forEach((o) => o.setTint(HOLLOW_PROP_TINT));
       const choir = new FrogChoir(this, px(def.choir.x), px(def.choir.y) + 8, px(def.choir.y) + 6,
         { feel: this.feel, clock: this.clock, area: { x: r.x * TILE, y: r.y * TILE, w: r.w * TILE, h: r.h * TILE }, overDepth: DEPTH.overlay + 1 });
-      const state: ArenaState = { def, triggered: allCleared, cleared: allCleared, choir, shade };
+      const state: ArenaState = { def, triggered: allCleared, cleared: allCleared, choir, shade, props };
       if (allCleared) this.freeChoir(state, true);
       this.arenas.push(state);
     });
@@ -1162,6 +1177,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const m = this.members.find((mm) => mm.def.id === a.def.unlocks)!;
     if (silent) {
       a.shade.setAlpha(0);
+      a.props.forEach((o) => o.clearTint());
       m.ability2Unlocked = true;
       a.choir.singNow();
       return;
@@ -1169,6 +1185,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     // The glass cracks on the beat and shatters (src/world/FrogChoir.ts); the band reacts as the frogs sing.
     a.choir.wake(() => {
       this.tweens.add({ targets: a.shade, alpha: 0, duration: 900, ease: 'Quad.easeOut' });
+      a.props.forEach((o) => o.clearTint());
       m.ability2Unlocked = true;
       const lines: Record<string, string[]> = { liora: ['FM-10', 'FM-11'], erynn: ['FM-20', 'FM-21'], tavian: ['FM-30', 'FM-31'] };
       this.voice.say(lines[m.def.id] ?? []);
@@ -1678,10 +1695,10 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const hx = this.hero.x;
     const hy = this.hero.y;
     // Shadows on the floor
-    g.fillStyle(0x000000, 0.35).fillEllipse(hx, hy, 20, 7);
+    g.fillStyle(0x000000, 0.6).fillEllipse(hx, hy, 22, 8);
     this.enemies.getChildren().forEach((c) => {
       const e = c as Enemy;
-      g.fillStyle(0x000000, e.kind === 'wisp' ? 0.2 : 0.35).fillEllipse(e.x, e.y, e.kind === 'wisp' ? 8 : 20, 6);
+      g.fillStyle(0x000000, e.kind === 'wisp' ? 0.4 : 0.6).fillEllipse(e.x, e.y, e.kind === 'wisp' ? 10 : 22, 7);
       // Stunned: three glints circle the head, since the painted armor hides the flicker.
       if (e.stunned) {
         const head = e.y - (e.kind === 'wisp' ? 32 : 50);
