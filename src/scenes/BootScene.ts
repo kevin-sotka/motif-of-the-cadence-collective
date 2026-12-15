@@ -41,6 +41,11 @@ export class BootScene extends Phaser.Scene {
     for (const k of ['barrel', 'crates', 'lantern-post', 'mooring-post', 'rope-coil', 'fishing-net', 'fern-large', 'fern-small', 'fern-glass', 'lily-pads']) {
       this.load.image(k, `assets/props/${k}.png`);
     }
+    // Villagers (32 x 48). Pip: 0 to 2 hiding and whistling (a loop), 3 laughing.
+    // Odalie: 0 glassed to the waist, 1 glassed with her head turned, 2 freed, 3 freed and laughing.
+    this.load.spritesheet('pip', 'assets/sprites/pip-sheet.png', { frameWidth: 32, frameHeight: 48 });
+    this.load.spritesheet('odalie', 'assets/sprites/odalie-sheet.png', { frameWidth: 32, frameHeight: 48 });
+    this.load.image('well', 'assets/props/well.png');
     this.load.spritesheet('glass-floor', 'assets/tiles/glass-floor.png', { frameWidth: 16, frameHeight: 16 });
     // The painted island, if it has been stitched. Without it the tile colors show.
     this.load.image('fernmouth-map', 'assets/maps/fernmouth.png');

@@ -35,6 +35,9 @@ The raw takes and download links stay out of git (`.gitignore`). Measured line l
 | Lines | Event |
 | --- | --- |
 | CO-01 to CO-09 | New run, after the title |
+| VL-01 to VL-07 | Walking up to Pip (within about two tiles), once |
+| VL-10 to VL-17 | Walking up to Odalie at the well, the first time |
+| VL-18 | Walking up to Odalie again after leaving her (each return) |
 | VL-20 to VL-23 | The first village Hushguard closes in |
 | VL-24, VL-25 | The village patrol falls |
 | FM-01, 02, 03 | Entering North, South, Rootward Hollow |
@@ -56,4 +59,4 @@ The raw takes and download links stay out of git (`.gitignore`). Measured line l
 | Band barks | Swap in (in combat), handoff (on-beat swap), every 4th Resonant hit, Groove streak, each ability, last enemy of a group, big hit, under 25% health, knocked out, Encore; Erynn's reflect, Tavian's stun |
 | Hushguard, archer | First attack of each kind, then sometimes on attack; sometimes on death; a Hushguard knocked off its feet |
 
-VL-01 to VL-18 (Pip and Odalie) are text lines for NPCs the slice does not have yet.
+VL-01 to VL-18 start when the band walks up to Pip or Odalie while exploring (`src/world/Villagers.ts`): never during the cold open, while other story lines are playing, or with an enemy within about 12 tiles. The player keeps control the whole time. A gold note over a villager means they have something new to say. In the ending, the camera visits the village for AF-01 to AF-03: Odalie steps off the glass, and Pip laughs on AF-02.

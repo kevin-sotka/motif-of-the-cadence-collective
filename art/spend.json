@@ -1,5 +1,5 @@
 {
-  "total": 5.3728,
+  "total": 5.5623,
   "calls": [
     {
       "at": "2026-12-12T03:49:15.412Z",
@@ -414,6 +414,24 @@
       "out": "art/raw/sections/r4-c10.png",
       "refs": 4,
       "cost": 0.081054503
+    },
+    {
+      "at": "2026-12-15T01:09:36.614Z",
+      "out": "art/raw/pip-sheet.png",
+      "refs": 2,
+      "cost": 0.073263284
+    },
+    {
+      "at": "2026-12-15T01:09:48.023Z",
+      "out": "art/raw/odalie-sheet.png",
+      "refs": 3,
+      "cost": 0.053973737
+    },
+    {
+      "at": "2026-12-15T01:10:14.177Z",
+      "out": "art/raw/prop-well.png",
+      "refs": 2,
+      "cost": 0.062218799
     }
   ]
 }
