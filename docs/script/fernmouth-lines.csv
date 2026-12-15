@@ -5,40 +5,40 @@ CO-03,Scene 1: Cold open,ERYNN,VO,yes,,[flat] They're glass. Look at the lily pa
 CO-04,Scene 1: Cold open,ZORATH,VO,yes,yes,"[shouts, cocky] Silence? Not on my watch, Beezus. Crank it to 11!","Silence? Not on my watch, Beezus. Crank it to 11!"
 CO-05,Scene 1: Cold open,LIORA,VO,yes,yes,"[warm, steady] Easy. Feel that? The island still has a pulse, just barely. Breathe with the beat. We play this one together.","Easy. Feel that? The island still has a pulse, just barely. Breathe with the beat. We play this one together."
 CO-06,Scene 1: Cold open,TAVIAN,VO,yes,yes,"[slow, counting] One. Two. Believe in yourself. Now we move.",One. Two. Believe in yourself. Now we move.
-CO-07,Scene 1: Cold open,TAVIAN,TEXT,no,,Feel that in the floor? Ninety-six. Step with it.,Feel that in the floor? Ninety-six. Step with it.
-CO-08,Scene 1: Cold open,LIORA,TEXT,no,,"When the ring lands, that's the beat. Hit on it and you hit harder.","When the ring lands, that's the beat. Hit on it and you hit harder."
+CO-07,Scene 1: Cold open,TAVIAN,VO,yes,,Feel that in the floor? Ninety-six. Step with it.,Feel that in the floor? Ninety-six. Step with it.
+CO-08,Scene 1: Cold open,LIORA,VO,yes,,"When the ring lands, that's the beat. Hit on it and you hit harder.","When the ring lands, that's the beat. Hit on it and you hit harder."
 CO-09,Scene 1: Cold open,ZORATH,BARK,yes,,"[uneasy, covering it] Okay. This much quiet is rude.",Okay. This much quiet is rude.
-VL-01,"Pip, the whistling kid",PIP,TEXT,no,,"[whistles] Keep whistling! If you stop, it gets you. [whistles]","Keep whistling! If you stop, it gets you."
-VL-02,"Pip, the whistling kid",LIORA,TEXT,no,,Hey. We're the Cadence Collective. What's your name?,Hey. We're the Cadence Collective. What's your name?
-VL-03,"Pip, the whistling kid",PIP,TEXT,no,,Pip. [whistles] The singing lady came at sundown. She sang one note and everything got... still.,Pip. The singing lady came at sundown. She sang one note and everything got... still.
-VL-04,"Pip, the whistling kid",ERYNN,TEXT,no,,"One note. Long, even, no vibrato?","One note. Long, even, no vibrato?"
-VL-05,"Pip, the whistling kid",PIP,TEXT,no,,How'd you know?,How'd you know?
-VL-06,"Pip, the whistling kid",ERYNN,TEXT,no,,[quietly] Lucky guess.,Lucky guess.
-VL-07,"Pip, the whistling kid",PIP,TEXT,no,,"Gran's up by the well. She's stuck halfway. [whistles] Talk to her, she knows about the bell.","Gran's up by the well. She's stuck halfway. Talk to her, she knows about the bell."
-VL-10,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,Musicians. [chuckles] You're either very brave or very lost.,Musicians. You're either very brave or very lost.
-VL-11,"Odalie, the Rootbell keeper",ZORATH,TEXT,no,,Little of both. What happened here?,Little of both. What happened here?
-VL-12,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,"The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too.","The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too."
-VL-13,"Odalie, the Rootbell keeper",LIORA,TEXT,no,,How long do we have?,How long do we have?
-VL-14,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,"Till moonrise, if the bell fights her. It's an old bell. Stubborn. Like me.","Till moonrise, if the bell fights her. It's an old bell. Stubborn. Like me."
-VL-15,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,"The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in.","The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in."
-VL-16,"Odalie, the Rootbell keeper",TAVIAN,TEXT,no,,Three choirs. Three hollows. Then the bell.,Three choirs. Three hollows. Then the bell.
-VL-17,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,Bells are patient. I'm learning.,Bells are patient. I'm learning.
-VL-18,"Odalie, the Rootbell keeper",ODALIE,TEXT,no,,Still here. Where would I go?,Still here. Where would I go?
+VL-01,"Pip, the whistling kid",PIP,VO,yes,,"[whistles] Keep whistling! If you stop, it gets you. [whistles]","Keep whistling! If you stop, it gets you."
+VL-02,"Pip, the whistling kid",LIORA,VO,yes,,Hey. We're the Cadence Collective. What's your name?,Hey. We're the Cadence Collective. What's your name?
+VL-03,"Pip, the whistling kid",PIP,VO,yes,,Pip. [whistles] The singing lady came at sundown. She sang one note and everything got... still.,Pip. The singing lady came at sundown. She sang one note and everything got... still.
+VL-04,"Pip, the whistling kid",ERYNN,VO,yes,,"One note. Long, even, no vibrato?","One note. Long, even, no vibrato?"
+VL-05,"Pip, the whistling kid",PIP,VO,yes,,How'd you know?,How'd you know?
+VL-06,"Pip, the whistling kid",ERYNN,VO,yes,,[quietly] Lucky guess.,Lucky guess.
+VL-07,"Pip, the whistling kid",PIP,VO,yes,,"Gran's up by the well. She's stuck halfway. [whistles] Talk to her, she knows about the bell.","Gran's up by the well. She's stuck halfway. Talk to her, she knows about the bell."
+VL-10,"Odalie, the Rootbell keeper",ODALIE,VO,yes,,Musicians. [chuckles] You're either very brave or very lost.,Musicians. You're either very brave or very lost.
+VL-11,"Odalie, the Rootbell keeper",ZORATH,VO,yes,,Little of both. What happened here?,Little of both. What happened here?
+VL-12,"Odalie, the Rootbell keeper",ODALIE,VO,yes,,"The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too.","The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too."
+VL-13,"Odalie, the Rootbell keeper",LIORA,VO,yes,,How long do we have?,How long do we have?
+VL-14,"Odalie, the Rootbell keeper",ODALIE,VO,yes,,"Till moonrise, if the bell fights her. It's an old bell. Stubborn. Like me.","Till moonrise, if the bell fights her. It's an old bell. Stubborn. Like me."
+VL-15,"Odalie, the Rootbell keeper",ODALIE,VO,yes,,"The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in.","The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in."
+VL-16,"Odalie, the Rootbell keeper",TAVIAN,VO,yes,,Three choirs. Three hollows. Then the bell.,Three choirs. Three hollows. Then the bell.
+VL-17,"Odalie, the Rootbell keeper",ODALIE,VO,yes,,Bells are patient. I'm learning.,Bells are patient. I'm learning.
+VL-18,"Odalie, the Rootbell keeper",ODALIE,VO,yes,,Still here. Where would I go?,Still here. Where would I go?
 VL-20,First Hushguard patrol (combat tutorial),ERYNN,VO,yes,yes,[dry] Lovely. More armor that can't hear itself blast.,Lovely. More armor that can't hear itself blast.
 VL-21,First Hushguard patrol (combat tutorial),ZORATH,VO,yes,,[grinning] Then let's play louder.,Then let's play louder.
-VL-22,First Hushguard patrol (combat tutorial),TAVIAN,TEXT,no,,"They block from the front. Go around, or let me knock them down.","They block from the front. Go around, or let me knock them down."
-VL-23,First Hushguard patrol (combat tutorial),LIORA,TEXT,no,,Swap any time. Swap on the beat and you get a parting gift.,Swap any time. Swap on the beat and you get a parting gift.
-VL-24,First Hushguard patrol (combat tutorial),ERYNN,TEXT,no,,"Those helms play one note into their heads, all day. They call it peace.","Those helms play one note into their heads, all day. They call it peace."
-VL-25,First Hushguard patrol (combat tutorial),ZORATH,TEXT,no,,Sounds like a jail with good acoustics.,Sounds like a jail with good acoustics.
+VL-22,First Hushguard patrol (combat tutorial),TAVIAN,VO,yes,,"They block from the front. Go around, or let me knock them down.","They block from the front. Go around, or let me knock them down."
+VL-23,First Hushguard patrol (combat tutorial),LIORA,VO,yes,,Swap any time. Swap on the beat and you get a parting gift.,Swap any time. Swap on the beat and you get a parting gift.
+VL-24,First Hushguard patrol (combat tutorial),ERYNN,VO,yes,,"Those helms play one note into their heads, all day. They call it peace.","Those helms play one note into their heads, all day. They call it peace."
+VL-25,First Hushguard patrol (combat tutorial),ZORATH,VO,yes,,Sounds like a jail with good acoustics.,Sounds like a jail with good acoustics.
 FM-01,Entering a hollow (one line per hollow),LIORA,BARK,yes,,North Fern Hollow. The frogs are right there. Clear the guards first.,North Fern Hollow. The frogs are right there. Clear the guards first.
 FM-02,Entering a hollow (one line per hollow),ERYNN,BARK,yes,,South Hollow. Archers. Let me handle the arrows.,South Hollow. Archers. Let me handle the arrows.
 FM-03,Entering a hollow (one line per hollow),TAVIAN,BARK,yes,,Rootward Hollow. Lots of them. ... Good. More to knock down.,Rootward Hollow. Lots of them. ... Good. More to knock down.
 FM-10,A choir wakes,LIORA,VO,yes,,"[moved, soft laugh] Oh, listen to them. That's Fernmouth.","Oh, listen to them. That's Fernmouth."
-FM-11,A choir wakes,LIORA,TEXT,no,,Liora learned Tempo Hymn. Play it and the whole band keeps time with you.,Liora learned Tempo Hymn. Play it and the whole band keeps time with you.
+FM-11,A choir wakes,LIORA,VO,yes,,"[bright, warm] I can play Tempo Hymn now. Use it and the whole band keeps time with you.",I can play Tempo Hymn now. Use it and the whole band keeps time with you.
 FM-20,A choir wakes,ERYNN,VO,yes,,[trying not to sound pleased] Fine. That's a nice chord.,Fine. That's a nice chord.
-FM-21,A choir wakes,ERYNN,TEXT,no,,Erynn learned Hanging Chord. It stays in the air and catches whatever flies through it.,Erynn learned Hanging Chord. It stays in the air and catches whatever flies through it.
+FM-21,A choir wakes,ERYNN,VO,yes,,"[dry, pleased] I've got Hanging Chord back. It stays in the air and catches whatever flies through it.",I've got Hanging Chord back. It stays in the air and catches whatever flies through it.
 FM-30,A choir wakes,TAVIAN,VO,yes,,"[deep, happy] There it is. Everybody's on the one again.",There it is. Everybody's on the one again.
-FM-31,A choir wakes,TAVIAN,TEXT,no,,"Tavian learned Buoy Roll. Big drum, rolling. Stay out of its way.","Tavian learned Buoy Roll. Big drum, rolling. Stay out of its way."
+FM-31,A choir wakes,TAVIAN,VO,yes,,"[deep, pleased] Buoy Roll's mine. Big drum, rolling. Stay out of its way.","Buoy Roll's mine. Big drum, rolling. Stay out of its way."
 FM-40,A choir wakes,LIORA,VO,yes,,That's all three. Back to the fire. We need a plan.,That's all three. Back to the fire. We need a plan.
 CF-01,Scene 4: Campfire,LIORA,VO,yes,,"[warm] Eat something. All of you. Zorath, that means you.","Eat something. All of you. Zorath, that means you."
 CF-02,Scene 4: Campfire,ZORATH,VO,yes,,[mouth full] I'm eating. I'm eating loudly. That's a protest.,I'm eating. I'm eating loudly. That's a protest.
@@ -83,7 +83,7 @@ RB-33,Phase 2: The tone shield,TAVIAN,BARK,yes,,Count with me. One. Two. Hit.,Co
 RB-34,Phase 2: The tone shield,ERYNN,BARK,yes,,"It's cracking. Again, on the one!","It's cracking. Again, on the one!"
 RB-35,Phase 2: The tone shield,VELL,BARK,yes,,"[sung, one held pitch, strained] Do. Not. Break. It.",Do. Not. Break. It.
 RB-36,Phase 2: The tone shield,LIORA,VO,yes,,Shield's down! Everything you've got!,Shield's down! Everything you've got!
-RB-37,Phase 2: The tone shield,ERYNN,VO,no,,"[quick] She's guarding the bell. Hit her on the beat to pull her off it, then put a shot in the bell.","She's guarding the bell. Hit her on the beat to pull her off it, then put a shot in the bell."
+RB-37,Phase 2: The tone shield,ERYNN,VO,yes,,"[focused, clear] She's guarding the bell. Hit her on the beat to pull her off it, then put a shot in the bell.","She's guarding the bell. Hit her on the beat to pull her off it, then put a shot in the bell."
 RB-40,Phase 3: The crack,VELL,VO,yes,,"[sung, the pitch cracks upward into a real voice for one word] Hold. Still. Be... [voice breaks] ...beautiful. No. Even. EVEN.",Hold. Still. Be... ...beautiful. No. Even. EVEN.
 RB-41,Phase 3: The crack,ERYNN,VO,yes,,[stunned] That's her real voice.,That's her real voice.
 RB-42,Phase 3: The crack,TAVIAN,BARK,yes,,"The tempo's slipping. Watch the ring, not the song.","The tempo's slipping. Watch the ring, not the song."

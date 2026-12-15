@@ -1,6 +1,6 @@
 # Voice
 
-Every voiced line in `docs/script/fernmouth.md` (186 of them: VO and BARK) is in the game, one file per line at `public/assets/vo/<LINE-ID>.mp3`. TEXT lines show as subtitles with no audio.
+Every spoken line in `docs/script/fernmouth.md` (212 of them: VO and BARK) is in the game, one file per line at `public/assets/vo/<LINE-ID>.mp3`. Only the three CARD lines (AF-20, AF-21, SY-01) are text with no audio: they are title cards, not dialogue.
 
 ## The cast
 
@@ -21,6 +21,8 @@ Lines were generated a speaker at a time in batches (`art/vo/batches.json`, 17 b
 
 23 lines were rewritten and re-voiced on 2026-12-13 (cold open, choir wakes, the campfire talk about Vell, boss intros and ending). Those were generated one line per call on the same voices, then trimmed and two-pass loudness-normalized to -16 LUFS with ffmpeg; ElevenLabs' own word timings confirmed each take matched the script.
 
+26 more lines were voiced on 2026-12-14 so that every line a character says is spoken: Pip and Odalie's village scene (VL-01 to VL-18), the band's replies to them, the village tutorial lines (CO-07, CO-08, VL-22 to VL-25), the three ability lines when a choir wakes (FM-11, FM-21, FM-31, rewritten in first person so they sound right in the speaker's own voice), and Erynn's Rootbell line RB-37. Same voices, one line per call, two takes each on the flow **Motif: Fernmouth VO**, the take kept by ElevenLabs' word timings, then trimmed and two-pass loudness-normalized to -16 LUFS mono 64 kbps.
+
 The raw takes and download links stay out of git (`.gitignore`). Measured line lengths are in `art/vo/durations.json`.
 
 ## How lines play
@@ -35,6 +37,9 @@ The raw takes and download links stay out of git (`.gitignore`). Measured line l
 | Lines | Event |
 | --- | --- |
 | CO-01 to CO-09 | New run, after the title |
+| VL-01 to VL-07 | Walking up to Pip (within about two tiles), once |
+| VL-10 to VL-17 | Walking up to Odalie at the well, the first time |
+| VL-18 | Walking up to Odalie again after leaving her (each return) |
 | VL-20 to VL-23 | The first village Hushguard closes in |
 | VL-24, VL-25 | The village patrol falls |
 | FM-01, 02, 03 | Entering North, South, Rootward Hollow |
@@ -56,4 +61,4 @@ The raw takes and download links stay out of git (`.gitignore`). Measured line l
 | Band barks | Swap in (in combat), handoff (on-beat swap), every 4th Resonant hit, Groove streak, each ability, last enemy of a group, big hit, under 25% health, knocked out, Encore; Erynn's reflect, Tavian's stun |
 | Hushguard, archer | First attack of each kind, then sometimes on attack; sometimes on death; a Hushguard knocked off its feet |
 
-VL-01 to VL-18 (Pip and Odalie) are text lines for NPCs the slice does not have yet.
+VL-01 to VL-18 start when the band walks up to Pip or Odalie while exploring (`src/world/Villagers.ts`): never during the cold open, while other story lines are playing, or with an enemy within about 12 tiles. The player keeps control the whole time. A gold note over a villager means they have something new to say. In the ending, the camera visits the village for AF-01 to AF-03: Odalie steps off the glass, and Pip laughs on AF-02.

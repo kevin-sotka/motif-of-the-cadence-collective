@@ -13,6 +13,9 @@ import {
 import { Enemy, type CombatApi } from '../entities/Enemy';
 import { Vell, VELL_GLASS_BEATS, type VellMove } from '../entities/Vell';
 import { Feel, FEEL, SHOW_TIMING, type Weight } from '../combat/Feel';
+import { Villagers } from '../world/Villagers';
+import { FrogChoir } from '../world/FrogChoir';
+import { footOf } from '../data/sprites';
 
 interface MemberState {
   def: MemberDef;
@@ -54,20 +57,34 @@ interface ArenaState {
   def: ArenaDef;
   triggered: boolean;
   cleared: boolean;
-  choir: Phaser.GameObjects.Image;
+  choir: FrogChoir;
   shade: Phaser.GameObjects.Rectangle;
+  /** Ferns inside the hollow, dimmed with the floor until the choir sings. */
+  props: Phaser.GameObjects.Image[];
 }
 
 type Stage = 'explore' | 'campfire' | 'boss' | 'victory' | 'gameover';
 
 const MOVE_SPEED = 110;
-/** How long a cast holds the attack pose: Zorath's 4-frame chord slash at 14 fps. */
-const ZORATH_ATTACK_MS = 290;
+/** How long a basic attack holds its pose: a 4-frame strip at 14 fps. */
+const ATTACK_POSE_MS = 290;
+/** How long an ability holds its pose: a 4-frame strip at 10 fps. */
+const ABILITY_POSE_MS = 400;
+/** How long a hit holds the hurt pose: a 2-frame strip at 8 fps. */
+const HURT_POSE_MS = 250;
 const px = (t: number) => t * TILE + TILE / 2;
 /** The floor is seen at an angle, so circles on it are squashed ellipses. */
 const FLOOR_SQUASH = 0.75;
 const groundDist = (x1: number, y1: number, x2: number, y2: number) => Math.hypot(x2 - x1, (y2 - y1) / FLOOR_SQUASH);
 const DEPTH = { overlay: 5000, text: 6000 };
+/**
+ * A glassed hollow's shade sits on the floor, under every character, so it
+ * dims the ground and leaves the fighters readable on top of it.
+ */
+const SHADE_DEPTH = 4;
+const HOLLOW_PROP_TINT = 0x77738f;
+/** A thin rim in each side's colour keeps characters off the busy swamp floor. */
+const HERO_RIM = 0xffffff;
 /** Phase 2: beats Vell chases whoever drew her off the bell. */
 const LURE_BEATS = 8;
 /** Phase 2: how far off her post (px) she must be before a shot can reach the bell. */
@@ -118,8 +135,11 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   campfireReady = false;
   private offBeat: (() => void) | null = null;
   private castPoseUntil = 0;
-  /** The castPoseUntil whose attack animation is already playing, so each cast restarts it once. */
-  private castAnimFor = 0;
+  /** Basic attacks play the attack strip; abilities play the ability strip. */
+  private castPose: 'attack' | 'ability' = 'attack';
+  private hurtPoseUntil = 0;
+  /** The pose end time whose one-shot animation is already playing, so each cast or hit restarts it once. */
+  private oneShotFor = 0;
   private feel!: Feel;
   private voice!: Voice;
   private bell!: Phaser.GameObjects.Sprite;
@@ -145,6 +165,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   /** Last music cue sent, so the mix only changes when the game state does. */
   private musicKey = '';
   private grooveKey = '';
+  /** Pip and Odalie (src/world/Villagers.ts). */
+  private villagers!: Villagers;
 
   constructor() {
     super('Fernmouth');
@@ -223,6 +245,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.hero = this.physics.add.sprite(px(start.x), px(start.y), 'zorath', 0);
     // Feet-based origin and a footprint-only body for the 3/4 view.
     this.hero.setOrigin(0.5, 1);
+    if (this.hero.preFX) { this.hero.preFX.padding = 2; this.hero.preFX.addGlow(HERO_RIM, 1.4, 0, false, 0.1, 3); }
     (this.hero.body as Phaser.Physics.Arcade.Body).setSize(14, 8).setOffset((this.hero.width - 14) / 2, this.hero.height - 8).setCollideWorldBounds(true);
     this.physics.add.collider(this.hero, this.ground);
 
@@ -236,6 +259,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.physics.add.overlap(this.bolts, this.enemies, (b, e) => this.onBoltHitsEnemy(b as Phaser.Physics.Arcade.Image, e as Enemy));
 
     this.layout.villageSpawns.forEach((s) => this.spawnEnemy(s.kind, s.x, s.y, null));
+    this.villagers = new Villagers(this, { clock: this.clock, voice: this.voice, hero: this.hero, enemies: this.enemies,
+      village: this.layout.village, exploring: () => this.stage === 'explore' && !this.coldOpen });
     this.buildArenas(checkpoint === 'boss');
 
     // Camera
@@ -321,9 +346,14 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.layout.arenas.forEach((def) => {
       const r = def.rect;
       const shade = this.add.rectangle(r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE, 0x05030f, 0.5)
-        .setOrigin(0, 0).setDepth(DEPTH.overlay);
-      const choir = this.add.image(px(def.choir.x), px(def.choir.y) + 8, 'frog-choir', allCleared ? 1 : 0).setOrigin(0.5, 1).setDepth(px(def.choir.y) + 6);
-      const state: ArenaState = { def, triggered: allCleared, cleared: allCleared, choir, shade };
+        .setOrigin(0, 0).setDepth(SHADE_DEPTH);
+      const inside = (o: Phaser.GameObjects.Image) => o.x >= r.x * TILE && o.x <= (r.x + r.w) * TILE && o.y >= r.y * TILE && o.y <= (r.y + r.h) * TILE + 4;
+      const props = this.children.list.filter((o): o is Phaser.GameObjects.Image =>
+        o instanceof Phaser.GameObjects.Image && o.texture.key.startsWith('fern') && inside(o));
+      if (!allCleared) props.forEach((o) => o.setTint(HOLLOW_PROP_TINT));
+      const choir = new FrogChoir(this, px(def.choir.x), px(def.choir.y) + 8, px(def.choir.y) + 6,
+        { feel: this.feel, clock: this.clock, area: { x: r.x * TILE, y: r.y * TILE, w: r.w * TILE, h: r.h * TILE }, overDepth: DEPTH.overlay + 1 });
+      const state: ArenaState = { def, triggered: allCleared, cleared: allCleared, choir, shade, props };
       if (allCleared) this.freeChoir(state, true);
       this.arenas.push(state);
     });
@@ -341,6 +371,8 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   update(time: number, delta: number): void {
     this.clock.update();
     this.updateMusic(time);
+    this.villagers.update();
+    this.arenas.forEach((a) => a.choir.update());
     const input = this.controls.read();
     this.inputSource = this.controls.lastSource;
     if (input.mute) this.muted = this.clock.toggleMute();
@@ -396,69 +428,72 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
   }
 
   /**
-   * Picks the hero's texture, frame and animation. Zorath plays his full
-   * painted set: walk cycles while moving, the first walk frame (or the side
-   * view for left and right) when idle, and the chord slash once per cast.
-   * Liora, Erynn and Tavian have a down walk, a side view and their design
-   * sheet: sheet frame 2 faces up, frame 3 is the cast stance.
+   * Picks the hero's texture, frame and animation. In order: the hurt strip
+   * while a hit lands, the attack or ability strip while casting, a walk cycle
+   * while moving (left walks flip for right), and a still pose when idle (the
+   * first walk frame, the design sheet, or the side view for left and right).
+   * Any strip that has not been painted yet falls back to the design sheet:
+   * frame 0 faces down, 2 faces up, 3 is the cast stance.
    */
   private updateHeroSprite(time: number): void {
     const id = this.current.def.id;
+    const has = (k: string) => this.textures.exists(k);
     let key: string = id;
     let frame: number | undefined;
     let anim: string | undefined;
+    let oneShot = 0;
     let flip = false;
-    let footFromBottom = 0;
     const f = this.facing;
     const vertical = Math.abs(f.y) >= Math.abs(f.x);
     const dir = vertical ? (f.y < 0 ? 'up' : 'down') : 'left';
     const body = this.hero.body as Phaser.Physics.Arcade.Body;
     const moving = body.velocity.lengthSq() > 1;
-    if (id === 'zorath') {
-      if (time < this.castPoseUntil) {
-        key = 'zorath-attack-down';
-        anim = key;
-        flip = f.x < 0;
-        footFromBottom = 4;
-      } else if (moving) {
-        key = `zorath-walk-${dir}`;
-        anim = key;
-        flip = f.x > 0 && !vertical;
-      } else if (vertical) {
-        key = `zorath-walk-${dir}`;
-        frame = 0;
-      } else {
-        key = 'zorath-side';
-        flip = f.x > 0;
-      }
+    const cast = `${id}-${this.castPose === 'attack' ? 'attack' : 'ability'}-down`;
+    const walk = `${id}-walk-${dir}`;
+
+    if (time < this.hurtPoseUntil && has(`${id}-hurt`)) {
+      key = anim = `${id}-hurt`;
+      oneShot = this.hurtPoseUntil;
+      flip = f.x < 0;
+    } else if (time < this.castPoseUntil && has(cast)) {
+      key = anim = cast;
+      oneShot = this.castPoseUntil;
+      flip = f.x < 0;
+    } else if (time < this.castPoseUntil && has(`${id}-attack-down`)) {
+      key = anim = `${id}-attack-down`;
+      oneShot = this.castPoseUntil;
+      flip = f.x < 0;
     } else if (time < this.castPoseUntil) {
       frame = 3;
       flip = f.x < 0;
-    } else if (!vertical) {
+    } else if (moving && has(walk)) {
+      key = anim = walk;
+      flip = !vertical && f.x > 0;
+    } else if (!vertical && has(`${id}-side`)) {
       key = `${id}-side`;
       flip = f.x > 0;
-    } else if (dir === 'up') {
-      frame = 2;
-    } else if (moving) {
-      key = `${id}-walk-down`;
-      anim = key;
-    } else {
+    } else if (id === 'zorath') {
+      key = `zorath-walk-${dir}`;
       frame = 0;
+    } else {
+      frame = dir === 'up' ? 2 : 0;
     }
 
     if (anim) {
-      const restart = anim === 'zorath-attack-down' && this.castAnimFor !== this.castPoseUntil;
-      if (restart) this.castAnimFor = this.castPoseUntil;
-      this.hero.anims.play(anim, !restart);
+      const restart = oneShot !== 0 && this.oneShotFor !== oneShot;
+      if (restart) this.oneShotFor = oneShot;
+      // A one-shot that ends a few ms before its pose does holds its last frame instead of replaying.
+      if (restart || oneShot === 0 || this.hero.anims.currentAnim?.key !== anim) this.hero.anims.play(anim, !restart);
     } else {
       if (this.hero.anims.isPlaying) this.hero.anims.stop();
       if (this.hero.texture.key !== key || (frame !== undefined && String(this.hero.frame.name) !== String(frame))) this.hero.setTexture(key, frame);
     }
 
     // Keep the feet on the origin and the footprint at the feet whatever the frame size.
+    const footFromBottom = footOf(key);
     const w = this.hero.frame.width, h = this.hero.frame.height;
     this.hero.setOrigin(0.5, (h - footFromBottom) / h);
-    (this.hero.body as Phaser.Physics.Arcade.Body).setOffset((w - 14) / 2, h - footFromBottom - 8);
+    body.setOffset((w - 14) / 2, h - footFromBottom - 8);
     this.hero.setFlipX(flip);
   }
 
@@ -627,6 +662,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const api: CombatApi = this;
     this.enemies.getChildren().forEach((c) => (c as Enemy).onBeat(api));
     if (this.boss && this.stage === 'boss') this.bossOnBeat(index);
+    this.arenas.forEach((a) => a.choir.onBeat(index, this.hero.x, this.hero.y));
   }
 
   /** Was this action on the beat? Updates the Groove streak either way. */
@@ -676,8 +712,10 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const len = def.beats * this.clock.interval * 1000;
     m.cd[slot] = len;
     m.ready[slot] = time + len * (resonant ? 0.5 : 1);
-    this.castPoseUntil = time + ZORATH_ATTACK_MS;
     const id: MemberId = m.def.id;
+    // Zorath's Power Slide is a lunge, so it keeps the slash; every other ability gets the cast strip.
+    this.castPose = slot === 'basic' || (id === 'zorath' && slot === 'ability1') ? 'attack' : 'ability';
+    this.castPoseUntil = time + (this.castPose === 'attack' ? ATTACK_POSE_MS : ABILITY_POSE_MS);
 
     if (slot === 'basic') {
       if (id === 'zorath') {
@@ -972,6 +1010,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     if (m.hp > 0 && before >= m.def.maxHp * 0.25 && m.hp < m.def.maxHp * 0.25) this.voice.bark(this.barkFor(m.def.id, 'LO'), true);
     else if (m.hp > 0 && damage >= 10) this.voice.bark(this.barkFor(m.def.id, 'HU'), true);
     this.hurtFlashUntil = now + 120;
+    this.hurtPoseUntil = now + HURT_POSE_MS;
     this.invulnUntil = now + 300;
     const k = new Phaser.Math.Vector2(this.hero.x - from.x, this.hero.y - from.y).normalize().scale(120);
     (this.hero.body as Phaser.Physics.Arcade.Body).setVelocity(k.x, k.y);
@@ -1135,16 +1174,23 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
 
   private freeChoir(a: ArenaState, silent: boolean): void {
     a.cleared = true;
-    a.choir.setFrame(1);
-    this.tweens.add({ targets: a.shade, alpha: 0, duration: silent ? 1 : 1800 });
     const m = this.members.find((mm) => mm.def.id === a.def.unlocks)!;
-    m.ability2Unlocked = true;
-    if (silent) return;
-    const lines: Record<string, string[]> = { liora: ['FM-10', 'FM-11'], erynn: ['FM-20', 'FM-21'], tavian: ['FM-30', 'FM-31'] };
-    this.voice.say(lines[m.def.id] ?? []);
-    if (this.clock.hasSample('choir-freed')) this.clock.cue('choir-freed', 0.8);
-    else [587, 698, 880].forEach((f, i) => this.time.delayedCall(i * 140, () => this.clock.sfx(f, 0.3, 'sine', 0.1)));
-    if (this.arenas.every((s) => s.cleared)) this.voice.say(['FM-40']);
+    if (silent) {
+      a.shade.setAlpha(0);
+      a.props.forEach((o) => o.clearTint());
+      m.ability2Unlocked = true;
+      a.choir.singNow();
+      return;
+    }
+    // The glass cracks on the beat and shatters (src/world/FrogChoir.ts); the band reacts as the frogs sing.
+    a.choir.wake(() => {
+      this.tweens.add({ targets: a.shade, alpha: 0, duration: 900, ease: 'Quad.easeOut' });
+      a.props.forEach((o) => o.clearTint());
+      m.ability2Unlocked = true;
+      const lines: Record<string, string[]> = { liora: ['FM-10', 'FM-11'], erynn: ['FM-20', 'FM-21'], tavian: ['FM-30', 'FM-31'] };
+      this.voice.say(lines[m.def.id] ?? []);
+      if (this.arenas.every((s) => s.cleared)) this.voice.say(['FM-40']);
+    });
   }
 
   private openGate(): void {
@@ -1550,6 +1596,7 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     this.stage = 'victory';
     this.swapReadyAt = Infinity;
     this.bell.setFrame(1);
+    this.villagers.aftermath();
     if (this.bossShade) this.tweens.add({ targets: this.bossShade, alpha: 0, duration: 1500 });
     this.cameras.main.flash(600, 255, 220, 150);
     this.voice.say(['RB-50', 'RB-51', 'RB-52', 'RB-53', 'AF-01', 'AF-02', 'AF-03', 'AF-04', 'AF-05', 'AF-10', 'AF-11', 'AF-20', 'AF-21'], () => {
@@ -1648,10 +1695,18 @@ export class FernmouthScene extends Phaser.Scene implements CombatApi {
     const hx = this.hero.x;
     const hy = this.hero.y;
     // Shadows on the floor
-    g.fillStyle(0x000000, 0.35).fillEllipse(hx, hy, 20, 7);
+    g.fillStyle(0x000000, 0.6).fillEllipse(hx, hy, 22, 8);
     this.enemies.getChildren().forEach((c) => {
       const e = c as Enemy;
-      g.fillStyle(0x000000, e.kind === 'wisp' ? 0.2 : 0.35).fillEllipse(e.x, e.y, e.kind === 'wisp' ? 8 : 20, 6);
+      g.fillStyle(0x000000, e.kind === 'wisp' ? 0.4 : 0.6).fillEllipse(e.x, e.y, e.kind === 'wisp' ? 10 : 22, 7);
+      // Stunned: three glints circle the head, since the painted armor hides the flicker.
+      if (e.stunned) {
+        const head = e.y - (e.kind === 'wisp' ? 32 : 50);
+        for (let i = 0; i < 3; i++) {
+          const a = time / 160 + (i * Math.PI * 2) / 3;
+          top.fillStyle(0xf2c14e, 0.9).fillRect(Math.round(e.x + Math.cos(a) * 8) - 1, Math.round(head + Math.sin(a) * 3) - 1, 2, 2);
+        }
+      }
     });
     if (this.boss) g.fillStyle(0x000000, 0.4).fillEllipse(this.boss.x, this.boss.y, 48, 13);
     // Beat ring on the floor around the hero's feet: closes in on the beat

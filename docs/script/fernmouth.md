@@ -50,8 +50,8 @@ For designing one ElevenLabs voice per speaker. Accent and age are suggestions.
 
 *Tutorial prompt on screen: move. A faint pulse ring starts on the dock at 96 BPM.*
 
-- **CO-07** · TAVIAN · TEXT · Feel that in the floor? Ninety-six. Step with it.
-- **CO-08** · LIORA · TEXT · When the ring lands, that's the beat. Hit on it and you hit harder.
+- **CO-07** · TAVIAN · VO · Feel that in the floor? Ninety-six. Step with it.
+- **CO-08** · LIORA · VO · When the ring lands, that's the beat. Hit on it and you hit harder.
 
 *Walking onto the shore with Zorath selected:*
 
@@ -65,30 +65,30 @@ For designing one ElevenLabs voice per speaker. Accent and age are suggestions.
 
 *Pip hides under a stilt house, whistling a little four-note tune over and over. Talking to Pip:*
 
-- **VL-01** · PIP · TEXT · [whistles] Keep whistling! If you stop, it gets you. [whistles]
-- **VL-02** · LIORA · TEXT · Hey. We're the Cadence Collective. What's your name?
-- **VL-03** · PIP · TEXT · Pip. [whistles] The singing lady came at sundown. She sang one note and everything got... still.
-- **VL-04** · ERYNN · TEXT · One note. Long, even, no vibrato?
-- **VL-05** · PIP · TEXT · How'd you know?
-- **VL-06** · ERYNN · TEXT · [quietly] Lucky guess.
-- **VL-07** · PIP · TEXT · Gran's up by the well. She's stuck halfway. [whistles] Talk to her, she knows about the bell.
+- **VL-01** · PIP · VO · [whistles] Keep whistling! If you stop, it gets you. [whistles]
+- **VL-02** · LIORA · VO · Hey. We're the Cadence Collective. What's your name?
+- **VL-03** · PIP · VO · Pip. [whistles] The singing lady came at sundown. She sang one note and everything got... still.
+- **VL-04** · ERYNN · VO · One note. Long, even, no vibrato?
+- **VL-05** · PIP · VO · How'd you know?
+- **VL-06** · ERYNN · VO · [quietly] Lucky guess.
+- **VL-07** · PIP · VO · Gran's up by the well. She's stuck halfway. [whistles] Talk to her, she knows about the bell.
 
 ### Odalie, the Rootbell keeper
 
 *Odalie stands by the well, glassed from the waist down. She can still turn her head.*
 
-- **VL-10** · ODALIE · TEXT · Musicians. [chuckles] You're either very brave or very lost.
-- **VL-11** · ZORATH · TEXT · Little of both. What happened here?
-- **VL-12** · ODALIE · TEXT · The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too.
-- **VL-13** · LIORA · TEXT · How long do we have?
-- **VL-14** · ODALIE · TEXT · Till moonrise, if the bell fights her. It's an old bell. Stubborn. Like me.
-- **VL-15** · ODALIE · TEXT · The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in.
-- **VL-16** · TAVIAN · TEXT · Three choirs. Three hollows. Then the bell.
-- **VL-17** · ODALIE · TEXT · Bells are patient. I'm learning.
+- **VL-10** · ODALIE · VO · Musicians. [chuckles] You're either very brave or very lost.
+- **VL-11** · ZORATH · VO · Little of both. What happened here?
+- **VL-12** · ODALIE · VO · The Choir sent a cantor named Vell. She's up at the Rootbell, retuning it. When she's done, the whole island holds one note forever. Me too.
+- **VL-13** · LIORA · VO · How long do we have?
+- **VL-14** · ODALIE · VO · Till moonrise, if the bell fights her. It's an old bell. Stubborn. Like me.
+- **VL-15** · ODALIE · VO · The Rootbell gate only opens for the frog choirs, and the Hushguard glassed all three. Wake the frogs and you're in.
+- **VL-16** · TAVIAN · VO · Three choirs. Three hollows. Then the bell.
+- **VL-17** · ODALIE · VO · Bells are patient. I'm learning.
 
 *Talking to Odalie again later:*
 
-- **VL-18** · ODALIE · TEXT · Still here. Where would I go?
+- **VL-18** · ODALIE · VO · Still here. Where would I go?
 
 ### First Hushguard patrol (combat tutorial)
 
@@ -96,13 +96,13 @@ For designing one ElevenLabs voice per speaker. Accent and age are suggestions.
 
 - **VL-20** · ERYNN · VO · [dry] Lovely. More armor that can't hear itself blast. *Kevin's line*
 - **VL-21** · ZORATH · VO · [grinning] Then let's play louder.
-- **VL-22** · TAVIAN · TEXT · They block from the front. Go around, or let me knock them down.
-- **VL-23** · LIORA · TEXT · Swap any time. Swap on the beat and you get a parting gift.
+- **VL-22** · TAVIAN · VO · They block from the front. Go around, or let me knock them down.
+- **VL-23** · LIORA · VO · Swap any time. Swap on the beat and you get a parting gift.
 
 *After the patrol falls:*
 
-- **VL-24** · ERYNN · TEXT · Those helms play one note into their heads, all day. They call it peace.
-- **VL-25** · ZORATH · TEXT · Sounds like a jail with good acoustics.
+- **VL-24** · ERYNN · VO · Those helms play one note into their heads, all day. They call it peace.
+- **VL-25** · ZORATH · VO · Sounds like a jail with good acoustics.
 
 ## Scene 3: The fern maze
 
@@ -121,17 +121,17 @@ For designing one ElevenLabs voice per speaker. Accent and age are suggestions.
 North (unlocks Liora's Tempo Hymn):
 
 - **FM-10** · LIORA · VO · [moved, soft laugh] Oh, listen to them. That's Fernmouth.
-- **FM-11** · LIORA · TEXT · Liora learned Tempo Hymn. Play it and the whole band keeps time with you.
+- **FM-11** · LIORA · VO · [bright, warm] I can play Tempo Hymn now. Use it and the whole band keeps time with you.
 
 South (unlocks Erynn's Hanging Chord):
 
 - **FM-20** · ERYNN · VO · [trying not to sound pleased] Fine. That's a nice chord.
-- **FM-21** · ERYNN · TEXT · Erynn learned Hanging Chord. It stays in the air and catches whatever flies through it.
+- **FM-21** · ERYNN · VO · [dry, pleased] I've got Hanging Chord back. It stays in the air and catches whatever flies through it.
 
 East (unlocks Tavian's Buoy Roll):
 
 - **FM-30** · TAVIAN · VO · [deep, happy] There it is. Everybody's on the one again.
-- **FM-31** · TAVIAN · TEXT · Tavian learned Buoy Roll. Big drum, rolling. Stay out of its way.
+- **FM-31** · TAVIAN · VO · [deep, pleased] Buoy Roll's mine. Big drum, rolling. Stay out of its way.
 
 After the last choir:
 
@@ -213,7 +213,7 @@ After the last choir:
 
 - **RB-30** · VELL · VO · [sung, one held pitch, louder] Guard. The. Note.
 - **RB-31** · ERYNN · VO · [quick] Only hits on the beat will crack that shield. *(retired: the shield no longer cracks; RB-37 replaces it)*
-- **RB-37** · ERYNN · VO · [quick] She's guarding the bell. Hit her on the beat to pull her off it, then put a shot in the bell. *(text only until it is voiced)*
+- **RB-37** · ERYNN · VO · [focused, clear] She's guarding the bell. Hit her on the beat to pull her off it, then put a shot in the bell.
 - **RB-32** · ZORATH · BARK · On the beat? I AM the beat!
 - **RB-33** · TAVIAN · BARK · Count with me. One. Two. Hit.
 - **RB-34** · ERYNN · BARK · It's cracking. Again, on the one! *(retired with the cracking shield)*
@@ -446,7 +446,7 @@ These map the script to the events already in `src/scenes/FernmouthScene.ts` on 
 | Script | Game event |
 | --- | --- |
 | CO-01 to CO-08 | Scene start, before the player has control |
-| VL-01 to VL-18 | Interact with Pip or Odalie (new NPCs; not in the greybox yet) |
+| VL-01 to VL-18 | Walk up to Pip (south-west stilt house) or Odalie (by the well, north-east of the village) while exploring; VL-18 on each return to Odalie (`src/world/Villagers.ts`) |
 | VL-20 to VL-25 | First village Hushguard spawns, then falls |
 | FM-01 to FM-03 | Player enters a hollow (replaces "the Hushguard hold a glassed frog choir") |
 | FM-10 to FM-31 | Choir freed (replaces "The frog choir sings again!") |

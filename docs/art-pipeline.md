@@ -28,7 +28,7 @@ Once `art/refs/style-key.png` exists, every request carries it automatically. Ev
 - fal aspect ratios: auto, 21:9, 16:9, 3:2, 4:3, 5:4, 1:1, 4:5, 3:4, 2:3, 9:16, 4:1, 1:4, 8:1, 1:8. Use 21:9 for a 4-frame strip of 32 x 48 figures, 2:3 for one figure. Requests cost about $0.05 to $0.08 each.
 - `snap.mjs` prints the source pixels per game pixel it used. Check it across strips of the same character: if one strip comes back much smaller, re-snap it with `--scale` set from a standing frame.
 - `node tools/contact-sheet.mjs art/zorath-contact-sheet.png` lays out every Zorath sprite at 4x for review.
-- Palette: 48 colors in `tools/palette.mjs`. `node tools/palette.mjs` writes `art/palette.png` and `art/palette.gpl` (load the .gpl in Aseprite for touch-ups).
+- Palette: 52 colors in `tools/palette.mjs` (48 dusk colors plus 4 iron greys for the Choir's armor, added Dec 12). `node tools/palette.mjs` writes `art/palette.png` and `art/palette.gpl` (load the .gpl in Aseprite for touch-ups).
 - `--key-color` on `snap.mjs` removes a flat background (for example a green screen) if a painting comes back without transparency.
 
 ## Already done
@@ -37,6 +37,24 @@ Once `art/refs/style-key.png` exists, every request carries it automatically. Ev
 
 Zorath's animation set (Dec 12): `zorath-side` (idle left and right), `zorath-walk-down`, `zorath-walk-up`, `zorath-walk-left` (4 frames of 32 x 48 each; right is the left walk flipped) and `zorath-attack-down` (4 frames of 48 x 64, feet 4 px above the bottom edge), each with a normal map. All first attempts. The approved side view is kept as `art/refs/zorath-side.png` and is a reference for the left walk. Review sheet: `art/zorath-contact-sheet.png`.
 
-## Next batch
+Frog choir (Dec 14): `public/assets/props/frog-choir.png` is now a 4-frame strip of 104 x 56 (glassed, resting, breathing in, singing), painted from `tools/prompts/prop-frog-choir-sing.md` with the first choir painting (`art/refs/prop-frog-choir.png`) as a reference, snapped with `--size 104x56 --frames 4 --trim --center cell --scale 9.72`. One call, $0.07.
 
-[`docs/art-run-cast-fernmouth.md`](art-run-cast-fernmouth.md) has the prompts, commands, run order and cost estimate for Liora, Erynn, Tavian, Cantor Vell, the Fernmouth map and its props.
+## Runs
+
+- [`docs/art-run-cast-fernmouth.md`](art-run-cast-fernmouth.md): Liora, Erynn, Tavian, Cantor Vell, the Fernmouth map and its props (Dec 11, $5.09).
+- [`docs/art-run-anims-enemies.md`](art-run-anims-enemies.md): the band's up and side walks, attacks, ability casts and hurt reactions; the Hushguard, Hush Archer and Glass Wisp (Dec 12, $1.37), plus the enemies' up and side walks (Dec 14, $0.24).
+
+## Villagers (Dec 14)
+
+Pip, Odalie and the village well, three calls, $0.19, all kept first try. Pip's crouch and Odalie's glass share their sheet with the free poses, so one scale holds across states.
+
+```sh
+node tools/fal-generate.mjs --prompt tools/prompts/pip-sheet.md --ref art/refs/liora-sheet.png --aspect 21:9 --transparent --out art/raw/pip-sheet.png
+node tools/fal-generate.mjs --prompt tools/prompts/odalie-sheet.md --ref art/refs/liora-sheet.png --ref art/raw/prop-frog-choir.png --aspect 21:9 --transparent --out art/raw/odalie-sheet.png
+node tools/fal-generate.mjs --prompt tools/prompts/prop-well.md --ref art/raw/prop-stilt-house.png --aspect 2:3 --transparent --out art/raw/prop-well.png
+node tools/snap.mjs art/raw/pip-sheet.png public/assets/sprites/pip-sheet.png --size 32x48 --frames 4 --trim --scale 13.9 --center cell
+node tools/snap.mjs art/raw/odalie-sheet.png public/assets/sprites/odalie-sheet.png --size 32x48 --frames 4 --trim --scale 11.6 --center cell
+node tools/snap.mjs art/raw/prop-well.png public/assets/props/well.png --size 32x48 --trim
+```
+
+Pip stands 36 px (a child, crouched about 26) and Odalie 44. Frames: Pip 0 to 2 hiding and whistling (a loop), 3 laughing; Odalie 0 glassed to the waist, 1 glassed with her head turned, 2 freed, 3 freed and laughing. Both have normal maps.
