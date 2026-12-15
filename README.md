@@ -2,7 +2,10 @@
 
 A 3/4-view pixel art action RPG set in the Cadence Isles, where music is magic. A band of four (Zorath, Liora, Erynn and Tavian) fights the Unison Choir in real time, and every attack hits harder on the beat.
 
-This branch is the **greybox** of the first slice: the island of Fernmouth and its boss, Cantor Vell. Every sprite is a colored block made in code, and the music is a 96 BPM click track in D minor standing in for The Deluxxe's score.
+This is the first slice: the island of Fernmouth and its boss, Cantor Vell. The band, the enemies, the boss, the island and its props are painted pixel art, and every story line and combat bark is voiced. The music is The Deluxxe's score, locked to the 96 BPM beat clock, with a click in D minor standing in wherever a track is not recorded yet.
+
+- [`gdd.md`](gdd.md): what the game is meant to be, including the islands planned after Fernmouth.
+- [`docs/music.md`](docs/music.md): the music brief for The Deluxxe, track by track.
 
 ## Run it
 
@@ -61,6 +64,7 @@ PlayStation pads use the same positions: Square attacks, Cross dashes, Triangle 
 - `src/data/band.ts`: band members, abilities and cooldowns.
 - `src/scenes/FernmouthScene.ts`: combat, arenas, campfire and boss.
 - `src/scenes/HudScene.ts`: HUD and the iPad touch overlay.
-- `public/assets/`: the kept art (logo, Zorath and Hushguard design seeds, Orbitron).
+- `src/data/sprites.ts`: the animation strips (band walks, attacks, abilities, hurt; the enemies), their frame sizes and where the feet sit.
+- `public/assets/`: sprites, props, tiles, the stitched map, sound effects and voice lines.
 
 The game object is exposed as `window.motif` for debugging in the browser console.

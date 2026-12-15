@@ -1,5 +1,5 @@
 {
-  "total": 5.6325,
+  "total": 7.2409,
   "calls": [
     {
       "at": "2026-12-12T03:49:15.412Z",
@@ -416,6 +416,150 @@
       "cost": 0.081054503
     },
     {
+      "at": "2026-12-12T13:15:52.303Z",
+      "out": "art/raw/liora-walk-up.png",
+      "refs": 3,
+      "cost": 0.051582842
+    },
+    {
+      "at": "2026-12-12T13:16:07.029Z",
+      "out": "art/raw/liora-walk-left.png",
+      "refs": 4,
+      "cost": 0.053625581
+    },
+    {
+      "at": "2026-12-12T13:16:18.840Z",
+      "out": "art/raw/erynn-walk-up.png",
+      "refs": 3,
+      "cost": 0.052181039
+    },
+    {
+      "at": "2026-12-12T13:16:34.877Z",
+      "out": "art/raw/erynn-walk-left.png",
+      "refs": 4,
+      "cost": 0.065111351
+    },
+    {
+      "at": "2026-12-12T13:16:52.061Z",
+      "out": "art/raw/tavian-walk-up.png",
+      "refs": 3,
+      "cost": 0.059758229
+    },
+    {
+      "at": "2026-12-12T13:17:14.337Z",
+      "out": "art/raw/tavian-walk-left.png",
+      "refs": 4,
+      "cost": 0.073322036
+    },
+    {
+      "at": "2026-12-12T13:17:27.655Z",
+      "out": "art/raw/liora-attack-down.png",
+      "refs": 3,
+      "cost": 0.052168664
+    },
+    {
+      "at": "2026-12-12T13:17:48.392Z",
+      "out": "art/raw/erynn-attack-down.png",
+      "refs": 3,
+      "cost": 0.067337162
+    },
+    {
+      "at": "2026-12-12T13:18:03.383Z",
+      "out": "art/raw/tavian-attack-down.png",
+      "refs": 3,
+      "cost": 0.051752216
+    },
+    {
+      "at": "2026-12-12T13:18:15.013Z",
+      "out": "art/raw/zorath-ability-down.png",
+      "refs": 3,
+      "cost": 0.05245277
+    },
+    {
+      "at": "2026-12-12T13:18:30.269Z",
+      "out": "art/raw/zorath-hurt.png",
+      "refs": 3,
+      "cost": 0.051886379
+    },
+    {
+      "at": "2026-12-12T13:18:42.260Z",
+      "out": "art/raw/liora-ability-down.png",
+      "refs": 3,
+      "cost": 0.052726274
+    },
+    {
+      "at": "2026-12-12T13:19:07.019Z",
+      "out": "art/raw/liora-hurt.png",
+      "refs": 3,
+      "cost": 0.059324165
+    },
+    {
+      "at": "2026-12-12T13:19:24.952Z",
+      "out": "art/raw/erynn-ability-down.png",
+      "refs": 3,
+      "cost": 0.051775157
+    },
+    {
+      "at": "2026-12-12T13:19:38.519Z",
+      "out": "art/raw/erynn-hurt.png",
+      "refs": 3,
+      "cost": 0.052214585
+    },
+    {
+      "at": "2026-12-12T13:19:54.444Z",
+      "out": "art/raw/tavian-ability-down.png",
+      "refs": 3,
+      "cost": 0.052198655
+    },
+    {
+      "at": "2026-12-12T13:20:10.859Z",
+      "out": "art/raw/tavian-hurt.png",
+      "refs": 3,
+      "cost": 0.052782785
+    },
+    {
+      "at": "2026-12-12T13:20:28.711Z",
+      "out": "art/raw/hushguard-sheet.png",
+      "refs": 3,
+      "cost": 0.064095605
+    },
+    {
+      "at": "2026-12-12T13:20:47.612Z",
+      "out": "art/raw/archer-sheet.png",
+      "refs": 2,
+      "cost": 0.065476217
+    },
+    {
+      "at": "2026-12-12T13:21:00.424Z",
+      "out": "art/raw/wisp-float.png",
+      "refs": 1,
+      "cost": 0.055148717
+    },
+    {
+      "at": "2026-12-12T13:21:53.596Z",
+      "out": "art/raw/hushguard-walk-down.png",
+      "refs": 3,
+      "cost": 0.063269831
+    },
+    {
+      "at": "2026-12-12T13:22:03.471Z",
+      "out": "art/raw/hushguard-attack-down.png",
+      "refs": 3,
+      "cost": 0.052108682
+    },
+    {
+      "at": "2026-12-12T13:22:23.150Z",
+      "out": "art/raw/archer-walk-down.png",
+      "refs": 3,
+      "cost": 0.067132538
+    },
+    {
+      "at": "2026-12-12T13:22:34.792Z",
+      "out": "art/raw/archer-draw-left.png",
+      "refs": 3,
+      "cost": 0.052387493
+    },
+    {
       "at": "2026-12-15T01:08:05.179Z",
       "out": "art/raw/prop-frog-choir-sing.png",
       "refs": 2,
@@ -432,6 +576,30 @@
       "out": "art/raw/odalie-sheet.png",
       "refs": 3,
       "cost": 0.053973737
+    },
+    {
+      "at": "2026-12-15T01:09:53.269Z",
+      "out": "art/raw/hushguard-walk-left.png",
+      "refs": 3,
+      "cost": 0.05148404
+    },
+    {
+      "at": "2026-12-15T01:09:56.294Z",
+      "out": "art/raw/hushguard-walk-up.png",
+      "refs": 3,
+      "cost": 0.057000179
+    },
+    {
+      "at": "2026-12-15T01:09:57.106Z",
+      "out": "art/raw/archer-walk-left.png",
+      "refs": 3,
+      "cost": 0.058475384
+    },
+    {
+      "at": "2026-12-15T01:10:02.177Z",
+      "out": "art/raw/archer-walk-up.png",
+      "refs": 3,
+      "cost": 0.069636482
     },
     {
       "at": "2026-12-15T01:10:14.177Z",

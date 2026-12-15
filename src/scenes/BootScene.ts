@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BAND } from '../data/band';
 import { TILE } from '../config';
+import { STRIPS } from '../data/sprites';
 
 /** Builds every greybox texture in code, so the slice runs with zero art. */
 export class BootScene extends Phaser.Scene {
@@ -46,6 +47,8 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet('pip', 'assets/sprites/pip-sheet.png', { frameWidth: 32, frameHeight: 48 });
     this.load.spritesheet('odalie', 'assets/sprites/odalie-sheet.png', { frameWidth: 32, frameHeight: 48 });
     this.load.image('well', 'assets/props/well.png');
+    // The second animation pass and the enemies (src/data/sprites.ts).
+    for (const s of STRIPS) this.load.spritesheet(s.key, `assets/sprites/${s.key}.png`, { frameWidth: s.w, frameHeight: s.h });
     this.load.spritesheet('glass-floor', 'assets/tiles/glass-floor.png', { frameWidth: 16, frameHeight: 16 });
     // The painted island, if it has been stitched. Without it the tile colors show.
     this.load.image('fernmouth-map', 'assets/maps/fernmouth.png');
@@ -64,6 +67,11 @@ export class BootScene extends Phaser.Scene {
     for (const id of ['liora', 'erynn', 'tavian']) {
       const key = `${id}-walk-down`;
       this.anims.create({ key, frames: this.anims.generateFrameNumbers(key, { start: 0, end: 3 }), frameRate: 8, repeat: -1 });
+    }
+    for (const s of STRIPS) {
+      if (!s.anim || !this.textures.exists(s.key)) continue;
+      const { start, end, rate, loop } = s.anim;
+      this.anims.create({ key: s.anim.key ?? s.key, frames: this.anims.generateFrameNumbers(s.key, { start, end }), frameRate: rate, repeat: loop ? -1 : 0 });
     }
     this.anims.create({ key: 'campfire-burn', frames: this.anims.generateFrameNumbers('campfire-art', { start: 0, end: 3 }), frameRate: 8, repeat: -1 });
     const g = this.add.graphics();

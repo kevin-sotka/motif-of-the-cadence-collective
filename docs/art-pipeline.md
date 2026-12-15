@@ -28,7 +28,7 @@ Once `art/refs/style-key.png` exists, every request carries it automatically. Ev
 - fal aspect ratios: auto, 21:9, 16:9, 3:2, 4:3, 5:4, 1:1, 4:5, 3:4, 2:3, 9:16, 4:1, 1:4, 8:1, 1:8. Use 21:9 for a 4-frame strip of 32 x 48 figures, 2:3 for one figure. Requests cost about $0.05 to $0.08 each.
 - `snap.mjs` prints the source pixels per game pixel it used. Check it across strips of the same character: if one strip comes back much smaller, re-snap it with `--scale` set from a standing frame.
 - `node tools/contact-sheet.mjs art/zorath-contact-sheet.png` lays out every Zorath sprite at 4x for review.
-- Palette: 48 colors in `tools/palette.mjs`. `node tools/palette.mjs` writes `art/palette.png` and `art/palette.gpl` (load the .gpl in Aseprite for touch-ups).
+- Palette: 52 colors in `tools/palette.mjs` (48 dusk colors plus 4 iron greys for the Choir's armor, added Dec 12). `node tools/palette.mjs` writes `art/palette.png` and `art/palette.gpl` (load the .gpl in Aseprite for touch-ups).
 - `--key-color` on `snap.mjs` removes a flat background (for example a green screen) if a painting comes back without transparency.
 
 ## Already done
@@ -39,9 +39,10 @@ Zorath's animation set (Dec 12): `zorath-side` (idle left and right), `zorath-wa
 
 Frog choir (Dec 14): `public/assets/props/frog-choir.png` is now a 4-frame strip of 104 x 56 (glassed, resting, breathing in, singing), painted from `tools/prompts/prop-frog-choir-sing.md` with the first choir painting (`art/refs/prop-frog-choir.png`) as a reference, snapped with `--size 104x56 --frames 4 --trim --center cell --scale 9.72`. One call, $0.07.
 
-## Next batch
+## Runs
 
-[`docs/art-run-cast-fernmouth.md`](art-run-cast-fernmouth.md) has the prompts, commands, run order and cost estimate for Liora, Erynn, Tavian, Cantor Vell, the Fernmouth map and its props.
+- [`docs/art-run-cast-fernmouth.md`](art-run-cast-fernmouth.md): Liora, Erynn, Tavian, Cantor Vell, the Fernmouth map and its props (Dec 11, $5.09).
+- [`docs/art-run-anims-enemies.md`](art-run-anims-enemies.md): the band's up and side walks, attacks, ability casts and hurt reactions; the Hushguard, Hush Archer and Glass Wisp (Dec 12, $1.37), plus the enemies' up and side walks (Dec 14, $0.24).
 
 ## Villagers (Dec 14)
 
