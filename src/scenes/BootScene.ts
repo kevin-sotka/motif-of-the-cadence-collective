@@ -35,7 +35,7 @@ export class BootScene extends Phaser.Scene {
     // Painted props. Two-state props are two frames: 0 glassed or shut, 1 freed or open.
     this.load.spritesheet('rootbell-art', 'assets/props/rootbell.png', { frameWidth: 96, frameHeight: 112 });
     this.load.spritesheet('campfire-art', 'assets/props/campfire.png', { frameWidth: 32, frameHeight: 32 });
-    this.load.spritesheet('frog-choir', 'assets/props/frog-choir.png', { frameWidth: 48, frameHeight: 32 });
+    this.load.spritesheet('frog-choir', 'assets/props/frog-choir.png', { frameWidth: 104, frameHeight: 56 });
     this.load.spritesheet('choir-gate', 'assets/props/choir-gate.png', { frameWidth: 80, frameHeight: 64 });
     this.load.image('stilt-house', 'assets/props/stilt-house.png');
     for (const k of ['barrel', 'crates', 'lantern-post', 'mooring-post', 'rope-coil', 'fishing-net', 'fern-large', 'fern-small', 'fern-glass', 'lily-pads']) {

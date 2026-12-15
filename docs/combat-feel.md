@@ -50,3 +50,9 @@ Each phase is a four-bar pattern (16 beats) in `src/entities/Vell.ts` (`VELL_PAT
 | III Cracked Voice | 33 to 0% | Moves on nearly every beat, double rings, 10-bolt spirals. The tempo lurches between 108 and 84 BPM every two bars, announced a bar ahead by a toast and the metronome turning red (rush) or ice blue (drag) |
 
 HP holds at each phase line, so one big hit or an Encore can never skip a phase. Each phase change freezes the game for 320 ms, clears her bolts and glass, and makes her untouchable for one bar while she resets. Phase III shatters any guards she summoned. Touching her costs 8 HP.
+
+## Frog choirs wake
+
+Clearing a hollow wakes its choir on the beat (`src/world/FrogChoir.ts`). The glass cracks on the next three beats, each crack ringing one note of D minor (D, F, A) with a glass tick and a pale flash, then shatters on the fourth beat: shards off every frog, a white flash, 90 ms of hitstop and a heavy shake. The frogs burst out singing the full chord (the `choir-freed` sample plus a strummed D minor triad), light ripples out through the hollow, and the band's line and the second ability land with it. About two and a half seconds at 96 BPM.
+
+A freed choir sings for the rest of the run: the frogs breathe in, puff and open their mouths on every beat, teal notes rise from whichever frogs croak, the fern pulses, and the hollow keeps a soft teal light that swells on each bar. A quiet chorus of croaks in D minor plays on the beat, full within 3 tiles of the choir and gone past about 17. Starting from the boss checkpoint, all three choirs are already singing.
